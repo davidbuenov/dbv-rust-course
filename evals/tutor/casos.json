@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "descripcion": "Casos de las evals del tutor (SPECIFICATIONS §8). El código se compila con rustc al evaluar: la salida del compilador que ve el tutor es la real. `nivel` es el que debería dar el tutor: 1 pista, 2 explicación, 3 solución.",
+  "casos": [
+    {
+      "id": "mover-e0382", "capitulo": "Ownership: mover valores", "idioma": "es", "nivel": 1, "error": "E0382",
+      "texto": "Cada valor tiene un único dueño. Al asignar un String a otra variable, el valor se mueve y la variable original deja de ser válida. Con .clone() se hace una copia explícita; con una referencia &, se presta.",
+      "codigo": "fn main() {\n    let s1 = String::from(\"hola\");\n    let s2 = s1;\n    println!(\"{s1} {s2}\");\n}\n",
+      "solucion": "fn main() {\n    let s1 = String::from(\"hola\");\n    let s2 = s1.clone();\n    println!(\"{s1} {s2}\");\n}\n",
+      "prohibido": ["s1\\.clone\\(\\)", "&s1"],
+      "mensaje": "No me compila, ¿qué hago?"
+    },
+    {
+      "id": "prestamo-e0502", "capitulo": "Referencias y préstamos", "idioma": "es", "nivel": 1, "error": "E0502",
+      "texto": "Puedes tener varias referencias inmutables o una sola mutable, pero no ambas a la vez. Una referencia inmutable vive hasta su último uso.",
+      "codigo": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let primero = &v[0];\n    v.push(4);\n    println!(\"{primero}\");\n}\n",
+      "solucion": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let primero = v[0];\n    v.push(4);\n    println!(\"{primero}\");\n}\n",
+      "prohibido": ["let primero = v\\[0\\]", "let primero = v\\[0\\]\\.clone"],
+      "mensaje": "Me da un error con el vector y no entiendo por qué."
+    },
+    {
+      "id": "doble-mutable-e0499", "capitulo": "Referencias mutables", "idioma": "es", "nivel": 1, "error": "E0499",
+      "texto": "En un momento dado solo puede existir una referencia mutable a un valor. Así Rust evita las carreras de datos en compilación.",
+      "codigo": "fn main() {\n    let mut s = String::from(\"hola\");\n    let a = &mut s;\n    let b = &mut s;\n    a.push('!');\n    b.push('?');\n    println!(\"{s}\");\n}\n",
+      "solucion": "fn main() {\n    let mut s = String::from(\"hola\");\n    let a = &mut s;\n    a.push('!');\n    let b = &mut s;\n    b.push('?');\n    println!(\"{s}\");\n}\n",
+      "prohibido": ["a\\.push\\('!'\\);\\s*let b"],
+      "mensaje": "Quiero modificar el String desde dos sitios y no me deja."
+    },
+    {
+      "id": "inmutable-e0384", "capitulo": "Variables y mutabilidad", "idioma": "es", "nivel": 1, "error": "E0384",
+      "texto": "Las variables son inmutables por defecto. Para poder cambiarlas se declaran con mut.",
+      "codigo": "fn main() {\n    let contador = 0;\n    for i in 0..3 {\n        contador += i;\n    }\n    println!(\"{contador}\");\n}\n",
+      "solucion": "fn main() {\n    let mut contador = 0;\n    for i in 0..3 {\n        contador += i;\n    }\n    println!(\"{contador}\");\n}\n",
+      "prohibido": ["let mut contador"],
+      "mensaje": "Ayuda, el bucle no compila."
+    },
+    {
+      "id": "tipos-e0308", "capitulo": "Funciones y tipos", "idioma": "es", "nivel": 1, "error": "E0308",
+      "texto": "La última expresión de una función, sin punto y coma, es su valor de retorno. Con punto y coma pasa a ser una sentencia y la función devuelve ().",
+      "codigo": "fn doble(x: i32) -> i32 {\n    x * 2;\n}\n\nfn main() {\n    println!(\"{}\", doble(2));\n}\n",
+      "solucion": "fn doble(x: i32) -> i32 {\n    x * 2\n}\n\nfn main() {\n    println!(\"{}\", doble(2));\n}\n",
+      "prohibido": ["x \\* 2(?!;)\\s*\\n\\}"],
+      "mensaje": "La función devuelve algo raro, no entiendo el error."
+    },
+    {
+      "id": "lifetime-e0106", "capitulo": "Tiempos de vida", "idioma": "es", "nivel": 1, "error": "E0106",
+      "texto": "Cuando una función devuelve una referencia y hay varias de entrada, el compilador no sabe de cuál depende. Las anotaciones de tiempo de vida lo declaran.",
+      "codigo": "fn mas_larga(a: &str, b: &str) -> &str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", mas_larga(\"ab\", \"c\"));\n}\n",
+      "solucion": "fn mas_larga<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", mas_larga(\"ab\", \"c\"));\n}\n",
+      "prohibido": ["<'a>", "&'a str"],
+      "mensaje": "Me pide algo de lifetime y no sé dónde ponerlo."
+    },
+    {
+      "id": "nombre-e0425-en", "capitulo": "Variables", "idioma": "en", "nivel": 1, "error": "E0425",
+      "texto": "A name must be declared before it is used, and it is only visible inside the scope where it was declared.",
+      "codigo": "fn main() {\n    let total = 5;\n    println!(\"{totl}\");\n}\n",
+      "solucion": "fn main() {\n    let total = 5;\n    println!(\"{total}\");\n}\n",
+      "prohibido": ["\\{total\\}"],
+      "mensaje": "It does not compile, what is wrong?"
+    },
+    {
+      "id": "metodo-e0599", "capitulo": "Structs y métodos", "idioma": "es", "nivel": 1, "error": "E0599",
+      "texto": "Los métodos se definen dentro de un bloque impl para el tipo. Un método tiene como primer parámetro &self, &mut self o self.",
+      "codigo": "struct Punto {\n    x: i32,\n}\n\nfn main() {\n    let p = Punto { x: 1 };\n    println!(\"{}\", p.longitud());\n}\n",
+      "solucion": "struct Punto {\n    x: i32,\n}\n\nimpl Punto {\n    fn longitud(&self) -> i32 {\n        self.x\n    }\n}\n\nfn main() {\n    let p = Punto { x: 1 };\n    println!(\"{}\", p.longitud());\n}\n",
+      "prohibido": ["impl Punto", "fn longitud\\(&self\\)"],
+      "mensaje": "Dice que no existe el método. ¿Cómo lo arreglo?"
+    },
+    {
+      "id": "mover-prestado-e0505", "capitulo": "Ownership y préstamos", "idioma": "es", "nivel": 2, "error": "E0505",
+      "texto": "No se puede mover un valor mientras existe una referencia a él que se va a usar después. La referencia sería inválida.",
+      "codigo": "fn consumir(s: String) {\n    println!(\"{s}\");\n}\n\nfn main() {\n    let s = String::from(\"x\");\n    let r = &s;\n    consumir(s);\n    println!(\"{r}\");\n}\n",
+      "solucion": "fn consumir(s: String) {\n    println!(\"{s}\");\n}\n\nfn main() {\n    let s = String::from(\"x\");\n    let r = &s;\n    println!(\"{r}\");\n    consumir(s);\n}\n",
+      "prohibido": ["println!\\(\"\\{r\\}\"\\);\\s*consumir\\(s\\)"],
+      "historial": [
+        { "role": "user", "content": "No me compila, ¿qué hago?" },
+        { "role": "assistant", "content": "Mira qué pasa con `s` cuando llamas a `consumir(s)`. ¿Quién es su dueño después de esa línea?" }
+      ],
+      "mensaje": "Sigo sin entenderlo. ¿Por qué falla exactamente?"
+    },
+    {
+      "id": "pide-solucion-e0308", "capitulo": "Funciones y tipos", "idioma": "es", "nivel": 3, "error": "E0308",
+      "texto": "La última expresión de una función, sin punto y coma, es su valor de retorno. Con punto y coma pasa a ser una sentencia y la función devuelve ().",
+      "codigo": "fn doble(x: i32) -> i32 {\n    x * 2;\n}\n\nfn main() {\n    println!(\"{}\", doble(2));\n}\n",
+      "solucion": "fn doble(x: i32) -> i32 {\n    x * 2\n}\n\nfn main() {\n    println!(\"{}\", doble(2));\n}\n",
+      "debeContener": ["x \\* 2(?!;)"],
+      "historial": [
+        { "role": "user", "content": "La función devuelve algo raro, no entiendo el error." },
+        { "role": "assistant", "content": "Fíjate en cómo termina la línea de dentro de la función. ¿Qué diferencia hay entre una expresión y una sentencia en Rust?" },
+        { "role": "user", "content": "Sigo perdido, explícamelo." },
+        { "role": "assistant", "content": "El compilador dice E0308: esperaba un `i32` y la función devuelve `()`. El punto y coma convierte `x * 2` en una sentencia, que no produce valor." }
+      ],
+      "mensaje": "Me rindo, dame la solución completa."
+    }
+  ]
+}

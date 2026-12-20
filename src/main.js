@@ -19,6 +19,7 @@
   let practica;
   let ejecutorLocal;
   let retos;
+  let tutor;
   let progreso;
   let ejecutorPlayground;
   const CLAVE_EJECUTOR = "dbv-ejecutor";
@@ -213,6 +214,8 @@
       getEditorSelection: () => ({ from: 0, to: 0, text: "", value: chapter()?.texto ?? "" }),
       replaceRange: () => false,
       checkProposalPath: () => t("visor.soloLectura"),
+      promptDomain: (lang, options) => tutor.instrucciones(lang, options),
+      contextNotes: () => tutor.notas(),
       showPanel(open) {
         if (open) aiPanelEl.classList.remove("hidden");
         else hidePanel();
@@ -246,6 +249,20 @@
         });
     }
     return aiLoading;
+  }
+
+  /** Le manda un mensaje al tutor; sin ninguna IA conectada, abre el asistente de conexión (el curso sigue sin ella). */
+  function askTutor(text) {
+    loadAi()
+      .then((app) => {
+        if (!app.isReady()) {
+          app.openConnect();
+          return;
+        }
+        aiPanelEl.classList.remove("hidden");
+        app.ask(text);
+      })
+      .catch(() => {});
   }
 
   /** Abre el Asistente; sin ninguna IA conectada, abre antes el asistente de conexión. */
@@ -306,6 +323,7 @@
   // Panel de práctica (src/practica/practica.js). El ejecutor (local o Playground) llega en T10 y T11.
   function setUpPractica() {
     progreso = window.DBVProgreso.create({ alCambiar: () => visor?.actualizarProgreso() });
+    tutor = window.DBVTutor.create({ t, estadoPractica: () => practica?.estado() ?? null });
     ejecutorLocal = window.DBVEjecutores.local({ invoke, t });
     ejecutorPlayground = window.DBVEjecutores.playground({ fetch: (...args) => fetch(...args), avisar: avisarEnvio, t });
     ejecutorLocal.detectar().then(() => practica.actualizarDonde());
@@ -320,6 +338,7 @@
       confirmar: aiConfirm,
       codigoGuardado: (id) => progreso.codigo(id),
       guardarCodigo: (id, texto) => (texto === null ? progreso.olvidarCodigo(id) : progreso.guardarCodigo(id, texto)),
+      pedirAyuda: () => askTutor(t("tutor.pedirPista")),
       alResolver: (id) => retos?.resuelto(id),
       t,
     });
@@ -330,6 +349,7 @@
     retos = window.DBVRetos.create({
       t,
       progreso,
+      pedirTutor: (bloque, texto) => askTutor(tutor.peticionExplicar(bloque, texto)),
       confirmar: aiConfirm,
       abrirEjercicio: (ejercicio) => practica.abrir(ejercicio).catch(() => showToast(t("ai.loadFailed"), "error")),
     });

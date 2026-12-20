@@ -25,6 +25,7 @@
    * @param {(donde: string) => void} [o.cambiar]
    * @param {(id: string) => string|null} [o.codigoGuardado]  último código del alumno en ese id
    * @param {(id: string, texto: string|null) => void} [o.guardarCodigo]  `null` para olvidarlo
+   * @param {() => void} [o.pedirAyuda]  si existe, el panel ofrece «Pedir una pista al tutor»
    * @param {(id: string) => void} [o.alResolver]  se llama cuando pasan los tests de un ejercicio
    * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
    * @param {(clave: string, vars?: object) => string} o.t
@@ -70,6 +71,11 @@
       const reiniciar = boton('practica.reiniciar');
       const cambiar = boton('practica.cambiarA', 'practica-cambiar');
       acciones.append(ejecutar, detener, reiniciar, cambiar);
+      if (o.pedirAyuda) {
+        const ayuda = boton('practica.pedirAyuda');
+        ayuda.addEventListener('click', () => o.pedirAyuda());
+        acciones.append(ayuda);
+      }
 
       const estado = document.createElement('p');
       estado.className = 'practica-estado';
@@ -213,7 +219,12 @@
       return actual.id;
     }
 
-    return { abrir, ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
+    /** Lo que sabe el tutor del código abierto (sin solución): el texto del editor y lo que haya en la consola. */
+    function estado() {
+      return actual && editor ? { id: actual.id, titulo: actual.titulo, codigo: editor.obtener(), consola: refs?.consola.textContent ?? '', tests: Boolean(actual.tests) } : null;
+    }
+
+    return { estado, abrir, ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
   }
 
   window.DBVPractica = { create };

@@ -27,6 +27,7 @@ npm run tauri dev
 
 | Comando | Qué hace |
 | --- | --- |
+| `npm run evals:tutor -- --proveedor ollama --modelo <modelo>` | Pasa las 10 evals del tutor (`evals/tutor/casos.json`) a un modelo real (`ollama` o `anthropic` con `ANTHROPIC_API_KEY`); no forma parte de CI porque necesita un modelo |
 | `npm run verificar` | Comprueba con `rustc` los ejercicios y retos del curso ya construido (necesita `npm run curso` antes) |
 | `npm run vendor:editor` | Regenera `src/vendor/editor.js` (el editor de código) tras cambiar `scripts/editor/` o las versiones de CodeMirror |
 | `npm run curso` | Construye el contenido del curso (Typst → SVG) en `src/curso/`; hace falta [Typst](https://typst.app) 0.15 y hay que ejecutarlo antes de `npm run tauri dev` |

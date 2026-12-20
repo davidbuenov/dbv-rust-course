@@ -115,6 +115,18 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
     const writes = await h.eval(`return window.__calls.filter((c) => c[0] === 'ai_write_file').length`);
     ok('nada se escribió en disco', writes === 0);
 
+    // Tutor: el botón del editor manda una petición con las instrucciones por niveles y el código del alumno, nunca la solución.
+    await h.eval(`[...document.querySelectorAll('.bloque-ejercicio button')].find((b) => /editor/i.test(b.textContent)).click()`);
+    await h.sleep(1200);
+    const antes = await h.eval(`return window.__chat.length`);
+    await h.eval(`[...document.querySelectorAll('#practica button')].find((b) => /tutor/i.test(b.textContent)).click()`);
+    await h.sleep(2000);
+    const tutor = await h.eval(`const req = window.__chat.at(-1)?.request; return { nuevo: window.__chat.length > ${antes}, json: JSON.stringify(req ?? {}) }`);
+    ok('«Pedir una pista al tutor» envía la petición al asistente', tutor.nuevo);
+    ok('con las instrucciones por niveles (pista, explicación, solución)', /1\. HINT/.test(tutor.json) && /3\. SOLUTION/.test(tutor.json));
+    ok('y el código del alumno', tutor.json.includes('fn longitud(texto: String)'));
+    ok('pero nunca la solución del ejercicio', !tutor.json.includes('texto.len()'));
+
     // 📎: la imagen se ve como miniatura, este modelo (sin visión) solo recibe su ruta y se avisa.
     await h.eval(`window.__TAURI__.dialog = { open: async () => ['C:/refs/foto.png'] }; document.querySelector('.ai-panel__attach-files').click()`);
     await h.sleep(500);

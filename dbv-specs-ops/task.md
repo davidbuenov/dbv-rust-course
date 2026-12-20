@@ -27,6 +27,7 @@
 - `setDirty` y el aviso «¿Cerrar sin guardar?» de `src/main.js` siguen sin uso hasta que haya progreso o ejercicios guardados (T16).
 - El ejecutor local no mata el árbol de procesos del programa del alumno ni aísla el sistema de ficheros (ver ADR de T10); no probado con MSIX en Windows.
 - Cuando se defina el CSP (T26) hay que permitir `connect-src https://play.rust-lang.org`.
+- Las evals del tutor (`npm run evals:tutor`) no se han pasado todavía a ningún modelo real (no hay uno disponible en esta máquina): ejecutarlas con el modelo local y el de nube que se vayan a recomendar y anotar el resultado en `memory.md`.
 - El visor no se ha probado dentro de la ventana real de Tauri (`npm run tauri dev`), solo en Chromium con Tauri simulado.
 - `fetch()` del contenido y el CSP (`"csp": null` en `tauri.conf.json`): definirlo en `/plan` de seguridad (T26).
 

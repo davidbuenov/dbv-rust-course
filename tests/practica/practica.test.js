@@ -247,3 +247,27 @@ describe('último código del alumno (REQ-14)', () => {
     expect(guardar).toHaveBeenCalledWith('e1', null);
   });
 });
+
+describe('estado para el tutor (REQ-16)', () => {
+  it('sin código abierto no hay estado', () => {
+    expect(practica.estado()).toBeNull();
+  });
+
+  it('da el código actual del editor y la consola, sin la solución', async () => {
+    await practica.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'fn inicial() {}', tests: 'mod t {}' });
+    doc = 'fn editado() {}';
+    await practica.ejecutar();
+    expect(practica.estado()).toEqual({ id: 'e1', titulo: 'Ejercicio', codigo: 'fn editado() {}', consola: 'hola', tests: true });
+  });
+
+  it('el botón del tutor solo aparece si la app lo ofrece', async () => {
+    await practica.abrir({ id: 'a', titulo: 'A', codigo: 'x' });
+    expect(boton('practica.pedirAyuda')).toBeUndefined();
+    const pedir = vi.fn();
+    document.body.innerHTML = '<aside id="practica"></aside>';
+    const otro = create({ panel: document.querySelector('#practica'), crearEditor, ejecutar: async () => ({ ok: true, value: {} }), donde: () => 'local', confirmar: async () => 'ok', pedirAyuda: pedir, t });
+    await otro.abrir({ id: 'a', titulo: 'A', codigo: 'x' });
+    [...document.querySelectorAll('#practica button')].find((b) => b.textContent === 'practica.pedirAyuda').click();
+    expect(pedir).toHaveBeenCalled();
+  });
+});

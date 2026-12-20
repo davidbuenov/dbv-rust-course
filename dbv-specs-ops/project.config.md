@@ -14,6 +14,7 @@
 - **Languages:** Rust, JavaScript, HTML, CSS
 - **Technologies / Stack:** Tauri v2 (WebView nativo del SO), Vanilla JS/HTML/CSS sin bundler
 - **Agent Readiness (Web):** No
+- **Versiones objetivo:** Typst 0.15.1 · codemirror 6.0.2 · @codemirror/lang-rust 6.0.2 · esbuild 0.28.2 · Rust edition 2024
 - **Framework Version:** 3.4.0
 - **Desktop AI Assistant (Local/Cloud/ACP):** Yes
 - **Nivel de comprobaciones:** Recomendado

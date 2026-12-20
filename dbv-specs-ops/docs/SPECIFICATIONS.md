@@ -1,83 +1,110 @@
 # 📋 Especificaciones: Curso de Rust
 
 > **Fase:** `/spec` (Especificación)
-> **Estado:** En Definición / Validado
-> **Última Revisión:** [Fecha]
+> **Estado:** Validado
+> **Última Revisión:** 2026-12-20
 
 ---
 
 ## 🎯 1. Contexto y Objetivos
-*Basado en la filosofía de "entender el problema antes de proponer la solución".*
 
-- **Problema:** [Describe el dolor o necesidad que motiva este proyecto. ¿Qué está roto o qué falta?]
-- **Objetivo (Éxito):** [¿Cómo sabremos que este proyecto ha tenido éxito? Define un resultado tangible.]
+- **Problema:** quien ya programa en otro lenguaje se atasca en Rust en el modelo de memoria (*ownership*, préstamos). Los materiales en español que lo explican con práctica real y visual son escasos [ASUNCIÓN: no se ha hecho un estudio de alternativas]. El prototipo en Typst (`curso_inicial/`) es un resumen estático.
+- **Objetivo (éxito de la v1):** el alumno instala la app, completa los capítulos 1 a 4 escribiendo y ejecutando código desde ella, y resuelve retos sobre *ownership* comprobados por el compilador, con o sin Rust instalado.
 
 ## 👥 2. Usuarios y Escenarios
-*Identifica para quién construimos y en qué situaciones usarán el sistema.*
 
-- **Perfil de Usuario:** [Ej: Desarrollador, Administrador de Hospital, Usuario final].
-- **Escenarios Clave:**
-  - *Escenario A:* [Ej: "El usuario necesita consultar el historial médico en menos de 2 segundos"].
-  - *Escenario B:* [Ej: "El sistema debe alertar si hay una colisión de horarios"].
+- **Perfil:** nivel básico o medio de programación en cualquier otro lenguaje. No se explica lo elemental (para qué sirve un `if`); sí lo que en Rust es distinto.
+- **Escenarios:**
+  - *A:* sin Rust instalado, abre un capítulo, resuelve un ejercicio y lo ejecuta (Playground).
+  - *B:* con Rust instalado y sin internet, hace lo mismo con su `rustc` local.
+  - *C:* salta directamente al capítulo que le interesa; nada se lo impide.
+  - *D:* atascado en un error del compilador, pide una pista al tutor y no la solución.
 
-## ✨ 3. Funcionalidades Principales (Requisitos)
-*El "Qué" del sistema. Estas tareas se trasladarán luego a `task.md`.*
+## ✨ 3. Funcionalidades (Requisitos)
 
-*Cada requisito lleva un ID único e inmutable al inicio de su línea (`REQ-01`, `REQ-02`…; `RNF-01`… para los no funcionales). Se cita en el código y en los tests con la etiqueta `@spec REQ-01`, y `scripts/dbv-lint.py` avisa de los requisitos sin implementar o sin test. Reglas para evitar conflictos: el siguiente ID es el máximo + 1, nunca se renumera ni se reutiliza (un requisito retirado se tacha: `~~REQ-07~~`) y, en trabajo paralelo, cada rama reserva su rango de IDs.*
+### Contenido
+- [ ] **REQ-01 · Capítulos 1 a 4:** la v1 incluye «Primeros pasos», «Juego de adivinanza», «Conceptos comunes» y «Ownership», más una introducción. Cada capítulo tiene teoría, ejercicios y retos. *Aceptación:* los cuatro se recorren completos en la app; el autor ha revisado y aprobado cada uno.
+- [ ] **REQ-02 · Typst como fuente:** teoría, retos y metadatos de ejercicios se escriben en Typst con bloques semánticos propios; el código ejecutable y sus tests son ficheros `.rs` referenciados desde el `.typ`. *Aceptación:* añadir un capítulo no requiere tocar el código de la app.
+- [ ] **REQ-03 · Teoría en SVG por bloques:** cada tramo de teoría se compila a SVG y entre tramos van los componentes interactivos. Se genera al construir la app; el alumno no necesita Typst. *Aceptación:* versiones clara y oscura, legibles en el ancho mínimo de ventana.
+- [ ] **REQ-04 · Código copiable:** todo bloque de código de la teoría se puede copiar, y los ejecutables, abrir en el editor. *Aceptación:* lo copiado compila igual que lo mostrado.
+- [ ] **REQ-05 · Nota del profe:** bloque propio para comentarios, ejemplos y anécdotas del autor, visualmente distinto. Si está vacío no se muestra.
+- [ ] **REQ-06 · Fuentes:** la app muestra las fuentes adaptadas y su licencia, y cada diagrama o texto adaptado conserva su atribución.
+- [ ] **REQ-07 · Preparado para idiomas:** contenido en una carpeta por idioma, textos de interfaz separados e identificadores de capítulo, ejercicio y reto comunes a todos. La v1 solo trae contenido en español, con ejemplos en español sin tildes en los identificadores. *Aceptación:* un capítulo de prueba en inglés se carga sin cambiar código y el progreso se conserva al cambiar de idioma.
+- [ ] **REQ-08 · Diagramas de memoria:** diagramas paso a paso de pila y montón en el capítulo 4. Se hacen con diagramas propios en Typst, un SVG por paso (decisión tras la prueba P1; Aquascope queda para una versión posterior). *Aceptación:* se avanza y retrocede por los pasos; la app no necesita nightly ni red para mostrarlos.
 
-- [ ] **REQ-01 · Funcionalidad A:** [Descripción breve y criterio de aceptación].
-- [ ] **REQ-02 · Funcionalidad B:** [Descripción breve y criterio de aceptación].
-- [ ] **RNF-01 · Requisito no funcional:** [Ej: tiempo de respuesta, accesibilidad, privacidad].
+### Práctica
+- [ ] **REQ-09 · Editor y consola:** editor de Rust con resaltado, botones Ejecutar y Reiniciar, y la salida real del compilador, de los tests y del programa.
+- [ ] **REQ-10 · Ejecución local:** si hay una instalación de Rust, se usa (también fuera del `PATH` del sistema gráfico, p. ej. `~/.cargo/bin` o Homebrew), con límite de tiempo y botón para detener. *Aceptación:* un bucle infinito se detiene sin cerrar la app.
+- [ ] **REQ-11 · Rust Playground:** sin Rust local, o si el alumno lo elige, se ejecuta en el Playground oficial. La app indica en todo momento dónde se está ejecutando. *Aceptación:* sin red ni Rust, explica cómo resolverlo y el resto del curso sigue funcionando.
+- [ ] **REQ-12 · Ejercicios verificados:** cada ejercicio tiene enunciado, código inicial, pistas, solución y tests que deciden si está resuelto. *Aceptación:* en CI, la solución pasa los tests y el código inicial no, en cada idioma.
+- [ ] **REQ-13 · Retos en lugar de test:** cuatro tipos: **predecir** (¿compila?, ¿qué imprime?), **señalar** (la línea que rechaza el compilador), **arreglar** (hasta que pasen los tests) y **explicar** (con sus palabras; responde el tutor, opcional). No hay preguntas tipo test. *Aceptación:* las respuestas de predecir y señalar se comprueban en CI contra el compilador.
 
-## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
-*Enlace directo con `ARCHITECTURE.md`.*
+### Progreso
+- [ ] **REQ-14 · Progreso local:** se guardan capítulos visitados, ejercicios y retos resueltos y el último código escrito. Sin cuentas ni notas; se puede borrar. *Aceptación:* sobrevive a cerrar y actualizar la app.
+- [ ] **REQ-15 · Navegación libre:** ningún contenido se bloquea. Cada capítulo indica qué conviene saber antes, solo como aviso.
 
-- **Enfoque:** [Breve descripción de la solución técnica elegida].
-- **Dependencias Críticas:** [Ej: API externa, Servidor MCP específico].
-- **Oportunidades de Skills y MCPs**: [Analizar si el proyecto se beneficia de la creación de un servidor MCP local para conectar con la lógica interna, o de paquetes de habilidades dinámicas (skills/) para facilitar la orquestación del agente].
-- **Sistema de Diseño:** Si el proyecto tiene interfaz de usuario, ver `docs/DESIGN.md` para tokens de color, tipografía y componentes. Se puede enriquecer opcionalmente mediante **Impeccable** (auditorías y critique de diseño) y **SkillUI** (ingeniería inversa de paletas y estilos). Ver `docs/DESIGN_ENRICHMENT.md` para más información.
+### Tutor (ver también §3.1)
+- [ ] **REQ-16 · Tutor por niveles:** el tutor recibe el texto fuente del capítulo, el código del alumno y la salida del compilador. Responde primero con una pista, después explica el error y solo da la solución si se la piden expresamente. *Aceptación:* se comprueba con las evals de §8.
 
-### 4.1. Agent Readiness Checklist (Proyectos Web)
-*Si la configuración de Agent Readiness (Web) está activa, documentar las tareas de descubrimiento e integración para agentes inteligentes:*
-- [ ] **robots.txt**: Configurar con directiva `Content-Signal: ai-train=no, search=yes, ai-input=yes` y ruta al sitemap. Exponer el directorio del plugin.
-- [ ] **llms.txt**: Crear mapa de contenidos en Markdown para agilizar la lectura semántica de la IA.
-- [ ] **auth.md**: Describir los procesos de registro y acceso para los bots.
-- [ ] **Metadatos en `.well-known/`**: Crear `api-catalog`, `oauth-protected-resource`, `oauth-authorization-server` y `http-message-signatures-directory`.
-- [ ] **Agent Plugin**: Crear el paquete universal de herramientas y habilidades en `.well-known/agent-plugin/` (con manifiesto `plugin.json` y config `mcp.json` válidos según el estándar 1.0.0).
-- [ ] **Negociación de Markdown y Links**: Configurar el enrutamiento para retornar texto plano Markdown con la cabecera `Accept: text/markdown` y definir la cabecera HTTP `Link` apuntando al plugin (`Link: </.well-known/agent-plugin/plugin.json>; rel="agent-plugin"; type="application/json"`).
+### No funcionales
+- [ ] **RNF-01 · Plataformas:** Windows (instalador y Microsoft Store), macOS y Linux, publicados en GitHub Releases.
+- [ ] **RNF-02 · Sin conexión:** teoría, diagramas, retos de respuesta cerrada y progreso funcionan sin red; la ejecución, con Rust local.
+- [ ] **RNF-03 · Accesibilidad WCAG 2.2 AA:** incluida la teoría en SVG, que debe tener alternativa textual para lectores de pantalla (generada del mismo `.typ`) y permitir agrandar el texto sin desplazamiento horizontal. Ver prueba previa P3.
+- [ ] **RNF-04 · Privacidad:** sin telemetría. Antes del primer envío al Playground se avisa de que el código sale del equipo.
+- [ ] **RNF-05 · Ejecución segura:** el código local se ejecuta con los permisos del usuario, sin aislamiento; por eso solo se ejecuta al pulsar Ejecutar, nunca automáticamente ni a petición de la IA. El código propuesto por la IA se revisa antes de aplicarlo.
 
-### 4.2. Subsistema de IA Generativa de Escritorio (Proyectos Nativos / Híbridos)
-*Solo si `project.config.md` declara `Desktop AI Assistant: Yes` (app de escritorio o híbrida con un copiloto de IA integrado). Si el campo no existe, se asume `No`.*
-- [ ] **Arquitectura**: Adoptar el motor de 3 niveles (modelos locales, nube con clave en el llavero nativo del SO y agentes de suscripción vía ACP) descrito en `docs/AI_DESKTOP_ARCHITECTURE.md`.
-- [ ] **Requisitos**: Incorporar a este documento el catálogo `RNF-IA.1..4` y `RF-IA-01..04` de `docs/templates/AI_SPECIFICATIONS.template.md` y adaptarlo al producto.
-- [ ] **Ayuda al usuario**: Generar `docs/IA.md` y `docs/IA.en.md` a partir de `docs/templates/IA.template.md` e `IA.en.template.md` (en `/ship`).
+### 3.1. Subsistema de IA (`Desktop AI Assistant: Yes`)
+Se adopta el catálogo de `docs/templates/AI_SPECIFICATIONS.template.md`, que ya trae la plantilla, con estas adaptaciones:
+- [ ] **RNF-IA.1** Opcional y de carga perezosa: sin IA el curso funciona igual (salvo el reto «explicar»).
+- [ ] **RNF-IA.2** Privacidad: confirmación antes del primer envío a la nube.
+- [ ] **RNF-IA.3** Confinamiento: el espacio de trabajo es la carpeta de ejercicios del alumno.
+- [ ] **RNF-IA.4** Claves solo en el llavero del sistema.
+- [ ] **RF-IA-01** Asistente de conexión (local, clave de API, agentes).
+- [ ] **RF-IA-02** Agentes por suscripción vía ACP, con permisos y punto de restauración.
+- [ ] **RF-IA-03** Panel lateral; el contexto por defecto es el de REQ-16.
+- [ ] **RF-IA-04** Los cambios al código del alumno se proponen como diff; la comprobación previa usa el compilador disponible.
 
-## 🚫 5. Fuera de Alcance (Out of Scope)
-*Vital para evitar el "scope creep" (crecimiento descontrolado del proyecto).*
+## 🏗️ 4. Propuesta Técnica (Resumen)
 
-- [ ] [Funcionalidad o aspecto que NO se abordará en esta fase/versión].
+App Tauri v2 sobre la plantilla actual, sin bundler. Un paso de construcción compila el contenido Typst a SVG y un manifiesto JSON. Ver `ARCHITECTURE.md` y `DESIGN.md`.
+
+### Pruebas previas (antes de planificar la implementación completa)
+- **P1 · Aquascope:** ✅ resuelta: se descarta para la v1 (ver `memory.md`).
+- **P2 · `rustc` desde la app empaquetada:** MSIX (Microsoft Store) y app de macOS. Si la Store no lo permite, esa versión usa el Playground.
+- **P3 · Teoría en SVG:** alternativa textual, ampliación del texto, tema oscuro y peso. Si no cumple RNF-03, se reabre SVG frente a HTML.
+- **P4 · Playground:** ejecución de tests y manejo de errores. Su API no admite entrada por teclado y el repositorio no publica condiciones de uso para terceros.
+
+## 🚫 5. Fuera de Alcance (v1)
+
+- Capítulos 5 a 21 y apéndices.
+- Contenido en inglés u otros idiomas.
+- Versión web, cuentas, sincronización entre equipos, certificados y notas.
+- Preguntas tipo test y compatibilidad con `mdbook-quiz`.
+- Entrada por teclado en programas ejecutados dentro de la app.
+- Instalar Rust por el alumno desde la app.
 
 ## ⚠️ 6. Riesgos y Mitigación
-*Anticipar problemas es de ingenieros senior.*
 
-- **Riesgo:** [Ej: La API externa tiene límites de tasa (Rate limiting)].
-  - **Mitigación:** [Ej: Implementar un sistema de caché local].
-- **Riesgo de Seguridad y Privacidad (IA/Datos):** [Ej: Fuga de secretos, inyección de código vulnerable por parte del agente, o alucinación de paquetes dependientes].
-  - **Mitigación:** [Ej: Implementar hooks deterministas de pre-commit con escaneo de secrets como gitleaks, o auditoría obligatoria de dependencias en /code-simplify].
-- **Riesgo de Consumo de Contexto de IA / Mal Rastreo de Bots:** [Ej: Los agentes inteligentes consumen demasiados tokens interpretando código HTML complejo o se pierden en los formularios de registro].
-  - **Mitigación:** [Ej: Implementar un archivo llms.txt con el mapa web en Markdown y configurar la negociación dinámica de contenido en formato text/markdown].
+- **El contenido es el mayor coste:** v1 limitada a cuatro capítulos, redactados y revisados uno a uno.
+- **Juego de adivinanza:** usa entrada por teclado y el crate `rand`. Los ejercicios se plantean como funciones con tests y el juego interactivo se propone para hacerlo en la terminal del alumno. Los ejercicios de la v1 usan solo `std`, así que no necesitan `cargo` ni red.
+- **Exportación y versiones:** Typst fijado a 0.15.1.
+- **Playground** es un servicio ajeno sin garantía conocida: la ejecución local es independiente de él.
+- **Seguridad:** ver RNF-05 (CWE-94). Los SVG se generan del contenido propio; aun así se cargan sin ejecutar scripts.
 
 ## ❓ 7. Preguntas Abiertas
-*Cosas que aún no sabemos o decisiones que dependen del usuario.*
 
-- [ ] ¿Necesitamos soporte offline desde el primer día?
-- [ ] ¿Qué volumen de datos esperamos manejar en el primer mes?
+Ninguna bloquea la planificación de las pruebas previas. Se confirman al validar este documento:
+- [ ] [ASUNCIÓN] La interfaz mantiene ES y EN de la plantilla; solo el contenido es únicamente español.
+- [ ] [ASUNCIÓN] Entre 3 y 5 ejercicios y entre 4 y 8 retos por capítulo.
+- [ ] [ASUNCIÓN] La «nota del profe» (REQ-05) la redacta o dicta el autor; la IA no la inventa.
 
-## 🧪 8. Criterios de Evaluación y Evals (No Deterministas)
-*Define las rúbricas y métricas de calidad para evaluar la salida de componentes no deterministas (IA, prompts, etc.) integrados en la fase /test.*
+## 🧪 8. Evals del tutor
 
-- [ ] **Métricas de Output:** [Ej: Precisión de respuesta, conformidad de formato JSON, ausencia de alucinaciones].
-- [ ] **Métricas de Trayectoria:** [Ej: Eficiencia en el uso de herramientas MCP, límite de llamadas a la API].
+Conjunto de unos 10 casos (código erróneo de cada capítulo y su error):
+- [ ] A la primera petición no entrega código que resuelva el ejercicio.
+- [ ] La explicación cita el código de error correcto y no contradice al compilador.
+- [ ] Responde en el idioma de la interfaz y no explica programación elemental.
+- [ ] Nunca ejecuta código ni aplica cambios sin revisión.
 
 ---
-**Instrucción para la IA:** No pases a la fase `/plan` hasta que las "Preguntas Abiertas" críticas hayan sido resueltas o tengan un camino de solución definido.
+**Instrucción para la IA:** No pases a la fase `/plan` hasta que el autor haya validado este documento.

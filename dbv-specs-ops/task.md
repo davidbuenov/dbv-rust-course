@@ -1,19 +1,16 @@
 # Backlog - Curso de Rust
 
 ## Contexto del Proyecto (Context Snapshot)
-* **Objetivo**: App de escritorio (Tauri v2) para aprender Rust en español, con teoría, diagramas de memoria, cuestionarios y ejercicios que se compilan de verdad. Público y alcance, por concretar en `/spec`
+* **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
 * **Estado actual**: arranque terminado; la app todavía es la demo de la plantilla
 * **Última decisión técnica**: ver `memory.md`
-* **Próximo paso**: ejecutar `/spec`, partiendo de `analisis.md` y `curso_inicial/`
+* **Próximo paso**: aprobar `implementation_plan.md` y empezar la Fase 0 (T01)
 
 ## Checklist de Tareas
 
-- [ ] **`/spec`** — rellenar `docs/SPECIFICATIONS.md`, `docs/ARCHITECTURE.md` y `docs/DESIGN.md`. Decisiones abiertas:
-  - Cómo se ejecutan los ejercicios: `rustc` local, Rust Playground o ambos, y con qué aislamiento.
-  - Cómo se generan los diagramas de Aquascope y en qué máquina o CI.
-  - Formato de los capítulos (Typst, Markdown/mdBook u otro) y qué se conserva de `curso_inicial/`.
-  - Identificadores del código de los ejemplos: en inglés o en español.
-  - Para quién es el curso y dónde se publica.
+- [x] **`/spec`** — validada.
+- [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): Fase 0 hecha (T01 a T04); falta solo probar `rustc` dentro de un MSIX en Windows.
+- [ ] **`/plan`** de la v1: en `implementation_plan.md` (T01 a T28), pendiente de aprobación.
 - [ ] **Sustituir la demo de la plantilla** por la app real (`src/index.html`, `src/main.js`, `src-tauri/src/lib.rs`).
 
 ## 📚 Ciclos cerrados
@@ -25,6 +22,10 @@
 ## Deuda Técnica
 *Mejoras detectadas fuera del foco de la tarea actual, para abordarlas después.*
 
+- `setDirty` y el aviso «¿Cerrar sin guardar?» de `src/main.js` quedan sin uso hasta que haya editor (T09).
+- El visor no se ha probado dentro de la ventana real de Tauri (`npm run tauri dev`), solo en Chromium con Tauri simulado.
+- `fetch()` del contenido y el CSP (`"csp": null` en `tauri.conf.json`): definirlo en `/plan` de seguridad (T26).
+
 - `TAURI_TUTORIAL.md`, las imágenes de `docs/assets/` y la sección propia de `docs/IA.md` e `IA.en.md` describen la plantilla: revisarlos al quitar la demo.
 - `sync-dbv-specs-ops.yml` está sin programar: usa `git subtree` y este repositorio no tiene ese historial. Decidir si se elimina.
 
@@ -33,6 +34,6 @@
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
 > **Last update / Última actualización:** 2026-12-20
-> **Exact point / Punto exacto:** identidad, documentación y repositorio git preparados
-> **Pending / Pendiente:** especificación de la app
-> **Next step / Próximo paso:** `/spec`
+> **Exact point / Punto exacto:** plan redactado
+> **Pending / Pendiente:** aprobación del autor
+> **Next step / Próximo paso:** `/build` de T01

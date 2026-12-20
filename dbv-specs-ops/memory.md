@@ -9,7 +9,7 @@
 
 ## 🎯 Contexto Activo
 - **Estado actual del desarrollo:** plantilla `dbv-tauri-starter` con la identidad del curso; sin funcionalidad propia
-- **Foco inmediato:** especificación (`/spec`)
+- **Foco inmediato:** validar la especificación y hacer las pruebas previas
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 *Registro de por qué se tomaron ciertas rutas (ej. cambios en librerías, arquitectura o patrones). Formato: `- **AAAA-MM-DD - Título:** decisión y motivo.`*
@@ -18,17 +18,27 @@
 - **2026-12-20 - Licencia MIT con atribución:** los dos libros de referencia son MIT/Apache-2.0 y Aquascope es MIT. Lo que se adapte de ellos conserva su atribución (README, «Fuentes»).
 - **2026-12-20 - Asistente de IA: sí, opcional:** se mantiene el de la plantilla, pensado como tutor del alumno.
 - **2026-12-20 - IDs de requisitos:** los requisitos propios usan `REQ-NN`. Las etiquetas `@spec RF-NN` del código heredado son del starter y no están en `SPECIFICATIONS.md`.
+- **2026-12-20 - Alcance de la v1:** capítulos 1 a 4, para quien ya programa en otro lenguaje.
+- **2026-12-20 - Contenido en Typst a SVG por bloques:** se descarta exportar a HTML por experimental; RNF-03 (accesibilidad) puede reabrirlo tras la prueba P3.
+- **2026-12-20 - Ejecución:** `rustc` local y Rust Playground en la v1.
+- **2026-12-20 - Retos, no test:** predecir, señalar, arreglar y explicar; no se usa `mdbook-quiz`.
+- **2026-12-20 - Riesgo aceptado, Playground:** su API no está documentada para terceros; se usa solo al pulsar Ejecutar y la ejecución local no depende de él.
+- **2026-12-20 - Ejercicios solo con `std`:** así el ejecutor local es `rustc --test`, sin `cargo` ni red.
 
 ## ⚠️ Lecciones Aprendidas / Errores Evitados
 *Notas sobre bugs específicos, configuraciones que fallaron o refactors intentados para no repetirlos.*
 
 - **[2026-12-20] Las lecciones de Tauri del starter no se han copiado aquí:** están en su [memory.md](https://github.com/davidbuenov/dbv-tauri-starter/blob/master/dbv-specs-ops/memory.md) (scripts clásicos sin IIFE, BOM en `index.html`, MSIX y subprocesos, AppImage). Consultarlo ante un fallo de empaquetado o de arranque.
 - **[2026-12-20] Aquascope fija su toolchain:** su `rust-toolchain.toml` pide `nightly-2026-05-01` con `rust-src`, `rustc-dev`, `llvm-tools-preview` y `miri`; `analisis.md` cita una de 2024. Necesita `rustup`; con solo el Rust de Homebrew no se puede instalar.
+- **[2026-12-20] T01, teoría en SVG: sirve, con condiciones.** Cada widget (`#reto`, `#ejercicio`) corta la página y deja un `metadata`; con página de altura automática salen N+1 SVG para N widgets (el widget k queda entre el SVG k y el k+1). Tema y tamaño de texto se pasan con `--input`: claro y oscuro, y variantes de 11 pt y 16 pt (esta última a 80 mm de ancho reflowa bien; el código no se parte, como permite WCAG 1.4.10). **El SVG no contiene texto, solo trazados**: un lector de pantalla no lee nada. El texto alternativo sale de exportar la misma fuente a HTML con `--features html` y una marca `<hr data-bloque="id">` por widget para trocearlo por bloques (la exportación es experimental: fijar Typst 0.15.1). **Pesa:** 190 KB en bruto para tres bloques cortos (38 KB comprimidos), el 70 % son definiciones de glifos repetidas por página; los identificadores de glifo son hashes y coinciden entre páginas, así que en `construir.mjs` se compartirán en un solo bloque. **Sin comprobar:** lectura con VoiceOver o NVDA, contraste automatizado y la inserción real en la app. `typst query` está obsoleto: usar `typst eval 'query(<etiqueta>)...'`.
+- **[2026-12-20] T02, Playground:** `POST /execute` con `channel`, `mode`, `edition: "2024"`, `crateType: "bin"`, `tests` y `code` responde en 1 a 2 s con `success`, `exitDetail`, `stdout` y `stderr`. Un error de compilación y un test fallido dan los dos `success: false` y estado 101: se distinguen por el texto (`could not compile` frente a `test ... FAILED`). La entrada por teclado llega vacía (lee 0 bytes, no se cuelga). Un bucle infinito tarda 10 s y devuelve HTTP 500 con `{"error":"The operation timed out..."}` y sin los campos habituales. El crate `rand` parece disponible (el fallo de mi prueba fue de nombre, no de crate). Sigue sin haber condiciones de uso publicadas para terceros.
+- **[2026-12-20] T03, `rustc` en Mac:** una app lanzada desde Finder tiene `PATH=/usr/bin:/bin:/usr/sbin:/sbin` y **no encuentra `rustc`**; por ruta absoluta (`/opt/homebrew/bin`, `~/.cargo/bin`, `/usr/local/bin`) compila y ejecuta con entorno mínimo, también con `--test`, y el enlazador `cc` está en `/usr/bin`. Solo he simulado el entorno, no probado dentro de un `.app`. **Sin comprobar:** MSIX en Windows (necesita un Windows).
+- **[2026-12-20] T04, Aquascope:** el visor es una app React con CodeMirror dentro de un monorepo pnpm; el paquete `aquascope-embed` se compila a IIFE y lee `<div class="aquascope-embed">` con datos en atributos, que genera `mdbook-aquascope` (hace falta `mdbook` y el nightly 2026-05-01 en CI). Sin su botón de permisos (que llama a un servidor) los diagramas son de solo lectura. Es viable pero añade una segunda cadena de construcción, sin texto alternativo comprobado ni tema propio. No se ha instalado `rustup` en el equipo.
 
 ## 🚫 Rejection Memory (Caminos Descartados)
 *Enfoques probados o evaluados y descartados (una arquitectura que no superó el Architect Review, un arreglo o un refactor que hubo que revertir). La IA la lee antes de proponer un enfoque en `/plan`, `/test`, `/code-simplify` y `/maintain` para no repetirlos. Es evidencia, no una orden: si el contexto cambia, se reabre explicándolo. El número es el máximo + 1 y nunca se reutiliza; una entrada que deja de aplicar se tacha y se anota por qué. Formato: `- **REJECTED-NN** (AAAA-MM-DD) · Ámbito: <dónde aplica> — Intento: <qué se probó> → Motivo: <evidencia del fallo> → En su lugar: <alternativa>`.*
 
-- [Aún no hay enfoques descartados]
+- **REJECTED-01** (2026-12-20) · Ámbito: diagramas de memoria de la v1 (REQ-08) — Intento: integrar Aquascope (`aquascope-embed` + `mdbook-aquascope`) → Motivo: segunda cadena de construcción (mdbook, nightly fijo, monorepo React), sin accesibilidad ni tema comprobados (ver T04) → En su lugar: diagramas propios en Typst, un SVG por paso. Se puede reabrir para una versión posterior.
 
 ## 🗺️ Mapa de Relaciones
 *Breve descripción de cómo interactúan los módulos actuales para ayudar a la IA a navegar el código.*

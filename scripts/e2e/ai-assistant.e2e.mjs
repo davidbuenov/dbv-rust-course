@@ -73,7 +73,7 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
     await h.sleep(800);
     const boot = await h.eval(`return { ai: ${aiRequests}, bloques: document.querySelectorAll('#capitulo .bloque').length, svg: document.querySelectorAll('#capitulo .bloque-svg svg').length }`);
     ok('al arrancar NO se pide ningún fichero de src/ai/ (zero-footprint)', boot.ai.length === 0, JSON.stringify(boot.ai));
-    ok('el capítulo de prueba se pinta (teoría en SVG y tarjetas)', boot.bloques === 5 && boot.svg === 3, JSON.stringify(boot));
+    ok('el capítulo de prueba se pinta (teoría en SVG y tarjetas)', boot.bloques === 7 && boot.svg === 5, JSON.stringify(boot));
     await h.eval(`document.getElementById('btn-ai').click()`);
     await h.sleep(1500);
     const connect = await h.eval(`return { modal: !document.getElementById('ai-connect-modal').classList.contains('hidden'), loaded: ${aiRequests}.length > 0, body: document.getElementById('ai-connect-body').children.length > 0 }`);

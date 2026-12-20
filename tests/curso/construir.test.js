@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, m
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { adjuntarFicheros, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
+import { adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
 
 const ROOT = process.cwd();
 const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
@@ -71,14 +71,14 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
   }, 120_000);
 
   it('intercala teoría y elementos en orden (REQ-02, REQ-03)', () => {
-    expect(manifiesto.bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto', 'teoria', 'ejercicio', 'teoria']);
+    expect(manifiesto.bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto', 'teoria', 'ejercicio', 'teoria', 'diagrama', 'teoria']);
     expect(manifiesto.bloques[1]).toMatchObject({ id: 'ejemplo-r1', modalidad: 'predecir' });
     expect(manifiesto.bloques[3]).toMatchObject({ id: 'ejemplo-e1', titulo: 'Arregla el movimiento' });
   });
 
   it('genera las cuatro variantes con el mismo número de bloques (REQ-03)', () => {
     expect(manifiesto.variantes.sort()).toEqual(['claro-ampliada', 'claro-normal', 'oscuro-ampliada', 'oscuro-normal']);
-    for (const v of manifiesto.variantes) for (const n of [1, 2, 3]) expect(existsSync(join(salida, 'es/ejemplo', v, `b${n}.svg`))).toBe(true);
+    for (const v of manifiesto.variantes) for (const n of [1, 2, 3, 4, 5, 6]) expect(existsSync(join(salida, 'es/ejemplo', v, `b${n}.svg`))).toBe(true);
   });
 
   it('escribe el índice de capítulos del idioma (REQ-15)', () => {
@@ -150,6 +150,45 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
   }, 120_000);
 });
 
+describe('atribución (REQ-06)', () => {
+  it.runIf(hayTypst)('citar una fuente que no está en la lista rompe la compilación', () => {
+    const raiz = nuevaRaiz('raiz-fuente');
+    const dir = join(raiz, 'es/capitulos/f');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'capitulo.typ'), '#import "/comun/bloques.typ": *\n#show: base\n#capitulo("f", "F")\n#atribucion("inventada", "algo")\n');
+    expect(construir({ raiz, salida: join(carpeta, 'salida-f') }).ok).toBe(false);
+  }, 120_000);
+});
+
+describe('idiomas (REQ-07)', () => {
+  const cap = (idioma, ids) => ({ idioma, id: 'c', bloques: [{ tipo: 'teoria' }, ...ids.map((id) => ({ tipo: 'reto', id }))] });
+
+  it('acepta los mismos identificadores aunque cambie el orden y rechaza los que faltan o sobran', () => {
+    expect(comprobarIdsComunes([cap('es', ['a', 'b']), cap('en', ['b', 'a'])]).ok).toBe(true);
+    const mal = comprobarIdsComunes([cap('es', ['a', 'b']), cap('en', ['a', 'z'])]);
+    expect(mal.ok).toBe(false);
+    expect(mal.error).toContain('faltan en en: b');
+    expect(mal.error).toContain('sobran en en: z');
+  });
+
+  it('un capítulo que solo está en un idioma no se compara con nada', () => {
+    expect(comprobarIdsComunes([cap('es', ['a']), { ...cap('en', ['x']), id: 'otro' }]).ok).toBe(true);
+  });
+
+  it.runIf(hayTypst)('el capítulo de prueba en inglés se construye sin tocar código y comparte los identificadores', () => {
+    const salida = join(carpeta, 'salida-idiomas');
+    const raiz = nuevaRaiz('raiz-idiomas');
+    cpSync(resolve(ROOT, 'tests/curso/fixtures/es'), join(raiz, 'es'), { recursive: true });
+    cpSync(resolve(ROOT, 'tests/curso/fixtures/en'), join(raiz, 'en'), { recursive: true });
+    const hecho = construir({ raiz, salida });
+    expect(hecho.ok, hecho.error).toBe(true);
+    const indice = JSON.parse(leer(salida, 'indice.json'));
+    expect(indice.idiomas.en).toEqual([{ id: 'ejemplo', titulo: 'Ownership (test chapter)' }]);
+    const ids = (idioma) => JSON.parse(leer(salida, idioma, 'ejemplo/manifest.json')).bloques.map((b) => b.id).filter(Boolean);
+    expect(ids('en')).toEqual(ids('es'));
+  }, 180_000);
+});
+
 describe('adjuntarFicheros', () => {
   it('lee inicial, solución y tests del ejercicio, y los retos de arreglar también', () => {
     const cap = resolve(ROOT, 'tests/curso/fixtures/es/capitulos/ejemplo');
@@ -160,4 +199,41 @@ describe('adjuntarFicheros', () => {
     expect(hecho.value[0].tests).toContain('#[test]');
     expect(hecho.value[2]).toEqual({ tipo: 'reto', modalidad: 'predecir', id: 'x' });
   });
+});
+
+describe('diagramas y orden de bloques (REQ-08)', () => {
+  it('agrupa los pasos consecutivos de un mismo diagrama', () => {
+    const r = agruparDiagramas([
+      { tipo: 'teoria', pagina: 1 },
+      { tipo: 'paso', pagina: 2, id: 'd1', titulo: 'T', leyenda: 'uno' },
+      { tipo: 'paso', pagina: 3, id: 'd1', titulo: 'T', leyenda: 'dos' },
+      { tipo: 'paso', pagina: 4, id: 'd2', titulo: 'U', leyenda: 'otro' },
+    ]);
+    expect(r.map((b) => b.tipo)).toEqual(['teoria', 'diagrama', 'diagrama']);
+    expect(r[1].pasos).toEqual([{ pagina: 2, leyenda: 'uno' }, { pagina: 3, leyenda: 'dos' }]);
+  });
+
+  it('un widget va delante de la página en que queda y los pasos no son teoría', () => {
+    const SVG_CON_TEXTO = '<svg><use xlink:href="#g"/></svg>';
+    const elementos = [
+      { valor: { clase: 'capitulo', id: 'c', titulo: 'C' }, pagina: 1 },
+      { valor: { clase: 'reto', id: 'r1', tipo: 'explicar', enunciado: 'x', pistas: [] }, pagina: 2 },
+      { valor: { clase: 'paso', id: 'd', titulo: 'D', n: 1, total: 1, leyenda: 'uno' }, pagina: 3 },
+    ];
+    const r = ensamblar(elementos, [SVG_CON_TEXTO, SVG_CON_TEXTO, SVG_CON_TEXTO], ['a', 'b', 'c']);
+    expect(r.value.bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto', 'teoria', 'diagrama']);
+  });
+
+  it.runIf(hayTypst)('compila un diagrama con un SVG por paso y su leyenda en el manifiesto', () => {
+    const raiz = nuevaRaiz('raiz-diagrama');
+    const dir = join(raiz, 'es/capitulos/dia');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'capitulo.typ'), '#import "/comun/bloques.typ": *\n#show: base\n#capitulo("dia", "Dia")\nAntes.\n#diagrama("dia-d1", "Mover", ((leyenda: "uno", stack: (("s1", "ptr"),), heap: (("0x1", "hola"),)), (leyenda: "dos", stack: (("s2", "ptr", "nuevo"),))))\nDespués.\n');
+    const hecho = construir({ raiz, salida: join(carpeta, 'salida-dia') });
+    expect(hecho.ok).toBe(true);
+    const bloques = hecho.value[0].bloques;
+    expect(bloques.map((b) => b.tipo)).toEqual(['teoria', 'diagrama', 'teoria']);
+    expect(bloques[1].pasos.map((p) => p.leyenda)).toEqual(['uno', 'dos']);
+    for (const paso of bloques[1].pasos) expect(leer(carpeta, 'salida-dia/es/dia/claro-normal', `b${paso.pagina}.svg`)).toContain('<use');
+  }, 120_000);
 });

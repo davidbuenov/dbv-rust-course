@@ -44,6 +44,7 @@ export function appConContenido(root) {
     cpSync(path.join(root, 'src'), path.join(base, 'src'), { recursive: true });
     cpSync(path.join(root, 'curso/comun'), path.join(base, 'curso/comun'), { recursive: true });
     cpSync(path.join(root, 'tests/curso/fixtures/es'), path.join(base, 'curso/es'), { recursive: true });
+    cpSync(path.join(root, 'tests/curso/fixtures/en'), path.join(base, 'curso/en'), { recursive: true });
     const run = spawnSync(process.execPath, [path.join(root, 'scripts/curso/construir.mjs'), '--raiz', path.join(base, 'curso'), '--salida', path.join(base, 'src/curso')], { encoding: 'utf8' });
     if (run.status === 0) appDir = path.join(base, 'src').replace(/\\/g, '/');
     else console.error(run.stderr);

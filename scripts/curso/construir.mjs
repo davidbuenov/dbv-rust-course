@@ -106,27 +106,53 @@ export function trocearAlternativa(html) {
 
 /** Ordena el capítulo en bloques: teoría, elemento, teoría, elemento… */
 export function ensamblar(elementos, paginas, alternativas) {
-  const datos = elementos.filter((e) => !['capitulo', 'codigo'].includes(e.valor.clase));
-  const codigos = elementos.filter((e) => e.valor.clase === 'codigo');
   const cabecera = elementos.find((e) => e.valor.clase === 'capitulo');
+  const codigos = elementos.filter((e) => e.valor.clase === 'codigo');
+  const pasos = elementos.filter((e) => e.valor.clase === 'paso');
+  const widgets = elementos.filter((e) => ['reto', 'ejercicio'].includes(e.valor.clase));
   let result = err('el capítulo no declara #capitulo(id, titulo)');
   if (cabecera) {
     const bloques = [];
-    paginas.forEach((pagina, indice) => {
-      if (!paginaVacia(pagina)) {
-        const suyos = codigos.filter((c) => c.pagina === indice + 1).map((c) => ({ id: c.valor.id, ejecutable: c.valor.ejecutable, codigo: c.valor.codigo }));
-        bloques.push({ tipo: 'teoria', pagina: indice + 1, alternativa: alternativas[indice] ?? '', ...(suyos.length ? { codigos: suyos } : {}) });
-      }
-      const elemento = datos[indice];
-      if (elemento) {
-        const { clase, tipo, ...resto } = elemento.valor;
+    // Un reto o ejercicio corta la página: queda al principio de la siguiente, y en el curso va ANTES de lo que
+    // allí sigue (cada widget con `pagina` P se coloca delante del bloque de la página P).
+    const emitirWidgets = (pagina) => {
+      for (const w of widgets.filter((e) => e.pagina === pagina)) {
+        const { clase, tipo, ...resto } = w.valor;
         const sinNulos = Object.fromEntries(Object.entries(resto).filter(([, v]) => v !== null && !(Array.isArray(v) && v.length === 0)));
         bloques.push({ tipo: clase, ...(tipo ? { modalidad: tipo } : {}), ...sinNulos });
       }
+    };
+    paginas.forEach((pagina, indice) => {
+      const numero = indice + 1;
+      emitirWidgets(numero);
+      const paso = pasos.find((p) => p.pagina === numero);
+      if (paso) {
+        const { clase: _clase, ...resto } = paso.valor;
+        bloques.push({ tipo: 'paso', pagina: numero, ...resto });
+      } else if (!paginaVacia(pagina)) {
+        const suyos = codigos.filter((c) => c.pagina === numero).map((c) => ({ id: c.valor.id, ejecutable: c.valor.ejecutable, codigo: c.valor.codigo }));
+        bloques.push({ tipo: 'teoria', pagina: numero, alternativa: alternativas[indice] ?? '', ...(suyos.length ? { codigos: suyos } : {}) });
+      }
     });
-    result = ok({ id: cabecera.valor.id, titulo: cabecera.valor.titulo, bloques });
+    emitirWidgets(paginas.length + 1);
+    result = ok({ id: cabecera.valor.id, titulo: cabecera.valor.titulo, bloques: agruparDiagramas(bloques) });
   }
   return result;
+}
+
+/**
+ * Junta los pasos consecutivos de un mismo diagrama en un solo bloque `{tipo: 'diagrama', id, titulo, pasos}`.
+ * @spec REQ-08
+ */
+export function agruparDiagramas(bloques) {
+  const salida = [];
+  for (const b of bloques) {
+    const ultimo = salida[salida.length - 1];
+    if (b.tipo !== 'paso') salida.push(b);
+    else if (ultimo?.tipo === 'diagrama' && ultimo.id === b.id) ultimo.pasos.push({ pagina: b.pagina, leyenda: b.leyenda });
+    else salida.push({ tipo: 'diagrama', id: b.id, titulo: b.titulo, pasos: [{ pagina: b.pagina, leyenda: b.leyenda }] });
+  }
+  return salida;
 }
 
 /** Los ejercicios y los retos de «arreglar» llevan sus ficheros `.rs` en `ejercicios/<id>/` (REQ-12). */
@@ -201,6 +227,32 @@ export function construirCapitulo({ bin, raiz, idioma, carpetaCapitulo, salida }
   return result;
 }
 
+/**
+ * Un capítulo que existe en varios idiomas tiene los mismos identificadores de retos, ejercicios, diagramas y códigos
+ * en todos: el progreso se guarda por identificador y no puede perderse al cambiar de idioma (REQ-07).
+ * @spec REQ-07
+ */
+export function comprobarIdsComunes(capitulos) {
+  const porCapitulo = new Map();
+  for (const c of capitulos) {
+    const ids = new Set(c.bloques.flatMap((b) => [b.id, ...(b.codigos ?? []).map((x) => x.id)]).filter(Boolean));
+    porCapitulo.set(c.id, [...(porCapitulo.get(c.id) ?? []), { idioma: c.idioma, ids }]);
+  }
+  let result = ok(null);
+  for (const [capitulo, versiones] of porCapitulo) {
+    const [base, ...otras] = versiones;
+    for (const otra of otras) {
+      const faltan = [...base.ids].filter((id) => !otra.ids.has(id));
+      const sobran = [...otra.ids].filter((id) => !base.ids.has(id));
+      if (result.ok && (faltan.length || sobran.length)) {
+        result = err(`el capítulo «${capitulo}» no tiene los mismos identificadores en ${base.idioma} y en ${otra.idioma}` +
+          `${faltan.length ? `; faltan en ${otra.idioma}: ${faltan.join(', ')}` : ''}${sobran.length ? `; sobran en ${otra.idioma}: ${sobran.join(', ')}` : ''}`);
+      }
+    }
+  }
+  return result;
+}
+
 /** Construye todos los capítulos de todos los idiomas y comprueba que los identificadores no se repiten. */
 export function construir({ raiz, salida, bin = 'typst' }) {
   const version = comprobarVersion(bin);
@@ -225,7 +277,8 @@ export function construir({ raiz, salida, bin = 'typst' }) {
       }
       if (fallo) break;
     }
-    result = fallo ?? ok(capitulos);
+    const comunes = fallo ? ok(null) : comprobarIdsComunes(capitulos);
+    result = fallo ?? (comunes.ok ? ok(capitulos) : comunes);
     if (result.ok) escribirIndice(salida, capitulos);
   }
   return result;

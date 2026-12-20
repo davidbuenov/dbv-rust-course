@@ -389,7 +389,14 @@
   async function openAboutModal() {
     const version = await getVersion();
     aboutVersionEl.textContent = t("about.version", { version });
+    window.DBVFuentes.pintar(document.querySelector("#about-fuentes"), { t, abrir: (url) => openExternal(url) });
     aboutModalEl.classList.remove("hidden");
+  }
+
+  function openExternal(url) {
+    const opener = window.__TAURI__?.opener;
+    if (opener) opener.openUrl(url).catch(() => showToast(t("ai.loadFailed"), "error"));
+    else window.open(url, "_blank", "noopener,noreferrer");
   }
 
   function closeAboutModal() {

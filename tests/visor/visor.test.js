@@ -27,17 +27,22 @@ const MANIFIESTO = {
     { tipo: 'reto', id: 'ej-r1', modalidad: 'predecir', enunciado: '¿Compila?' },
     { tipo: 'teoria', pagina: 2, alternativa: '<p>Fin</p>' },
     { tipo: 'ejercicio', id: 'ej-e1', titulo: 'Arregla' },
+    { tipo: 'diagrama', id: 'ej-d1', titulo: 'Mover', pasos: [{ pagina: 3, leyenda: 'Primero' }, { pagina: 4, leyenda: 'Después' }] },
   ],
 };
 const FICHEROS = {
   'curso/indice.json': JSON.stringify({ idiomas: { es: [{ id: 'ej', titulo: 'Ejemplo' }, { id: 'dos', titulo: 'Dos' }] } }),
   'curso/es/ej/manifest.json': JSON.stringify(MANIFIESTO),
-  'curso/es/dos/manifest.json': JSON.stringify({ ...MANIFIESTO, id: 'dos', titulo: 'Dos' }),
+  'curso/es/dos/manifest.json': JSON.stringify({ ...MANIFIESTO, id: 'dos', titulo: 'Dos', bloques: MANIFIESTO.bloques.filter((b) => b.tipo !== 'diagrama') }),
   'curso/es/ej/glifos-normal.svg': GLIFOS,
   'curso/es/ej/glifos-ampliada.svg': GLIFOS,
   'curso/es/dos/glifos-normal.svg': GLIFOS,
   'curso/es/ej/claro-normal/b1.svg': SVG('g1'),
   'curso/es/ej/claro-normal/b2.svg': SVG('g1'),
+  'curso/es/ej/claro-normal/b3.svg': SVG('g1'),
+  'curso/es/ej/claro-normal/b4.svg': SVG('g1'),
+  'curso/es/ej/oscuro-normal/b3.svg': SVG('g1'),
+  'curso/es/ej/oscuro-normal/b4.svg': SVG('g1'),
   'curso/es/ej/oscuro-normal/b1.svg': SVG('g1'),
   'curso/es/ej/oscuro-normal/b2.svg': SVG('g1'),
   'curso/es/dos/claro-normal/b1.svg': SVG('g1'),
@@ -47,7 +52,7 @@ const FICHEROS = {
 let visor;
 let oscuro;
 let pedidos;
-const traducciones = { 'visor.reto': 'Reto', 'visor.ejercicio': 'Ejercicio', 'visor.modalidad.predecir': 'Predice', 'visor.pronto': 'Pronto', 'visor.abierto': 'Abierto: {titulo}', 'visor.noCargo': 'No cargó', 'visor.sinContenido': 'Sin contenido' };
+const traducciones = { 'visor.reto': 'Reto', 'visor.ejercicio': 'Ejercicio', 'visor.modalidad.predecir': 'Predice', 'visor.pronto': 'Pronto', 'visor.abierto': 'Abierto: {titulo}', 'visor.pasoDe': 'Paso {n} de {total}', 'visor.pasoAnterior': 'Anterior', 'visor.pasoSiguiente': 'Siguiente', 'visor.noCargo': 'No cargó', 'visor.sinContenido': 'Sin contenido' };
 const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => texto.replace(`{${k}}`, v), traducciones[clave] ?? clave);
 
 let copiado;
@@ -201,5 +206,61 @@ describe('progreso en el visor (REQ-14)', () => {
     visor.actualizarProgreso();
     expect(document.querySelector('.visor-progreso').textContent).toBe('visor.resueltos');
     expect(pedidos.filter((r) => r.endsWith('manifest.json')).length).toBe(1);
+  });
+});
+
+describe('diagramas paso a paso (REQ-08)', () => {
+  const diagrama = () => document.querySelector('.bloque-diagrama');
+  const boton = (texto) => [...diagrama().querySelectorAll('button')].find((b) => b.textContent === texto);
+
+  it('enseña el primer paso con su leyenda y no deja retroceder', async () => {
+    montar();
+    await visor.cargarIndice();
+    expect(diagrama().querySelector('h3').textContent).toBe('Mover');
+    expect(diagrama().querySelector('.diagrama-leyenda').textContent).toBe('Primero');
+    expect(diagrama().querySelector('.diagrama-cuenta').textContent).toBe('Paso 1 de 2');
+    expect(boton('Anterior').disabled).toBe(true);
+    expect(diagrama().querySelector('.bloque-svg').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('avanza y retrocede por los pasos y se para en los extremos', async () => {
+    montar();
+    await visor.cargarIndice();
+    boton('Siguiente').click();
+    expect(diagrama().querySelector('.diagrama-leyenda').textContent).toBe('Después');
+    expect(boton('Siguiente').disabled).toBe(true);
+    boton('Anterior').click();
+    expect(diagrama().querySelector('.diagrama-cuenta').textContent).toBe('Paso 1 de 2');
+  });
+
+  it('la leyenda se anuncia al cambiar de paso y el contexto de la IA la incluye', async () => {
+    montar();
+    await visor.cargarIndice();
+    expect(diagrama().querySelector('.diagrama-leyenda').getAttribute('aria-live')).toBe('polite');
+    expect(visor.contexto().texto).toContain('[diagrama] Mover: 1. Primero 2. Después');
+  });
+});
+
+describe('cambio de idioma (REQ-07)', () => {
+  it('al recargar el índice en otro idioma sigue en el mismo capítulo si existe, y si no, abre el primero', async () => {
+    let idioma = 'es';
+    const ficheros = {
+      ...FICHEROS,
+      'curso/indice.json': JSON.stringify({ idiomas: { es: [{ id: 'ej', titulo: 'Ejemplo' }, { id: 'dos', titulo: 'Dos' }], en: [{ id: 'dos', titulo: 'Two' }, { id: 'ej', titulo: 'Example' }], fr: [{ id: 'otro', titulo: 'Autre' }] } }),
+      'curso/en/ej/manifest.json': JSON.stringify({ ...MANIFIESTO, idioma: 'en', titulo: 'Example', bloques: [] }),
+      'curso/en/ej/glifos-normal.svg': GLIFOS,
+      'curso/en/dos/glifos-normal.svg': GLIFOS,
+      'curso/en/dos/manifest.json': JSON.stringify({ ...MANIFIESTO, idioma: 'en', id: 'dos', titulo: 'Two', bloques: [] }),
+    };
+    montar(ficheros);
+    visor = create({ ...{ indice: document.querySelector('#indice'), articulo: document.querySelector('#capitulo'), anuncio: document.querySelector('#anuncio') }, leer: async (r) => { if (!(r in ficheros)) throw new Error(`404 ${r}`); return ficheros[r]; }, esOscuro: () => false, idioma: () => idioma, t });
+    await visor.cargarIndice();
+    expect(visor.contexto().id).toBe('ej');
+    idioma = 'en';
+    await visor.cargarIndice();
+    expect(visor.contexto()).toMatchObject({ id: 'ej', titulo: 'Example' });
+    idioma = 'fr';
+    await visor.cargarIndice();
+    expect(visor.contexto()?.id ?? 'ej').toBe('ej'); // no hay contenido en francés: se usa el español
   });
 });

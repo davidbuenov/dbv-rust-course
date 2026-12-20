@@ -42,8 +42,8 @@ try {
     alto: document.querySelector('.bloque-teoria .bloque-svg svg').getBoundingClientRect().height,
   }`);
   ok('el índice lista el capítulo y lo marca como abierto', base.indice.length === 1 && base.actual.startsWith('Ownership de prueba'), JSON.stringify(base.indice));
-  ok('teoría y elementos salen en orden', JSON.stringify(base.tipos) === JSON.stringify(['bloque-teoria', 'bloque-reto', 'bloque-teoria', 'bloque-ejercicio', 'bloque-teoria']), JSON.stringify(base.tipos));
-  ok('cada bloque de teoría pinta su SVG y lo oculta a los lectores', base.svgs === 3 && base.ocultos);
+  ok('teoría y elementos salen en orden', JSON.stringify(base.tipos) === JSON.stringify(['bloque-teoria', 'bloque-reto', 'bloque-teoria', 'bloque-ejercicio', 'bloque-teoria', 'bloque-diagrama', 'bloque-teoria']), JSON.stringify(base.tipos));
+  ok('cada bloque de teoría pinta su SVG y lo oculta a los lectores', base.svgs === 4 && base.ocultos);
   ok('la alternativa textual está en la página', base.alt);
   ok('se anuncia el capítulo abierto', base.anuncio.includes('Ownership de prueba'), base.anuncio);
   ok('el SVG tiene altura real (los glifos compartidos se resuelven)', base.alto > 20, String(base.alto));
@@ -62,6 +62,18 @@ try {
   await h.sleep(700);
   const estrecho = await h.eval(`const svg = document.querySelector('.bloque-svg svg'); return { ancho: Math.round(svg.getBoundingClientRect().width), dentro: svg.getBoundingClientRect().right <= innerWidth + 1, desborda: document.documentElement.scrollWidth > innerWidth + 1 }`);
   ok('a 360 px la teoría cabe sin desplazamiento horizontal de la página (variante ampliada)', estrecho.dentro && !estrecho.desborda, JSON.stringify(estrecho));
+  const d1 = await h.eval(`const d = document.querySelector('.bloque-diagrama'); return { leyenda: d.querySelector('.diagrama-leyenda').textContent, svg: d.querySelectorAll('.bloque-svg svg').length, oculto: d.querySelector('.bloque-svg').getAttribute('aria-hidden'), cuenta: d.querySelector('.diagrama-cuenta').textContent, anterior: [...d.querySelectorAll('button')][0].disabled, alto: d.querySelector('.bloque-svg svg').getBoundingClientRect().height }`);
+  ok('el diagrama enseña el primer paso con su leyenda y un solo SVG', /s1 en la pila/.test(d1.leyenda) && d1.svg === 1 && d1.oculto === 'true' && d1.anterior === true && d1.alto > 20, JSON.stringify(d1));
+  await h.eval(`[...document.querySelectorAll('.bloque-diagrama button')].find((b) => /siguiente|next/i.test(b.textContent)).click()`);
+  const d2 = await h.eval(`const d = document.querySelector('.bloque-diagrama'); return { leyenda: d.querySelector('.diagrama-leyenda').textContent, cuenta: d.querySelector('.diagrama-cuenta').textContent, siguiente: [...d.querySelectorAll('button')][1].disabled }`);
+  ok('«Paso siguiente» cambia la leyenda y se desactiva en el último', /s2 apunta/.test(d2.leyenda) && /2/.test(d2.cuenta) && d2.siguiente === true, JSON.stringify(d2));
+  // Cambio de idioma: el capítulo de prueba en inglés se carga sin tocar código y el progreso se conserva.
+  await h.eval(`const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="no-compila"]').click(); [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click()`);
+  await h.eval(`const s = document.getElementById('lang-select'); s.value = 'en'; s.dispatchEvent(new Event('change', { bubbles: true }))`);
+  await h.sleep(1500);
+  const en = await h.eval(`return { titulo: document.querySelector('.capitulo .solo-lectores h1, .capitulo .solo-lectores h2')?.textContent ?? document.querySelector('.capitulo .solo-lectores')?.textContent.slice(0, 40), indice: document.querySelector('#indice button')?.textContent, estado: document.querySelector('.bloque-reto .reto-estado')?.textContent, enunciado: document.querySelector('.bloque-reto legend')?.textContent }`);
+  ok('al cambiar a inglés se abre el mismo capítulo traducido', /Ownership \(test chapter\)/.test(en.indice) && /Does the program/.test(en.enunciado), JSON.stringify(en));
+  ok('y el reto resuelto sigue resuelto (el progreso es por identificador)', /Solved/.test(en.estado), JSON.stringify(en));
   const errs = h.errors();
   ok('sin excepciones ni console.error', errs.length === 0, JSON.stringify(errs.slice(0, 3)));
 } finally {

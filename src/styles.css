@@ -261,3 +261,14 @@ input:focus, textarea:focus, select:focus { outline: 2px solid transparent; bord
 .reto-estado { margin: 4px 0; font-size: 0.9em; color: var(--text-secondary); }
 .reto-resultado.ok { font-weight: 600; }
 .reto-solucion h4 { margin: 8px 0 0; }
+
+/* Diagramas de memoria paso a paso (REQ-08) */
+.bloque-diagrama { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); }
+.bloque-diagrama h3 { margin: 0 0 8px; }
+.diagrama-leyenda { margin: 8px 0; min-height: 2.8em; }
+.diagrama-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.diagrama-cuenta { color: var(--text-secondary); }
+
+/* Fuentes y licencias: los enlaces dentro de una frase se distinguen por el subrayado, no solo por el color (WCAG 1.4.1). */
+.about-fuentes a { text-decoration: underline; }
+.about-fuentes { padding-left: 1.2em; }

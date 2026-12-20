@@ -147,15 +147,67 @@
       return grupo;
     }
 
+    /**
+     * Diagrama de memoria paso a paso (REQ-08): un SVG por paso, con su leyenda como texto visible y anunciado.
+     * @spec REQ-08
+     */
+    function diagrama(bloque, svgs) {
+      const seccion = document.createElement('section');
+      seccion.className = 'bloque bloque-diagrama';
+      seccion.dataset.id = bloque.id;
+      seccion.setAttribute('role', 'group');
+      const titulo = document.createElement('h3');
+      titulo.id = `diagrama-${bloque.id}`;
+      titulo.textContent = bloque.titulo;
+      seccion.setAttribute('aria-labelledby', titulo.id);
+      const dibujo = document.createElement('div');
+      dibujo.className = 'bloque-svg';
+      dibujo.setAttribute('aria-hidden', 'true'); // lo que se ve lo dice la leyenda
+      const leyenda = document.createElement('p');
+      leyenda.className = 'diagrama-leyenda';
+      leyenda.setAttribute('aria-live', 'polite');
+      const barra = document.createElement('div');
+      barra.className = 'diagrama-barra';
+      const boton = (clave) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = o.t(clave);
+        return b;
+      };
+      const anterior = boton('visor.pasoAnterior');
+      const siguiente = boton('visor.pasoSiguiente');
+      const cuenta = document.createElement('span');
+      cuenta.className = 'diagrama-cuenta';
+      let paso = 0;
+      const mostrar = (n) => {
+        paso = Math.max(0, Math.min(bloque.pasos.length - 1, n));
+        const svg = leerSvg(svgs.get(bloque.pasos[paso].pagina));
+        dibujo.replaceChildren(...(svg ? [svg] : []));
+        leyenda.textContent = bloque.pasos[paso].leyenda;
+        cuenta.textContent = o.t('visor.pasoDe', { n: paso + 1, total: bloque.pasos.length });
+        anterior.disabled = paso === 0;
+        siguiente.disabled = paso === bloque.pasos.length - 1;
+      };
+      anterior.addEventListener('click', () => mostrar(paso - 1));
+      siguiente.addEventListener('click', () => mostrar(paso + 1));
+      barra.append(anterior, cuenta, siguiente);
+      mostrar(0);
+      seccion.append(titulo, dibujo, leyenda, barra);
+      return seccion;
+    }
+
     async function pintar() {
       const actual = manifiesto;
       const nombre = varianteDe(o.esOscuro(), ancho());
       const escala = nombre.split('-')[1];
       const carpeta = `curso/${actual.idioma}/${actual.id}`;
-      const [glifos, ...paginas] = await Promise.all([
+      // Cada página de teoría y cada paso de un diagrama es un SVG.
+      const numeros = actual.bloques.flatMap((b) => (b.tipo === 'teoria' ? [b.pagina] : b.tipo === 'diagrama' ? b.pasos.map((p) => p.pagina) : []));
+      const [glifos, ...leidas] = await Promise.all([
         leerCacheado(`${carpeta}/glifos-${escala}.svg`),
-        ...actual.bloques.filter((b) => b.tipo === 'teoria').map((b) => leerCacheado(`${carpeta}/${nombre}/b${b.pagina}.svg`)),
+        ...numeros.map((n) => leerCacheado(`${carpeta}/${nombre}/b${n}.svg`)),
       ]);
+      const svgs = new Map(numeros.map((n, i) => [n, leidas[i]]));
       if (actual !== manifiesto) return; // se abrió otro capítulo mientras se leía este
       const fragmento = document.createDocumentFragment();
       const sprite = leerSvg(glifos);
@@ -163,7 +215,6 @@
       const resumen = document.createElement('p');
       resumen.className = 'visor-progreso';
       fragmento.append(resumen);
-      let siguiente = 0;
       for (const bloque of actual.bloques) {
         if (bloque.tipo === 'teoria') {
           const seccion = document.createElement('section');
@@ -171,8 +222,7 @@
           const dibujo = document.createElement('div');
           dibujo.className = 'bloque-svg';
           dibujo.setAttribute('aria-hidden', 'true');
-          const svg = leerSvg(paginas[siguiente]);
-          siguiente += 1;
+          const svg = leerSvg(svgs.get(bloque.pagina));
           if (svg) dibujo.append(svg);
           const alternativa = document.createElement('div');
           alternativa.className = 'solo-lectores';
@@ -180,7 +230,8 @@
           seccion.append(dibujo, alternativa);
           if (bloque.codigos?.length) seccion.append(accionesDeCodigo(bloque.codigos));
           fragmento.append(seccion);
-        } else fragmento.append(o.tarjeta ? o.tarjeta(bloque, actual) : tarjeta(bloque));
+        } else if (bloque.tipo === 'diagrama') fragmento.append(diagrama(bloque, svgs));
+        else fragmento.append(o.tarjeta ? o.tarjeta(bloque, actual) : tarjeta(bloque));
       }
       o.articulo.replaceChildren(fragmento);
       variante = nombre;
@@ -229,6 +280,7 @@
 
     async function cargarIndice() {
       let capitulos = [];
+      const abierto = manifiesto?.id ?? null; // al cambiar de idioma se sigue en el mismo capítulo si existe en el nuevo
       try {
         datos = JSON.parse(await o.leer('curso/indice.json'));
         const pedido = o.idioma();
@@ -238,7 +290,7 @@
         console.error('[visor]', error);
       }
       pintarIndice(null);
-      if (capitulos.length) await abrir(capitulos[0].id);
+      if (capitulos.length) await abrir(capitulos.some((c) => c.id === abierto) ? abierto : capitulos[0].id);
       else mensaje('visor.sinContenido', 'status');
       return capitulos.length;
     }
@@ -260,6 +312,7 @@
       if (manifiesto) {
         const trozos = manifiesto.bloques.map((b) => {
           if (b.tipo === 'teoria') return sanitizar(b.alternativa).textContent.trim();
+          if (b.tipo === 'diagrama') return `[diagrama] ${b.titulo}: ${b.pasos.map((p, i) => `${i + 1}. ${p.leyenda}`).join(' ')}`;
           return `[${b.tipo}${b.modalidad ? ` ${b.modalidad}` : ''}] ${b.enunciado ?? b.titulo ?? ''}`.trim();
         });
         result = { id: manifiesto.id, titulo: manifiesto.titulo, texto: `# ${manifiesto.titulo}\n\n${trozos.join('\n\n')}\n` };

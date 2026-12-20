@@ -296,6 +296,25 @@ pub fn run_in(dir: &Path, rustc: &Path, code: &str, tests: bool, limits: Limits,
     Ok(result)
 }
 
+/// Quita el prefijo «verbatim» de Windows (`\\?\` y `\\?\UNC\`) que deja `canonicalize`: `rustc` y los programas del
+/// alumno trabajan mejor con la ruta normal.
+fn strip_verbatim(path: PathBuf) -> PathBuf {
+    let text = path.to_string_lossy().into_owned();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        PathBuf::from(format!(r"\\{rest}"))
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        PathBuf::from(rest)
+    } else {
+        path
+    }
+}
+
+/// Ruta física real de una carpeta ya creada. Bajo MSIX (Microsoft Store) `%TEMP%` está virtualizado: la app y el
+/// proceso hijo tienen que ver exactamente la misma ruta, la que devuelve `canonicalize` (MARKETPLACE_PUBLISHING.md §7.1).
+fn physical_path(path: &Path) -> PathBuf {
+    strip_verbatim(std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf()))
+}
+
 /// Una ejecución completa: guarda de «una a la vez», carpeta temporal propia y limpieza al terminar.
 pub fn run(state: &RunnerState, rustc: &Path, code: &str, tests: bool, limits: Limits) -> Result<RunResult, String> {
     run_under(&std::env::temp_dir(), state, rustc, code, tests, limits)
@@ -316,7 +335,7 @@ fn run_under(base: &Path, state: &RunnerState, rustc: &Path, code: &str, tests: 
     let dir = base.join(format!("dbv-rust-course-{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::SeqCst)));
     let guard = RunGuard { state, dir };
     let prepared = std::fs::create_dir_all(&guard.dir).map_err(|e| format!("no se pudo crear la carpeta temporal: {e}"));
-    prepared.and_then(|()| run_in(&guard.dir, rustc, code, tests, limits, &cancel))
+    prepared.and_then(|()| run_in(&physical_path(&guard.dir), rustc, code, tests, limits, &cancel))
 }
 
 /// Pide que termine la ejecución en curso, si la hay.
@@ -501,6 +520,21 @@ mod tests {
             assert_eq!(std::fs::read_dir(&base).unwrap().count(), 0);
             std::fs::remove_dir_all(&base).unwrap();
         }
+    }
+
+    #[test]
+    fn the_windows_verbatim_prefix_is_removed() {
+        assert_eq!(strip_verbatim(PathBuf::from(r"\\?\C:\Users\a\AppData")), PathBuf::from(r"C:\Users\a\AppData"));
+        assert_eq!(strip_verbatim(PathBuf::from(r"\\?\UNC\servidor\carpeta")), PathBuf::from(r"\\servidor\carpeta"));
+        assert_eq!(strip_verbatim(PathBuf::from("/tmp/a")), PathBuf::from("/tmp/a"));
+    }
+
+    #[test]
+    fn the_physical_path_of_an_existing_folder_exists_and_a_missing_one_is_left_alone() {
+        let dir = std::env::temp_dir();
+        assert!(physical_path(&dir).exists());
+        let missing = dir.join("dbv-no-existe-nunca");
+        assert_eq!(physical_path(&missing), missing);
     }
 
     #[test]

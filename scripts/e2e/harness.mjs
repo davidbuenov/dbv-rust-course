@@ -36,6 +36,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * Copia `src/` a una carpeta temporal y le construye el capítulo de prueba (`tests/curso/fixtures`), para que el visor
  * tenga contenido sin ensuciar `src/curso/` (que no se versiona). Devuelve la ruta, o `null` si no hay Typst 0.15.
  */
+/** La política de contenido de la app real (`tauri.conf.json`): el banco la aplica para que una violación sea un fallo. */
+const CSP = (() => {
+  const conf = JSON.parse(readFileSync(new URL('../../src-tauri/tauri.conf.json', import.meta.url), 'utf8'));
+  const csp = conf.app?.security?.csp;
+  return typeof csp === 'string' ? csp : Object.entries(csp ?? {}).map(([k, v]) => `${k} ${v}`).join('; ');
+})();
+
 export function appConContenido(root) {
   const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
   let appDir = null;
@@ -59,7 +66,7 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
     try {
       const file = path.join(appDir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
       const body = await readFile(file);
-      res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store', 'content-security-policy': CSP });
       res.end(body);
     } catch { res.writeHead(404); res.end('no'); }
   });
@@ -88,8 +95,10 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
   let id = 0;
   const pending = new Map();
   const events = [];
+  const peticiones = [];
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
+    if (msg.method === 'Network.requestWillBeSent') peticiones.push(msg.params.request.url);
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
     else if (msg.method) events.push(msg);
   };
@@ -100,9 +109,12 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
   });
   await send('Page.enable');
   await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Network.enable');
   const errors = [];
   const poll = () => { for (const e of events.splice(0)) {
     if (e.method === 'Runtime.exceptionThrown') errors.push(e.params.exceptionDetails.exception?.description || e.params.exceptionDetails.text);
+    if (e.method === 'Log.entryAdded' && e.params.entry.source === 'security') errors.push('CSP: ' + e.params.entry.text);
     if (e.method === 'Runtime.consoleAPICalled' && ['error'].includes(e.params.type)) errors.push('console.error: ' + e.params.args.map((a) => a.value ?? a.description).join(' '));
   } return errors; };
 
@@ -169,6 +181,8 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
     },
     sleep,
+    /** Direcciones que ha pedido la página desde que arrancó (para comprobar que no sale a la red). */
+    peticiones: () => [...peticiones],
     /** Recarga la página (como cerrar y volver a abrir la app: el almacenamiento local se conserva). */
     async reload() {
       await send('Page.reload');

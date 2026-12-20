@@ -23,6 +23,9 @@ on:
           - "true"
           - "false"
 
+env:
+  TYPST_VERSION: "0.15.1"
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -54,6 +57,21 @@ jobs:
 
       - name: Instalar dependencias de Node
         run: npm install
+
+      # El contenido del curso (Typst -> SVG) no se versiona: se construye aquí y `tauri build` lo empaqueta desde src/curso/.
+      # Antes de publicar se comprueba con rustc que los ejercicios y retos dicen la verdad (REQ-12, REQ-13).
+      - name: Instalar Typst ${{ env.TYPST_VERSION }}
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/typst/typst/releases/download/v$env:TYPST_VERSION/typst-x86_64-pc-windows-msvc.zip" -OutFile "$env:RUNNER_TEMP\typst.zip"
+          Expand-Archive "$env:RUNNER_TEMP\typst.zip" -DestinationPath "$env:RUNNER_TEMP\typst"
+          "$env:RUNNER_TEMP\typst\typst-x86_64-pc-windows-msvc" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Construir el curso
+        run: npm run curso
+
+      - name: Verificar el curso con rustc
+        run: npm run verificar
 
       - name: Build y Release (Windows)
         uses: tauri-apps/tauri-action@v0

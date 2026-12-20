@@ -73,6 +73,28 @@ const SCREENS = [
     close: `document.querySelector('#practica .practica-cabecera button').click()`,
     expect: `document.querySelector('#practica .cm-editor') && document.querySelector('#practica .tok-kw')`,
   },
+  {
+    name: 'capítulo con retos respondidos, pistas y solución abiertas',
+    open: `const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="compila"]').click();
+      [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click();
+      [...r.querySelectorAll('button')].find((b) => /pista|hint/i.test(b.textContent)).click();
+      [...r.querySelectorAll('button')].find((b) => /ver la respuesta|show the answer/i.test(b.textContent)).click();
+      const e = document.querySelector('.bloque-ejercicio'); [...e.querySelectorAll('button')].find((b) => /pista|hint/i.test(b.textContent)).click();
+      [...e.querySelectorAll('button')].find((b) => /soluci/i.test(b.textContent)).click(); await wait(400);
+      document.getElementById('ai-confirm-actions').lastElementChild.click(); await wait(400);
+      [...document.querySelectorAll('.bloque-diagrama button')].find((b) => /siguiente|next/i.test(b.textContent)).click()`,
+    close: ``,
+    expect: `document.querySelector('.reto-explicacion')?.textContent && document.querySelector('.reto-solucion pre') && document.querySelector('.reto-pistas li')`,
+  },
+  {
+    name: 'aviso de envío al Rust Playground',
+    open: `window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: true, stdout: '', stderr: '' }) });
+      localStorage.removeItem('dbv-aviso-playground'); localStorage.setItem('dbv-ejecutor', 'playground');
+      [...document.querySelectorAll('.bloque-codigos button')].find((b) => b.dataset.codigo && /editor/i.test(b.textContent)).click(); await wait(1000);
+      document.querySelector('.practica-ejecutar').click(); await wait(400)`,
+    close: `document.getElementById('ai-confirm-actions').firstElementChild.click(); document.querySelector('#practica .practica-cabecera button').click(); localStorage.removeItem('dbv-ejecutor')`,
+    expect: `!document.getElementById('ai-confirm-modal').classList.contains('hidden')`,
+  },
   { name: '«Temas y colores»', open: `document.getElementById('btn-themes').click()`, close: `document.querySelector('.dbv-theme__close').click()` },
   {
     name: 'Asistente de IA con una conversación',

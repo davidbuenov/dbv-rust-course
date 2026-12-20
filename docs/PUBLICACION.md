@@ -1,0 +1,64 @@
+# Publicación: GitHub Releases y Microsoft Store
+
+Lista de comprobación de este proyecto para publicar el curso. Parte de la guía genérica
+[MARKETPLACE_PUBLISHING.md](../dbv-specs-ops/docs/MARKETPLACE_PUBLISHING.md) (§7 y §8) y de
+[NATIVE_APPS_RELEASE_CI.md](../dbv-specs-ops/docs/NATIVE_APPS_RELEASE_CI.md); aquí solo está lo que es propio del curso.
+Lo que no se ha podido comprobar desde macOS va marcado como **pendiente** y no se da por hecho.
+
+## 1. Antes de crear el tag
+
+- [ ] `npm run curso` y `npm run verificar` sin errores (los workflows de release los ejecutan antes de empaquetar).
+- [ ] `npm run test:e2e`, `npx vitest run` y `npm test` en verde.
+- [ ] `npm run evals:tutor` pasado con el modelo local y el de nube que se recomienden, y el resultado anotado en `memory.md`.
+- [ ] `CHANGELOG.md`: mover «Sin publicar» a la versión y subir `version` en `src-tauri/tauri.conf.json` y `package.json`.
+- [ ] Tag de prueba (`v0.0.1-rc`) para ver que los tres workflows de release descargan Typst, construyen el curso y lo
+      empaquetan. **Pendiente:** los workflows no se han ejecutado en GitHub Actions.
+
+## 2. Microsoft Store (MSIX)
+
+1. [ ] Reservar el nombre en la consola de la Store y copiar la identidad real (nombre del paquete y *publisher ID*) a la
+   configuración de empaquetado. El `DisplayName` del manifiesto tiene que coincidir con un nombre reservado
+   (guía §7). Producto actual: «Curso de Rust», identificador `com.davidbuenov.dbv-rust-course`.
+2. [ ] Iconos: `node scripts/publicar/comprobar-iconos.mjs` (falla si alguno es de un solo color) **y** abrir cada icono
+   de `src-tauri/icons/` con los ojos (guía §3). Los actuales son el logotipo de la marca DBV de la plantilla: decidir si
+   el curso lleva uno propio.
+3. [ ] **Probar el MSIX instalado de verdad** (no `tauri dev`), preferiblemente en un equipo donde ya exista
+   `AppData\Roaming\com.davidbuenov.dbv-rust-course` (guía §7.1). Es la prueba **P2** de `SPECIFICATIONS.md`:
+   - El ejecutor local usa `%TEMP%` para compilar y se resuelve con `canonicalize` (sin el prefijo `\\?\`) antes de lanzar
+     `rustc`, como pide la guía; esto **no está probado** bajo MSIX.
+   - `rustc` se busca por `PATH`, `%USERPROFILE%\.cargo\bin` y `CARGO_HOME`. Con Rust instalado: ¿lo encuentra y compila
+     un `Hola, mundo`? ¿Funcionan el límite de tiempo y «Detener»?
+   - Sin Rust instalado: ¿el curso usa el Playground y lo dice? (`practica.donde.playground`).
+   - Si la Store o el contenedor impiden lanzar `rustc`, esa versión se publica con el Playground como único ejecutor y
+     se anota en `memory.md`.
+4. [ ] Pasar el *Windows App Certification Kit* sobre el paquete antes de enviar.
+5. [ ] Ficha de la Store: descripción, capturas, categoría y edad recomendada, **con los límites reales de la Store**
+   (no copiar de otra tienda sin revisar). Lo decide el autor.
+6. [ ] Política de privacidad publicada en una dirección estable (borrador en el §4) y enlazada en la ficha.
+7. [ ] Si se rechaza, leer la política citada literalmente y repetir la comprobación de iconos (guía §3).
+
+## 3. GitHub Releases, macOS y Linux
+
+- [ ] Los workflows `release-*.yml` crean un borrador por cada tag `vX.Y.Z`: revisarlo y publicarlo a mano.
+- [ ] macOS: instalar el `.dmg` en un Mac **sin** Rust en el `PATH` del entorno gráfico y comprobar que el ejecutor local
+      encuentra `rustc` en `~/.cargo/bin` o Homebrew (prueba T03) y que, si no hay Rust, el Playground responde.
+- [ ] Linux: abrir el `.deb` y el `.AppImage` en una distribución con WebKitGTK 4.1 y repetir lo anterior.
+- [ ] Sin firma ni notarización por ahora: avisar en la descripción de la Release de lo que verá el usuario al abrir la app
+      por primera vez (SmartScreen en Windows, Gatekeeper en macOS).
+
+## 4. Política de privacidad (borrador para la ficha)
+
+**Curso de Rust** no usa cuentas, no tiene telemetría y no envía estadísticas de uso.
+
+- **Tu progreso** (capítulos visitados, retos resueltos, tus explicaciones y el último código que escribiste) se guarda
+  solo en tu equipo, en el almacenamiento local de la aplicación. Puedes borrarlo entero con «Borrar mi progreso».
+- **Ejecutar código.** Si tienes Rust instalado, el código se compila y se ejecuta en tu equipo y no sale de él. Si no,
+  o si lo eliges, se envía al servicio público *Rust Playground* (`play.rust-lang.org`, del proyecto Rust) **solo cuando
+  pulsas «Ejecutar»** y después de pedirte permiso la primera vez. Se envía únicamente el código del editor.
+- **Asistente de IA (opcional).** Está desactivado hasta que conectes uno. Si lo conectas, lo que le envías (la pregunta,
+  el texto del capítulo abierto, tu código y la salida del compilador) va al modelo que hayas elegido: uno local, que no
+  sale de tu equipo, o uno de nube, con tu propia clave, guardada en el llavero del sistema. Antes del primer envío a la
+  nube se te pide confirmación.
+- No se venden ni se comparten datos con terceros.
+
+Contacto: el de la ficha de la tienda. Revisar este texto con el autor antes de publicarlo.

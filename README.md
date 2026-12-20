@@ -45,6 +45,8 @@ npm run tauri dev
 | `src-tauri/` | Backend en Rust y configuración de Tauri v2 |
 | `curso_inicial/` | Prototipo del curso en Typst |
 | `docs/IA.md` | Cómo conectar una IA (opcional) |
+| `docs/ACCESIBILIDAD.md` | Qué se ha comprobado de accesibilidad y qué no |
+| `docs/PUBLICACION.md` | Lista de comprobación para publicar en GitHub y en la Microsoft Store |
 | `dbv-specs-ops/` | Especificaciones, arquitectura, tareas y memoria del proyecto |
 
 ## Fuentes

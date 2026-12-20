@@ -1,0 +1,225 @@
+/* =============================================================================
+   dbv-rust-course — Estilos base de la aplicación
+   Copyright (c) 2026 David Bueno Vallejo
+   Licensed under the MIT License. See LICENSE for details.
+   Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+   =============================================================================
+   Aspecto de escritorio, el mismo que las apps DBV (dbv-unreal-ai): fuente del sistema
+   a 13 px, controles compactos sin sombras y tokens con los MISMOS nombres que
+   `src/ai/ai.css`, así la app y la IA se ven iguales. Los colores los pone el tema elegido
+   (`src/theme/themes.js`); los de aquí son los del Claro, por si ese script no cargase.
+   ============================================================================= */
+
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f6f8fa;
+  --bg-tertiary: #eaeef2;
+  --text-primary: #1f2328;
+  --text-secondary: #57606a;
+  --text-muted: #636c76;
+  --border: #d0d7de;
+  --control-border: #7d8590;
+  --accent: #0969da;
+  --accent-text: #0969da;
+  --accent-hover: #0550ae;
+  --accent-subtle: color-mix(in srgb, var(--accent) 12%, transparent);
+  --on-accent: #ffffff;
+  --code-bg: #f6f8fa;
+  --shadow: rgba(0, 0, 0, 0.12);
+  --radius: 8px;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  --status-error: #cf222e;
+  --transition: 120ms ease;
+  color-scheme: light;
+}
+
+::placeholder { color: var(--text-muted); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --transition: 0ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+.hidden { display: none !important; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h2 { font-size: 18px; }
+h3 { font-size: 15px; }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre { font-family: var(--font-mono); font-size: 12px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* El diálogo recibe el foco al abrirse solo para que el teclado entre en él (dialogFocus.js): no es un control. */
+.modal-card:focus { outline: none; }
+
+/* ─── Controles ─────────────────────────────────────────────────────── */
+button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  min-height: 28px;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+input[type='text'], input[type='password'], input[type='number'], input[type='search'], textarea, select {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--control-border); /* 3:1: sin él no se ve dónde está el campo (WCAG 1.4.11) */
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+/* Transparente y no `none`: en el modo de contraste alto de Windows se pinta, y allí las sombras no se ven. */
+input:focus, textarea:focus, select:focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.danger { color: var(--bg-primary); background: var(--status-error); border-color: var(--status-error); }
+.danger:hover:not(:disabled) { filter: brightness(1.1); border-color: var(--status-error); }
+
+/* ─── Barra superior ────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* con mucha ampliación, los botones pasan a otra línea */
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.topbar h1 { font-size: 14px; letter-spacing: 0.01em; }
+.toolbar-actions { display: flex; flex-wrap: wrap; min-height: 44px; align-items: center; gap: 4px; }
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  border-color: transparent;
+}
+.btn-icon:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-tertiary); border-color: transparent; }
+.btn-icon.active { color: var(--accent-text); background: var(--accent-subtle); border-color: var(--accent); }
+.btn-icon svg { display: block; }
+.lang-picker select {
+  height: 30px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border-color: transparent;
+  cursor: pointer;
+}
+.lang-picker select:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+
+/* ─── Demo (bórrala al convertir el starter en tu app) ──────────────── */
+.demo-banner {
+  align-self: stretch;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: var(--radius);
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px 0;
+  text-align: center;
+}
+.container h2 { margin-top: 8px; }
+.container p { margin: 4px 0; }
+.container p:not(.demo-banner) { color: var(--text-secondary); }
+.row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+#demo-input { width: min(320px, 80vw); }
+.dirty-hint, .about-updates-hint, #doc-status { font-size: 12px; color: var(--text-muted); }
+.dirty-hint { max-width: 420px; margin-left: auto; margin-right: auto; }
+
+/* ─── Documento de demostración para la IA (docs/IA.md) ─────────────── */
+.demo-divider { width: min(520px, 90vw); margin: 24px auto; border: 0; border-top: 1px solid var(--border); }
+.doc-editor { position: relative; width: min(640px, 92vw); margin: 0 auto; }
+#demo-doc {
+  display: block;
+  width: 100%;
+  min-height: 12em;
+  resize: vertical;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
+}
+.doc-actions { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 32px; }
+
+/* ─── Avisos ────────────────────────────────────────────────────────── */
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: min(520px, 90vw);
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  box-shadow: 0 6px 20px var(--shadow);
+  z-index: 400;
+}
+.app-toast-error { color: var(--bg-primary); background: var(--status-error); border-color: var(--status-error); }
+
+/* ─── Ventanas modales ──────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+}
+/* Mismo empate de especificidad que .modal-overlay (una sola clase cada uno) — sin este selector
+   más específico, .hidden pierde contra .modal-overlay por orden de aparición en la hoja. */
+.modal-overlay.hidden { display: none; }
+.modal-card {
+  max-width: 380px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 20px 24px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px var(--shadow);
+}
+.modal-card :is(h2, h3) { margin: 0 0 8px; font-size: 15px; }
+.modal-card p { margin: 6px 0; color: var(--text-secondary); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

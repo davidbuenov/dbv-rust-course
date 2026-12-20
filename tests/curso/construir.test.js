@@ -103,6 +103,13 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
     expect(teoria.every((b) => !b.alternativa.includes('data-bloque'))).toBe(true);
   });
 
+  it('el código de la teoría cuelga de su bloque con su texto, para copiarlo y abrirlo (REQ-04)', () => {
+    const [primero, , segundo] = manifiesto.bloques;
+    expect(primero.codigos).toEqual([{ id: 'ejemplo-c1', ejecutable: true, codigo: expect.stringContaining('let s2 = s1;') }]);
+    expect(segundo.codigos).toBeUndefined();
+    expect(primero.codigos[0].codigo).toMatch(/^fn main\(\) \{/);
+  });
+
   it('la nota del profe se queda dentro de la teoría (REQ-05)', () => {
     expect(manifiesto.bloques[0].alternativa).toContain('Nota del profe');
   });

@@ -10,6 +10,9 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ### Añadido
 
+- Código de la teoría: `#codigo(id, ```rust ... ```)` guarda el texto en el manifiesto; cada bloque ofrece «Copiar» y, si es ejecutable, «Abrir en el editor».
+- Panel de práctica (`src/practica/`) con editor de CodeMirror 6 (`npm run vendor:editor` genera `src/vendor/editor.js`, que se carga solo al abrir un código), botones Ejecutar, Detener y Reiniciar y consola.
+- Ejecutor local (`src-tauri/src/runner.rs`, `src/practica/ejecutores.js`): busca `rustc` en las carpetas habituales (una app lanzada desde Finder no hereda el `PATH`), compila y ejecuta el código del alumno en una carpeta temporal con entorno vacío, sin teclado, con 30 s para compilar, 10 s para ejecutar y 64 KB de salida; se puede cancelar y solo corre un programa a la vez.
 - Visor de capítulos (`src/visor/`): índice, teoría en SVG con la alternativa textual para lectores de pantalla, variante según el tema y el ancho, y tarjetas para retos y ejercicios. Sustituye a la pantalla de demostración.
 - `npm run curso`, que construye el contenido en `src/curso/` (no se versiona), y el banco `visor.e2e.mjs`.
 - La IA conoce el capítulo abierto en solo lectura: puede explicarlo, pero no proponer cambios en él.

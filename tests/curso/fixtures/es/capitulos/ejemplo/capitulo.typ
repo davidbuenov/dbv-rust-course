@@ -5,13 +5,13 @@
 
 Cada valor tiene *un único dueño*. Cuando el dueño sale de ámbito, el valor se libera.
 
-```rust
+#codigo("ejemplo-c1", ejecutable: true, ```rust
 fn main() {
     let s1 = String::from("hola");
     let s2 = s1;
     println!("{s1}");
 }
-```
+```)
 
 #nota-profe[En clase siempre pregunto qué línea falla antes de compilar.]
 

@@ -11,7 +11,7 @@
 //
 // Entradas (`--input`): tema = claro | oscuro, escala = normal | ampliada.
 //
-// @spec REQ-02, REQ-03, REQ-05
+// @spec REQ-02, REQ-03, REQ-04, REQ-05
 
 #let _tema = sys.inputs.at("tema", default: "claro")
 #let _escala = sys.inputs.at("escala", default: "normal")
@@ -54,6 +54,13 @@
   _marca(id)
   pagebreak(weak: true)
   [#metadata((clase: "ejercicio", id: id, titulo: titulo)) <bloque>]
+}
+
+/// Bloque de código de la teoría (REQ-04): se ve igual que un `raw`, pero además deja su texto en el manifiesto para
+/// poder copiarlo y, si `ejecutable`, abrirlo en el editor. El código va como argumento: `#codigo("id", ```rust ... ```)`.
+#let codigo(id, bloque, ejecutable: false) = {
+  bloque
+  [#metadata((clase: "codigo", id: id, ejecutable: ejecutable, codigo: bloque.text)) <bloque>]
 }
 
 /// Nota del profe (REQ-05): se queda dentro de la teoría, con borde y rótulo propios.

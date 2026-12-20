@@ -16,6 +16,8 @@
   let aiPanelEl;
   let connectModalEl;
   let visor;
+  let practica;
+  let ejecutorLocal;
   let currentWindow;
 
   let isDirty = false;
@@ -242,6 +244,46 @@
     connectModalEl.classList.add("hidden");
   }
 
+  /** Carga el editor (CodeMirror, ~0,5 MB) solo la primera vez que se abre un código. */
+  let editorLoading = null;
+  function loadEditor() {
+    if (!editorLoading) {
+      editorLoading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "vendor/editor.js";
+        script.onload = () => resolve(window.DBVEditor);
+        script.onerror = () => reject(new Error("vendor/editor.js"));
+        document.head.append(script);
+      }).catch((error) => {
+        editorLoading = null;
+        throw error;
+      });
+    }
+    return editorLoading;
+  }
+
+  function copyCode(text) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast(t("visor.copiado")),
+      () => showToast(t("action.copyDenied"), "error"),
+    );
+  }
+
+  // Panel de práctica (src/practica/practica.js). El ejecutor (local o Playground) llega en T10 y T11.
+  function setUpPractica() {
+    ejecutorLocal = window.DBVEjecutores.local({ invoke, t });
+    ejecutorLocal.detectar().then(() => practica.actualizarDonde());
+    practica = window.DBVPractica.create({
+      panel: document.querySelector("#practica"),
+      crearEditor: (host, options) => loadEditor().then((editor) => editor.crear(host, options)),
+      ejecutar: (peticion) => (ejecutorLocal.disponible() ? ejecutorLocal.ejecutar(peticion) : Promise.resolve({ ok: false, error: t("practica.sinEjecutor") })),
+      detener: () => ejecutorLocal.detener(),
+      donde: () => (ejecutorLocal.disponible() ? "local" : null),
+      confirmar: aiConfirm,
+      t,
+    });
+  }
+
   // Visor de capítulos (src/visor/visor.js): el contenido lo construye `npm run curso` en `src/curso/`.
   function setUpVisor() {
     visor = window.DBVVisor.create({
@@ -251,6 +293,8 @@
       leer: (ruta) => fetch(ruta).then((response) => (response.ok ? response.text() : Promise.reject(new Error(`${ruta}: ${response.status}`)))),
       esOscuro: () => getComputedStyle(document.documentElement).colorScheme.startsWith("dark"),
       idioma: getLanguage,
+      alCopiar: copyCode,
+      alAbrirCodigo: (code) => practica.abrir(code).catch(() => showToast(t("ai.loadFailed"), "error")),
       t,
     });
     visor.observar();
@@ -365,6 +409,7 @@
     setUpThemes();
     langSelectEl.value = getLanguage();
     applyTranslations();
+    setUpPractica();
     setUpVisor();
     setAlwaysOnTopButtonState(await currentWindow.isAlwaysOnTop());
     workspaceRoot = await invoke("exercise_workspace").catch(() => null);

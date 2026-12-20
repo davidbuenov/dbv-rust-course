@@ -67,6 +67,12 @@ const SCREENS = [
   { name: 'ventana principal', open: '', close: '' },
   { name: '«Acerca de»', open: `document.getElementById('btn-about').click()`, close: `document.getElementById('about-close').click()` },
   { name: '«¿Cerrar sin guardar?»', open: `document.getElementById('discard-modal').classList.remove('hidden')`, close: `document.getElementById('discard-modal').classList.add('hidden')` },
+  {
+    name: 'editor de práctica con un código abierto',
+    open: `[...document.querySelectorAll('.bloque-codigos button')].find((b) => b.dataset.codigo && /editor/i.test(b.textContent)).click(); await wait(1000)`,
+    close: `document.querySelector('#practica .practica-cabecera button').click()`,
+    expect: `document.querySelector('#practica .cm-editor') && document.querySelector('#practica .tok-kw')`,
+  },
   { name: '«Temas y colores»', open: `document.getElementById('btn-themes').click()`, close: `document.querySelector('.dbv-theme__close').click()` },
   {
     name: 'Asistente de IA con una conversación',

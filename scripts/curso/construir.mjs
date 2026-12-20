@@ -18,7 +18,7 @@
 // textual (los SVG solo tienen trazados) sale de exportar la misma fuente a HTML con una marca por elemento.
 // Typst se fija en 0.15.x: la exportación HTML todavía es experimental.
 //
-// @spec REQ-02, REQ-03, REQ-07, RNF-03
+// @spec REQ-02, REQ-03, REQ-04, REQ-07, RNF-03
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -106,13 +106,17 @@ export function trocearAlternativa(html) {
 
 /** Ordena el capítulo en bloques: teoría, elemento, teoría, elemento… */
 export function ensamblar(elementos, paginas, alternativas) {
-  const datos = elementos.filter((e) => e.valor.clase !== 'capitulo');
+  const datos = elementos.filter((e) => !['capitulo', 'codigo'].includes(e.valor.clase));
+  const codigos = elementos.filter((e) => e.valor.clase === 'codigo');
   const cabecera = elementos.find((e) => e.valor.clase === 'capitulo');
   let result = err('el capítulo no declara #capitulo(id, titulo)');
   if (cabecera) {
     const bloques = [];
     paginas.forEach((pagina, indice) => {
-      if (!paginaVacia(pagina)) bloques.push({ tipo: 'teoria', pagina: indice + 1, alternativa: alternativas[indice] ?? '' });
+      if (!paginaVacia(pagina)) {
+        const suyos = codigos.filter((c) => c.pagina === indice + 1).map((c) => ({ id: c.valor.id, ejecutable: c.valor.ejecutable, codigo: c.valor.codigo }));
+        bloques.push({ tipo: 'teoria', pagina: indice + 1, alternativa: alternativas[indice] ?? '', ...(suyos.length ? { codigos: suyos } : {}) });
+      }
       const elemento = datos[indice];
       if (elemento) {
         const { clase, tipo, ...resto } = elemento.valor;
@@ -182,9 +186,10 @@ export function construir({ raiz, salida, bin = 'typst' }) {
       for (const nombre of nombres) {
         const hecho = construirCapitulo({ bin, raiz, idioma: idioma.name, carpetaCapitulo: join(base, nombre), salida });
         if (!hecho.ok) { fallo = err(`${idioma.name}/${nombre}: ${hecho.error}`); break; }
-        const repetidos = hecho.value.bloques.filter((b) => b.id).map((b) => `${idioma.name}/${b.id}`).filter((k) => vistos.has(k));
+        const ids = hecho.value.bloques.flatMap((b) => [b.id, ...(b.codigos ?? []).map((c) => c.id)]).filter(Boolean).map((id) => `${idioma.name}/${id}`);
+        const repetidos = ids.filter((k, i) => vistos.has(k) || ids.indexOf(k) !== i);
         if (repetidos.length) { fallo = err(`identificadores repetidos: ${repetidos.join(', ')}`); break; }
-        hecho.value.bloques.filter((b) => b.id).forEach((b) => vistos.add(`${idioma.name}/${b.id}`));
+        ids.forEach((k) => vistos.add(k));
         capitulos.push(hecho.value);
       }
       if (fallo) break;

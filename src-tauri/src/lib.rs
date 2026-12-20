@@ -9,6 +9,9 @@
 // hijos para los agentes ACP. Sin ninguna IA conectada no se carga nada (cero huella).
 #[cfg(desktop)]
 pub mod ai;
+// Ejecutor local del código del alumno con `rustc` (REQ-10). Solo escritorio: en móvil no hay procesos hijos.
+#[cfg(desktop)]
+pub mod runner;
 
 use std::path::{Path, PathBuf};
 
@@ -37,12 +40,18 @@ pub fn run() {
 
     #[cfg(desktop)]
     {
-        builder = builder.manage(ai::AiState::default()).manage(ai::acp::AcpState::default());
+        builder = builder.manage(ai::AiState::default()).manage(ai::acp::AcpState::default()).manage(runner::RunnerState::default());
     }
 
     builder
         .invoke_handler(tauri::generate_handler![
             exercise_workspace,
+            #[cfg(desktop)]
+            runner::runner_detect,
+            #[cfg(desktop)]
+            runner::runner_run,
+            #[cfg(desktop)]
+            runner::runner_cancel,
             #[cfg(desktop)]
             ai::commands::ai_connections,
             #[cfg(desktop)]

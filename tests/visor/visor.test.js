@@ -23,7 +23,7 @@ const GLIFOS = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><de
 const MANIFIESTO = {
   idioma: 'es', id: 'ej', titulo: 'Ejemplo',
   bloques: [
-    { tipo: 'teoria', pagina: 1, alternativa: '<h2>Hola</h2><p onclick="x()">Texto <strong>fuerte</strong><script>alert(1)</script></p>' },
+    { tipo: 'teoria', pagina: 1, alternativa: '<h2>Hola</h2><p onclick="x()">Texto <strong>fuerte</strong><script>alert(1)</script></p>', codigos: [{ id: 'ej-c1', ejecutable: true, codigo: 'fn main() {}' }, { id: 'ej-c2', ejecutable: false, codigo: 'let x = 1;' }] },
     { tipo: 'reto', id: 'ej-r1', modalidad: 'predecir', enunciado: '¿Compila?' },
     { tipo: 'teoria', pagina: 2, alternativa: '<p>Fin</p>' },
     { tipo: 'ejercicio', id: 'ej-e1', titulo: 'Arregla' },
@@ -50,7 +50,12 @@ let pedidos;
 const traducciones = { 'visor.reto': 'Reto', 'visor.ejercicio': 'Ejercicio', 'visor.modalidad.predecir': 'Predice', 'visor.pronto': 'Pronto', 'visor.abierto': 'Abierto: {titulo}', 'visor.noCargo': 'No cargó', 'visor.sinContenido': 'Sin contenido' };
 const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => texto.replace(`{${k}}`, v), traducciones[clave] ?? clave);
 
+let copiado;
+let abierto;
+
 function montar(ficheros = FICHEROS) {
+  copiado = [];
+  abierto = [];
   document.body.innerHTML = '<nav id="indice"></nav><p id="anuncio"></p><article id="capitulo"></article>';
   oscuro = false;
   pedidos = [];
@@ -62,6 +67,8 @@ function montar(ficheros = FICHEROS) {
     leer: async (ruta) => { pedidos.push(ruta); if (!(ruta in ficheros)) throw new Error(`404 ${ruta}`); return ficheros[ruta]; },
     esOscuro: () => oscuro,
     idioma: () => 'es',
+    alCopiar: (texto) => copiado.push(texto),
+    alAbrirCodigo: (codigo) => abierto.push(codigo),
     t,
   });
 }
@@ -103,6 +110,17 @@ describe('visor', () => {
     expect(teoria[0].querySelector('.solo-lectores').textContent).toContain('Texto fuerte');
     expect(teoria[0].querySelector('.solo-lectores script, .solo-lectores [onclick]')).toBeNull();
     expect(document.querySelectorAll('#capitulo > svg')).toHaveLength(1); // los glifos, una sola vez
+  });
+
+  it('cada código de la teoría se puede copiar y, si es ejecutable, abrir en el editor (REQ-04)', async () => {
+    await visor.cargarIndice();
+    const botones = [...document.querySelectorAll('.bloque-codigos button')];
+    expect(botones.map((b) => b.textContent)).toEqual(['visor.copiar', 'visor.abrirEditor', 'visor.copiar']);
+    botones[0].click();
+    botones[1].click();
+    botones[2].click();
+    expect(copiado).toEqual(['fn main() {}', 'let x = 1;']);
+    expect(abierto).toEqual([{ id: 'ej-c1', titulo: 'Ejemplo', codigo: 'fn main() {}' }]);
   });
 
   it('muestra los retos y ejercicios como tarjetas con su identificador', async () => {

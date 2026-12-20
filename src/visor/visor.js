@@ -11,7 +11,7 @@
 //
 // IIFE y script clásico, como el resto de la app (NATIVE_DESKTOP_APPS.md §3). Expone `window.DBVVisor`.
 //
-// @spec REQ-03, REQ-15, RNF-03
+// @spec REQ-03, REQ-04, REQ-15, RNF-03
 
 (function () {
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -61,6 +61,8 @@
    * @param {(ruta: string) => Promise<string>} o.leer  lee un fichero del contenido por su ruta relativa
    * @param {() => boolean} o.esOscuro  si el tema activo es oscuro
    * @param {() => string} o.idioma  idioma de la interfaz (si no hay contenido en él se usa `es`)
+   * @param {(texto: string) => void} [o.alCopiar]  copia un código al portapapeles
+   * @param {(codigo: {id: string, titulo: string, codigo: string}) => void} [o.alAbrirCodigo]  lo abre en el editor
    * @param {(clave: string, vars?: object) => string} o.t  traducción
    */
   function create(o) {
@@ -124,6 +126,26 @@
       return seccion;
     }
 
+    /** Copiar (siempre) y abrir en el editor (si es ejecutable) para cada bloque de código de la teoría. */
+    function accionesDeCodigo(codigos) {
+      const grupo = document.createElement('div');
+      grupo.className = 'bloque-codigos';
+      codigos.forEach((c, i) => {
+        const vars = { n: i + 1, total: codigos.length };
+        const boton = (clave, accion) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = o.t(clave, vars);
+          b.dataset.codigo = c.id;
+          b.addEventListener('click', accion);
+          grupo.append(b);
+        };
+        boton('visor.copiar', () => o.alCopiar?.(c.codigo));
+        if (c.ejecutable) boton('visor.abrirEditor', () => o.alAbrirCodigo?.({ id: c.id, titulo: manifiesto?.titulo ?? '', codigo: c.codigo }));
+      });
+      return grupo;
+    }
+
     async function pintar() {
       const actual = manifiesto;
       const nombre = varianteDe(o.esOscuro(), ancho());
@@ -152,6 +174,7 @@
           alternativa.className = 'solo-lectores';
           alternativa.append(sanitizar(bloque.alternativa));
           seccion.append(dibujo, alternativa);
+          if (bloque.codigos?.length) seccion.append(accionesDeCodigo(bloque.codigos));
           fragmento.append(seccion);
         } else fragmento.append(tarjeta(bloque));
       }

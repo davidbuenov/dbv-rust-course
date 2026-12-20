@@ -6,7 +6,7 @@
 
 ## Estado
 
-En preparación. La aplicación que arranca ahora es todavía la demo de la plantilla; el contenido del curso existe como prototipo en Typst.
+En preparación. La aplicación ya muestra los capítulos que construye `npm run curso` (teoría en SVG con su texto alternativo, retos y ejercicios como tarjetas todavía sin interacción); el contenido real de la v1 se está escribiendo.
 
 La idea es reunir en una app la teoría, diagramas de memoria paso a paso, cuestionarios y ejercicios que se compilan de verdad. El punto de partida está en [analisis.md](./analisis.md), que se escribió antes de decidir que fuera una app de escritorio.
 
@@ -27,9 +27,10 @@ npm run tauri dev
 
 | Comando | Qué hace |
 | --- | --- |
+| `npm run curso` | Construye el contenido del curso (Typst → SVG) en `src/curso/`; hace falta [Typst](https://typst.app) 0.15 y hay que ejecutarlo antes de `npm run tauri dev` |
 | `npm test` | Tests de Rust |
 | `npm run test:ai` | Tests de la interfaz (Vitest) |
-| `npm run test:e2e` | Recorrido de la interfaz en Edge o Chromium |
+| `npm run test:e2e` | Recorrido de la interfaz en Edge o Chromium (necesita Typst 0.15 para construir el capítulo de prueba) |
 | `npm run tauri build` | Genera los instaladores en `src-tauri/target/release/bundle/` |
 | `typst compile curso_inicial/curso-rust.typ curso-rust.pdf` | Genera el PDF del prototipo |
 

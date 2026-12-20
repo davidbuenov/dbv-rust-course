@@ -7,8 +7,6 @@
   const { getVersion } = window.__TAURI__.app;
   const { t, applyTranslations, setLanguage, getLanguage } = window.dbvI18n;
 
-  let demoInputEl;
-  let greetMsgEl;
   let discardModalEl;
   let aboutVersionEl;
   let langSelectEl;
@@ -17,58 +15,19 @@
   let btnAi;
   let aiPanelEl;
   let connectModalEl;
-  let docEl;
-  let docSaveBtn;
-  let docStatusEl;
+  let visor;
   let currentWindow;
 
   let isDirty = false;
   let closeConfirmPending = false;
-
-  async function updateGreeting() {
-    const name = await invoke("get_greeting_name", { name: demoInputEl.value });
-    greetMsgEl.textContent = name ? t("demo.greetingHello", { name }) : t("demo.greetingEmpty");
-  }
 
   function setDirty(value) {
     isDirty = value;
     document.body.classList.toggle("is-dirty", isDirty);
   }
 
-  // ─── Documento de demostración (el que la IA ve y propone cambiar) ─────────────────────────────
-  // En tu app real esto es TU documento o carpeta: la IA solo necesita una carpeta de trabajo
-  // (`workspaceRoot`) y un documento abierto con su texto. Ver docs/IA.md, «Qué adaptar».
-  const DEMO_DOC = "notas.md";
+  // ─── Carpeta de ejercicios (la «carpeta de trabajo» de la IA) ───────────────────────────────────
   let workspaceRoot = null;
-  let docDirty = false;
-
-  function refreshDirty() {
-    setDirty(demoInputEl.value.trim().length > 0 || docDirty);
-  }
-
-  async function loadDemoDocument() {
-    try {
-      workspaceRoot = await invoke("demo_workspace");
-      docEl.value = await invoke("ai_read_file", { root: workspaceRoot, relative: DEMO_DOC });
-      document.querySelector("#doc-hint").textContent = t("demo.docHint", { name: DEMO_DOC });
-      docEl.disabled = false;
-      docSaveBtn.disabled = false;
-    } catch (error) {
-      docStatusEl.textContent = t("demo.docFailed", { error: String(error?.message ?? error) });
-    }
-  }
-
-  async function saveDemoDocument() {
-    if (!workspaceRoot) return;
-    try {
-      await invoke("ai_write_file", { root: workspaceRoot, relative: DEMO_DOC, content: docEl.value });
-      docDirty = false;
-      refreshDirty();
-      docStatusEl.textContent = t("demo.docSaved");
-    } catch (error) {
-      docStatusEl.textContent = t("demo.docFailed", { error: String(error?.message ?? error) });
-    }
-  }
 
   // ─── Avisos y confirmaciones ───────────────────────────────────────────────────────────────────
   let toastTimer = null;
@@ -152,18 +111,6 @@
   let aiApp = null;
   let aiLoading = null;
 
-  function replaceDocText(text) {
-    docEl.focus({ preventScroll: true });
-    docEl.select();
-    const done = document.execCommand("insertText", false, text);
-    if (!done || docEl.value.replace(/\r\n/g, "\n") !== text.replace(/\r\n/g, "\n")) {
-      // Sin execCommand el cambio sigue valiendo, solo que Ctrl+Z no lo deshace.
-      docEl.value = text;
-      docEl.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-    return true;
-  }
-
   function addCopyButton(pre) {
     const code = pre.querySelector("code")?.textContent ?? "";
     const actions = document.createElement("div");
@@ -179,23 +126,18 @@
     pre.append(actions);
   }
 
-  function outline(text) {
-    const headings = [];
-    for (const line of text.split("\n")) {
-      const match = /^(#{1,6})\s+(.*)$/.exec(line);
-      if (match) headings.push({ level: match[1].length, text: match[2].trim() });
-    }
-    return headings;
-  }
-
-  /** Lo que la IA sabe de la app: el documento, el editor y la interfaz (ver `src/ai/aiApp.js`). */
+  /**
+   * Lo que la IA sabe de la app (ver `src/ai/aiApp.js`). De momento su «documento» es el capítulo abierto, en solo
+   * lectura: puede explicarlo, pero `checkProposalPath` rechaza cualquier propuesta de cambio. El tutor completo,
+   * con el código del ejercicio, llega con el editor.
+   */
   function buildAiHost(renderMarkdownNodes) {
-    const selection = () => ({ from: docEl.selectionStart, to: docEl.selectionEnd });
+    const chapter = () => visor.contexto();
     return {
       elements: {
         panel: aiPanelEl,
         connectBody: document.querySelector("#ai-connect-body"),
-        editorOverlay: document.querySelector("#editor-overlay"),
+        editorOverlay: document.createElement("div"), // la IA en línea necesita un editor: aún no hay
       },
       toast: showToast,
       filesChanged() {},
@@ -217,33 +159,24 @@
         }),
       getFolderName: () => (workspaceRoot ?? "").split(/[\\/]/).filter(Boolean).pop() ?? "",
       getActive() {
-        if (!workspaceRoot) return null;
-        const { from, to } = selection();
-        return { relative: DEMO_DOC, content: docEl.value, cursor: from, selection: docEl.value.slice(from, to) };
+        const current = chapter();
+        if (!workspaceRoot || !current) return null;
+        return { relative: `${current.id}.md`, content: current.texto, cursor: 0, selection: "" };
       },
-      isOpenDocument: (relative) => String(relative).replace(/\\/g, "/").toLowerCase() === DEMO_DOC,
-      getOpenText: () => docEl.value,
-      isDirty: () => docDirty,
-      getOutline: () => outline(docEl.value),
-      getVisibleSection: () => (docEl.value.trim() ? { title: DEMO_DOC, text: docEl.value.slice(0, 6000) } : null),
-      openDocument: () => docEl.focus(),
-      applyToEditor: replaceDocText,
-      insertAtCursor(text) {
-        docEl.focus({ preventScroll: true });
-        return document.execCommand("insertText", false, text);
+      isOpenDocument: () => false,
+      getOpenText: () => chapter()?.texto ?? "",
+      isDirty: () => false,
+      getOutline: () => [],
+      getVisibleSection: () => {
+        const current = chapter();
+        return current ? { title: current.titulo, text: current.texto.slice(0, 6000) } : null;
       },
-      /** Selección del documento para la IA en línea. */
-      getEditorSelection() {
-        const { from, to } = selection();
-        return { from, to, text: docEl.value.slice(from, to), value: docEl.value };
-      },
-      /** Sustituye [from, to) por `text` (deshacible) solo si el texto sigue siendo `expected`. */
-      replaceRange(from, to, text, expected) {
-        if (docEl.value.slice(from, to) !== expected) return false;
-        docEl.focus({ preventScroll: true });
-        docEl.setSelectionRange(from, to);
-        return document.execCommand("insertText", false, text);
-      },
+      openDocument() {},
+      applyToEditor: () => false,
+      insertAtCursor: () => false,
+      getEditorSelection: () => ({ from: 0, to: 0, text: "", value: chapter()?.texto ?? "" }),
+      replaceRange: () => false,
+      checkProposalPath: () => t("visor.soloLectura"),
       showPanel(open) {
         if (open) aiPanelEl.classList.remove("hidden");
         else hidePanel();
@@ -305,18 +238,23 @@
     else openAssistant();
   }
 
-  /** IA en línea sobre la selección del documento (Ctrl+Alt+I). */
-  function openInlineAi() {
-    loadAi()
-      .then((app) => {
-        if (!app.isReady()) app.openConnect();
-        else app.inline.open();
-      })
-      .catch(() => {});
-  }
-
   function closeConnectModal() {
     connectModalEl.classList.add("hidden");
+  }
+
+  // Visor de capítulos (src/visor/visor.js): el contenido lo construye `npm run curso` en `src/curso/`.
+  function setUpVisor() {
+    visor = window.DBVVisor.create({
+      indice: document.querySelector("#indice"),
+      articulo: document.querySelector("#capitulo"),
+      anuncio: document.querySelector("#anuncio"),
+      leer: (ruta) => fetch(ruta).then((response) => (response.ok ? response.text() : Promise.reject(new Error(`${ruta}: ${response.status}`)))),
+      esOscuro: () => getComputedStyle(document.documentElement).colorScheme.startsWith("dark"),
+      idioma: getLanguage,
+      t,
+    });
+    visor.observar();
+    document.addEventListener("dbv-lang-changed", () => visor.cargarIndice());
   }
 
   // Menú «Temas y colores» (src/theme/): en tu app puedes abrirlo también desde un menú «Preferencias».
@@ -382,8 +320,6 @@
   }
 
   window.addEventListener("DOMContentLoaded", async () => {
-    demoInputEl = document.querySelector("#demo-input");
-    greetMsgEl = document.querySelector("#greet-msg");
     discardModalEl = document.querySelector("#discard-modal");
     langSelectEl = document.querySelector("#lang-select");
     aboutModalEl = document.querySelector("#about-modal");
@@ -392,29 +328,12 @@
     btnAi = document.querySelector("#btn-ai");
     aiPanelEl = document.querySelector("#ai-panel-container");
     connectModalEl = document.querySelector("#ai-connect-modal");
-    docEl = document.querySelector("#demo-doc");
-    docSaveBtn = document.querySelector("#doc-save");
-    docStatusEl = document.querySelector("#doc-status");
     currentWindow = getCurrentWindow();
 
     // Listeners primero: si alguna llamada async al backend fallara, la interfaz seguiría
     // respondiendo en vez de quedarse muerta sin ningún error visible.
-    demoInputEl.addEventListener("input", () => {
-      refreshDirty();
-      updateGreeting();
-    });
-
-    docEl.addEventListener("input", () => {
-      docDirty = true;
-      docStatusEl.textContent = "";
-      refreshDirty();
-      aiApp?.refreshContext?.();
-    });
-    docSaveBtn.addEventListener("click", saveDemoDocument);
-
     langSelectEl.addEventListener("change", () => {
       setLanguage(langSelectEl.value);
-      updateGreeting();
     });
 
     btnAlwaysOnTop.addEventListener("click", toggleAlwaysOnTop);
@@ -440,23 +359,16 @@
       } else if (mod && event.shiftKey && key === "i") {
         event.preventDefault();
         toggleAssistant();
-      } else if (mod && event.altKey && key === "i") {
-        event.preventDefault();
-        openInlineAi();
-      } else if (mod && !event.shiftKey && !event.altKey && key === "s" && document.activeElement === docEl) {
-        event.preventDefault();
-        saveDemoDocument();
       }
     });
 
     setUpThemes();
     langSelectEl.value = getLanguage();
     applyTranslations();
-    docEl.disabled = true;
-    docSaveBtn.disabled = true;
-    await updateGreeting();
+    setUpVisor();
     setAlwaysOnTopButtonState(await currentWindow.isAlwaysOnTop());
-    await loadDemoDocument();
+    workspaceRoot = await invoke("exercise_workspace").catch(() => null);
+    await visor.cargarIndice();
 
     await currentWindow.onCloseRequested(handleCloseRequested);
   });

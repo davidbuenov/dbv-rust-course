@@ -1,0 +1,158 @@
+// =============================================================================
+// dbv-rust-course — Tests del visor de capítulos
+// Copyright (c) 2026 David Bueno Vallejo
+// Licensed under the MIT License. See LICENSE for details.
+// Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+// =============================================================================
+//
+// Con `jsdom` y un contenido falso: el visor no necesita Typst, solo el manifiesto y los SVG ya construidos.
+//
+// @spec REQ-03, REQ-15, RNF-03
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+const fuente = readFileSync(resolve(process.cwd(), 'src/visor/visor.js'), 'utf8');
+// Es un script clásico (IIFE que cuelga de `window`): se evalúa en el ámbito del test.
+new Function('window', 'document', 'DOMParser', 'Node', 'ResizeObserver', 'MutationObserver', fuente)(window, document, DOMParser, Node, undefined, MutationObserver);
+const { create, sanitizar, varianteDe } = window.DBVVisor;
+
+const SVG = (id) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10"><use xlink:href="#${id}"/></svg>`;
+const GLIFOS = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs><symbol id="g1"><path d="M0 0"/></symbol></defs></svg>';
+const MANIFIESTO = {
+  idioma: 'es', id: 'ej', titulo: 'Ejemplo',
+  bloques: [
+    { tipo: 'teoria', pagina: 1, alternativa: '<h2>Hola</h2><p onclick="x()">Texto <strong>fuerte</strong><script>alert(1)</script></p>' },
+    { tipo: 'reto', id: 'ej-r1', modalidad: 'predecir', enunciado: '¿Compila?' },
+    { tipo: 'teoria', pagina: 2, alternativa: '<p>Fin</p>' },
+    { tipo: 'ejercicio', id: 'ej-e1', titulo: 'Arregla' },
+  ],
+};
+const FICHEROS = {
+  'curso/indice.json': JSON.stringify({ idiomas: { es: [{ id: 'ej', titulo: 'Ejemplo' }, { id: 'dos', titulo: 'Dos' }] } }),
+  'curso/es/ej/manifest.json': JSON.stringify(MANIFIESTO),
+  'curso/es/dos/manifest.json': JSON.stringify({ ...MANIFIESTO, id: 'dos', titulo: 'Dos' }),
+  'curso/es/ej/glifos-normal.svg': GLIFOS,
+  'curso/es/ej/glifos-ampliada.svg': GLIFOS,
+  'curso/es/dos/glifos-normal.svg': GLIFOS,
+  'curso/es/ej/claro-normal/b1.svg': SVG('g1'),
+  'curso/es/ej/claro-normal/b2.svg': SVG('g1'),
+  'curso/es/ej/oscuro-normal/b1.svg': SVG('g1'),
+  'curso/es/ej/oscuro-normal/b2.svg': SVG('g1'),
+  'curso/es/dos/claro-normal/b1.svg': SVG('g1'),
+  'curso/es/dos/claro-normal/b2.svg': SVG('g1'),
+};
+
+let visor;
+let oscuro;
+let pedidos;
+const traducciones = { 'visor.reto': 'Reto', 'visor.ejercicio': 'Ejercicio', 'visor.modalidad.predecir': 'Predice', 'visor.pronto': 'Pronto', 'visor.abierto': 'Abierto: {titulo}', 'visor.noCargo': 'No cargó', 'visor.sinContenido': 'Sin contenido' };
+const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => texto.replace(`{${k}}`, v), traducciones[clave] ?? clave);
+
+function montar(ficheros = FICHEROS) {
+  document.body.innerHTML = '<nav id="indice"></nav><p id="anuncio"></p><article id="capitulo"></article>';
+  oscuro = false;
+  pedidos = [];
+  Object.defineProperty(document.querySelector('#capitulo'), 'clientWidth', { value: 800, configurable: true });
+  visor = create({
+    indice: document.querySelector('#indice'),
+    articulo: document.querySelector('#capitulo'),
+    anuncio: document.querySelector('#anuncio'),
+    leer: async (ruta) => { pedidos.push(ruta); if (!(ruta in ficheros)) throw new Error(`404 ${ruta}`); return ficheros[ruta]; },
+    esOscuro: () => oscuro,
+    idioma: () => 'es',
+    t,
+  });
+}
+
+beforeEach(() => montar());
+
+describe('varianteDe', () => {
+  it('elige tema y escala según el ancho (RNF-03)', () => {
+    expect(varianteDe(false, 900)).toBe('claro-normal');
+    expect(varianteDe(true, 900)).toBe('oscuro-normal');
+    expect(varianteDe(false, 320)).toBe('claro-ampliada');
+    expect(varianteDe(true, 0)).toBe('oscuro-normal'); // sin medida todavía, no se amplía
+  });
+});
+
+describe('sanitizar', () => {
+  it('conserva el texto y las etiquetas permitidas y quita atributos y scripts', () => {
+    const div = document.createElement('div');
+    div.append(sanitizar('<h2 id="a">Hola</h2><p onclick="x()">Texto <strong>fuerte</strong><script>alert(1)</script><img src=x onerror=y></p>'));
+    expect(div.innerHTML).toBe('<h2>Hola</h2><p>Texto <strong>fuerte</strong></p>');
+  });
+});
+
+describe('visor', () => {
+  it('pinta el índice y abre el primer capítulo (REQ-15)', async () => {
+    expect(await visor.cargarIndice()).toBe(2);
+    const botones = [...document.querySelectorAll('#indice button')];
+    expect(botones.map((b) => b.textContent)).toEqual(['Ejemplo', 'Dos']);
+    expect(botones[0].getAttribute('aria-current')).toBe('page');
+    expect(document.querySelector('#anuncio').textContent).toBe('Abierto: Ejemplo');
+  });
+
+  it('pinta cada bloque: la teoría en SVG oculto a los lectores y su alternativa textual (RNF-03)', async () => {
+    await visor.cargarIndice();
+    const teoria = document.querySelectorAll('.bloque-teoria');
+    expect(teoria).toHaveLength(2);
+    expect(teoria[0].querySelector('.bloque-svg').getAttribute('aria-hidden')).toBe('true');
+    expect(teoria[0].querySelector('.bloque-svg svg')).not.toBeNull();
+    expect(teoria[0].querySelector('.solo-lectores').textContent).toContain('Texto fuerte');
+    expect(teoria[0].querySelector('.solo-lectores script, .solo-lectores [onclick]')).toBeNull();
+    expect(document.querySelectorAll('#capitulo > svg')).toHaveLength(1); // los glifos, una sola vez
+  });
+
+  it('muestra los retos y ejercicios como tarjetas con su identificador', async () => {
+    await visor.cargarIndice();
+    expect(document.querySelector('.bloque-reto h3').textContent).toBe('Reto · Predice');
+    expect(document.querySelector('.bloque-reto').dataset.id).toBe('ej-r1');
+    expect(document.querySelector('.bloque-ejercicio h3').textContent).toBe('Ejercicio: Arregla');
+  });
+
+  it('cambia de capítulo desde el índice y no bloquea ninguno (REQ-15)', async () => {
+    await visor.cargarIndice();
+    document.querySelector('#indice button[data-capitulo="dos"]').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector('#indice [aria-current="page"]').textContent).toBe('Dos');
+  });
+
+  it('pide otra variante si cambia el tema y no repite lecturas (REQ-03)', async () => {
+    await visor.cargarIndice();
+    oscuro = true;
+    visor.refrescar();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(pedidos).toContain('curso/es/ej/oscuro-normal/b1.svg');
+    const antes = pedidos.length;
+    visor.refrescar();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(pedidos.length).toBe(antes);
+  });
+
+  it('pide la variante ampliada con poco ancho (RNF-03)', async () => {
+    await visor.cargarIndice();
+    Object.defineProperty(document.querySelector('#capitulo'), 'clientWidth', { value: 320, configurable: true });
+    visor.refrescar();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(pedidos).toContain('curso/es/ej/glifos-ampliada.svg');
+  });
+
+  it('da el texto plano del capítulo a la IA, en solo lectura', async () => {
+    await visor.cargarIndice();
+    const contexto = visor.contexto();
+    expect(contexto.id).toBe('ej');
+    expect(contexto.texto).toContain('# Ejemplo');
+    expect(contexto.texto).toContain('[reto predecir] ¿Compila?');
+  });
+
+  it('avisa si no hay contenido o si el capítulo no carga', async () => {
+    montar({});
+    expect(await visor.cargarIndice()).toBe(0);
+    expect(document.querySelector('.visor-mensaje').textContent).toBe('Sin contenido');
+    montar({ ...FICHEROS, 'curso/es/ej/manifest.json': '{no es json' });
+    await visor.cargarIndice();
+    expect(document.querySelector('.visor-mensaje[role="alert"]').textContent).toBe('No cargó');
+  });
+});

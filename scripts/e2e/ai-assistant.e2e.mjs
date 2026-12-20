@@ -13,14 +13,19 @@
 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { findEdge, launch } from './harness.mjs';
+import { appConContenido, findEdge, launch } from './harness.mjs';
 
 if (!findEdge()) {
   console.log('Sin Edge/Chromium: se omite este banco (define EDGE_PATH para indicarlo).');
   process.exit(0);
 }
 
-const appDir = path.join(path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url)))), 'src').replace(/\\/g, '/');
+const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
+const appDir = appConContenido(root);
+if (!appDir) {
+  console.log('Sin Typst 0.15: se omite este banco (necesita construir el capítulo de prueba).');
+  process.exit(0);
+}
 const note = ['# Notas', '', 'Hay un erorr de ortografia aqui.', ''].join('\n');
 const connection = { id: 'c1', name: 'Ollama · qwen2.5:3b', provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'qwen2.5:3b', hasKey: false, contextTokens: 8192, supportsTools: true, supportsImages: false };
 
@@ -35,7 +40,7 @@ function extra(connections) {
     ai_project_state_save: null,
     ai_check_proposal: { diagnostics: [] },
     ai_write_file: null,
-    demo_workspace: 'C:/demo',
+    exercise_workspace: 'C:/ejercicios',
   });
 }
 
@@ -49,7 +54,7 @@ const customInvoke = `((cmd, args) => {
   if (cmd !== 'ai_chat') return undefined;
   window.__chat.push(args);
   const n = window.__chat.length;
-  const call = { type: 'toolCall', id: 't1', name: 'propose_changes', arguments: JSON.stringify({ summary: 'Corrige la ortografía', changes: [{ path: 'notas.md', action: 'edit', search: 'un erorr de ortografia', replace: 'un error de ortografía' }] }) };
+  const call = { type: 'toolCall', id: 't1', name: 'propose_changes', arguments: JSON.stringify({ summary: 'Corrige la ortografía', changes: [{ path: 'ejemplo.md', action: 'edit', search: 'un único dueño', replace: 'dos dueños' }] }) };
   const script = n === 1
     ? [call, { type: 'done', stopReason: 'tool_use' }]
     : [{ type: 'text', text: 'Corregido. ![x](https://evil.example/a.png?q=SECRETO)' }, { type: 'done', stopReason: 'end_turn' }];
@@ -66,9 +71,9 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
   const h = await launch({ appDir, docPath: 'C:/demo/notas.md', docContent: note, extraInvoke: extra([]), customInvoke });
   try {
     await h.sleep(800);
-    const boot = await h.eval(`return { ai: ${aiRequests}, doc: document.getElementById('demo-doc').value, disabled: document.getElementById('demo-doc').disabled }`);
+    const boot = await h.eval(`return { ai: ${aiRequests}, bloques: document.querySelectorAll('#capitulo .bloque').length, svg: document.querySelectorAll('#capitulo .bloque-svg svg').length }`);
     ok('al arrancar NO se pide ningún fichero de src/ai/ (zero-footprint)', boot.ai.length === 0, JSON.stringify(boot.ai));
-    ok('el documento de la demo se carga en el editor', boot.doc.includes('erorr') && !boot.disabled);
+    ok('el capítulo de prueba se pinta (teoría en SVG y tarjetas)', boot.bloques === 5 && boot.svg === 3, JSON.stringify(boot));
     await h.eval(`document.getElementById('btn-ai').click()`);
     await h.sleep(1500);
     const connect = await h.eval(`return { modal: !document.getElementById('ai-connect-modal').classList.contains('hidden'), loaded: ${aiRequests}.length > 0, body: document.getElementById('ai-connect-body').children.length > 0 }`);
@@ -81,7 +86,7 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
   }
 }
 
-// ── Con una conexión: conversación, revisión, aplicar (Ctrl+Z) y guardar ────────────────────────────
+// ── Con una conexión: conversación sobre el capítulo (solo lectura) ─────────────────────────────────
 {
   const h = await launch({ appDir, docPath: 'C:/demo/notas.md', docContent: note, extraInvoke: extra([connection]), customInvoke });
   try {
@@ -98,32 +103,17 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
       review: !!document.querySelector('.ai-review'),
       file: document.querySelector('.ai-file__path')?.textContent,
       tools: (window.__chat[0].request.tools || []).map((t) => t.name).sort(),
-      ctxHasDoc: window.__chat[0].request.messages.some((m) => /notas\\.md/.test(m.content)),
+      ctxHasDoc: window.__chat[0].request.messages.some((m) => /un único dueño/.test(m.content)),
       images: [...document.querySelectorAll('.ai-msg--assistant img')].length,
     }`);
     ok('el modelo recibe las cinco herramientas', JSON.stringify(conv.tools) === JSON.stringify(['get_outline', 'list_files', 'propose_changes', 'read_file', 'search_files']), JSON.stringify(conv.tools));
-    ok('el documento abierto va en el contexto', conv.ctxHasDoc);
-    ok('aparece la tarjeta de revisión del documento', conv.review && conv.file === 'notas.md', JSON.stringify(conv));
+    ok('el capítulo abierto va en el contexto', conv.ctxHasDoc, JSON.stringify(conv));
+    ok('la propuesta de cambio sobre el capítulo se rechaza: no hay tarjeta de revisión', !conv.review);
     ok('la salida de la IA no pinta imágenes (el render construye nodos, sin innerHTML)', conv.images === 0);
     const requested = await h.eval(`return performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('evil.example'))`);
     ok('y el navegador no pidió ninguna dirección del atacante', requested.length === 0, JSON.stringify(requested));
-
-    await h.eval(`document.querySelector('.ai-review__actions .button--primary').click()`);
-    await h.sleep(800);
-    const applied = await h.eval(`return { fixed: document.getElementById('demo-doc').value.includes('un error de ortografía'), writes: window.__calls.filter((c) => c[0] === 'ai_write_file').length, dirty: document.body.classList.contains('is-dirty') }`);
-    ok('aplicar corrige el texto del editor', applied.fixed);
-    ok('nada se escribió en disco por detrás del editor', applied.writes === 0);
-    ok('y el documento queda «con cambios sin guardar» (activa el aviso al cerrar)', applied.dirty);
-
-    await h.eval(`document.getElementById('demo-doc').focus();`);
-    await h.key('z', 'KeyZ', 90, 2); // Ctrl+Z
-    await h.sleep(400);
-    ok('Ctrl+Z deshace el cambio de la IA (edición nativa del textarea)', (await h.eval(`return document.getElementById('demo-doc').value.includes('un erorr de ortografia')`)) === true);
-
-    // Guardar con el botón escribe con el comando confinado de Rust.
-    await h.eval(`document.getElementById('doc-save').click(); await new Promise((r) => setTimeout(r, 300));`);
-    const saved = await h.eval(`return window.__calls.filter((c) => c[0] === 'ai_write_file').map((c) => c[1])`);
-    ok('«Guardar» escribe notas.md con el comando confinado', saved.length === 1 && saved[0].relative === 'notas.md' && saved[0].root === 'C:/demo', JSON.stringify(saved));
+    const writes = await h.eval(`return window.__calls.filter((c) => c[0] === 'ai_write_file').length`);
+    ok('nada se escribió en disco', writes === 0);
 
     // 📎: la imagen se ve como miniatura, este modelo (sin visión) solo recibe su ruta y se avisa.
     await h.eval(`window.__TAURI__.dialog = { open: async () => ['C:/refs/foto.png'] }; document.querySelector('.ai-panel__attach-files').click()`);

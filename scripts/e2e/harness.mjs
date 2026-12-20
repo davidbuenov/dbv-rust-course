@@ -13,7 +13,7 @@
 //
 // Uso: ver `scripts/e2e/*.e2e.mjs` y `npm run test:e2e`.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
@@ -31,6 +31,25 @@ const EDGE_CANDIDATES = [
 export const findEdge = () => EDGE_CANDIDATES.find((candidate) => existsSync(candidate)) ?? null;
 const EDGE = findEdge();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Copia `src/` a una carpeta temporal y le construye el capítulo de prueba (`tests/curso/fixtures`), para que el visor
+ * tenga contenido sin ensuciar `src/curso/` (que no se versiona). Devuelve la ruta, o `null` si no hay Typst 0.15.
+ */
+export function appConContenido(root) {
+  const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
+  let appDir = null;
+  if (hayTypst) {
+    const base = mkdtempSync(path.join(tmpdir(), 'dbv-app-'));
+    cpSync(path.join(root, 'src'), path.join(base, 'src'), { recursive: true });
+    cpSync(path.join(root, 'curso/comun'), path.join(base, 'curso/comun'), { recursive: true });
+    cpSync(path.join(root, 'tests/curso/fixtures/es'), path.join(base, 'curso/es'), { recursive: true });
+    const run = spawnSync(process.execPath, [path.join(root, 'scripts/curso/construir.mjs'), '--raiz', path.join(base, 'curso'), '--salida', path.join(base, 'src/curso')], { encoding: 'utf8' });
+    if (run.status === 0) appDir = path.join(base, 'src').replace(/\\/g, '/');
+    else console.error(run.stderr);
+  }
+  return appDir;
+}
 
 export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', customInvoke = '(() => undefined)', width = 1400, height = 900, port = Number(process.env.E2E_PORT) || 9333 }) {
   // Se sirve src/ por HTTP, como lo sirve la app real (tauri://localhost): desde file:// Chromium bloquea import() de módulos.

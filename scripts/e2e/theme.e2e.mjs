@@ -15,22 +15,27 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { findEdge, launch } from './harness.mjs';
+import { appConContenido, findEdge, launch } from './harness.mjs';
 
 if (!findEdge()) {
   console.log('Sin Edge/Chromium: se omite este banco (define EDGE_PATH para indicarlo).');
   process.exit(0);
 }
 
-const appDir = path.join(path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url)))), 'src').replace(/\\/g, '/');
+const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
+const appDir = appConContenido(root);
+if (!appDir) {
+  console.log('Sin Typst 0.15: se omite este banco (necesita construir el capítulo de prueba).');
+  process.exit(0);
+}
 const connection = { id: 'c1', name: 'Ollama · qwen2.5:3b', provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'qwen2.5:3b', hasKey: false, contextTokens: 8192, supportsTools: true, supportsImages: false };
 const extraInvoke = JSON.stringify({
   ai_connections: { connections: [connection], active: 'c1', showAi: true },
   ai_providers: [{ provider: 'ollama', baseUrl: 'http://localhost:11434', cloud: false, contextTokens: 8192, maxOutputTokens: 4096 }],
   ai_detect: { servers: [{ provider: 'ollama', running: true, models: ['qwen2.5:3b'] }], tools: [] },
-  ai_list_files: ['notas.md'],
+  ai_list_files: [],
   ai_read_file: '# Notas\n',
-  demo_workspace: 'C:/demo',
+  exercise_workspace: 'C:/ejercicios',
 });
 const start = (size) => launch({ appDir, docPath: 'C:/demo/notas.md', docContent: '# Notas\n', extraInvoke, ...size });
 

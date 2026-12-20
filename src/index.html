@@ -15,6 +15,7 @@
     <script src="theme/themeStrings.js" defer></script>
     <script src="theme/themeDialog.js" defer></script>
     <script src="a11y/dialogFocus.js" defer></script>
+    <script src="visor/visor.js" defer></script>
     <script src="main.js" defer></script>
   </head>
 
@@ -62,47 +63,20 @@
       </div>
     </header>
 
-    <main class="container">
-      <p class="demo-banner" data-i18n="demo.banner">
-        Curso en construcción: esta pantalla es la demo de la plantilla.
-      </p>
-
-      <h2 data-i18n="demo.heading">Prueba el comando Rust</h2>
-
-      <input
-        id="demo-input"
-        type="text"
-        data-i18n-label="demo.inputLabel"
-        aria-label="Nombre"
-        data-i18n-placeholder="demo.inputPlaceholder"
-        placeholder="Escribe tu nombre..."
-      />
-      <p id="greet-msg" role="status"></p>
-      <p class="dirty-hint" data-i18n="demo.dirtyHint">
-        Tienes cambios sin guardar en memoria — cierra la ventana para probar la confirmación.
-      </p>
-
-      <hr class="demo-divider" />
-
-      <h2 data-i18n="demo.docHeading">Prueba la IA con un documento</h2>
-      <p id="doc-hint" class="dirty-hint"></p>
-      <div class="doc-editor">
-        <!-- La IA en línea (Ctrl+Alt+I) pinta aquí su barra: ver `host.elements.editorOverlay` en main.js -->
-        <div id="editor-overlay"></div>
-        <textarea id="demo-doc" spellcheck="false" aria-label="notas.md"></textarea>
-      </div>
-      <div class="doc-actions">
-        <button id="doc-save" data-i18n="demo.docSave">Guardar</button>
-        <span id="doc-status" role="status"></span>
-      </div>
-    </main>
+    <div class="layout">
+      <nav id="indice" class="indice" data-i18n-label="visor.indice" aria-label="Capítulos"></nav>
+      <main id="contenido" class="contenido" tabindex="-1">
+        <p id="anuncio" class="solo-lectores" role="status"></p>
+        <article id="capitulo" class="capitulo"></article>
+      </main>
+    </div>
 
     <!-- El foco de los `.modal-overlay` lo gestiona src/a11y/dialogFocus.js -->
     <div id="discard-modal" class="modal-overlay hidden">
       <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="discard-title" aria-describedby="discard-text">
         <h2 id="discard-title" data-i18n="modal.title">¿Cerrar sin guardar?</h2>
         <p id="discard-text" data-i18n="modal.body">
-          Hay texto sin guardar en el campo de la demo. Si cierras ahora, se perderá.
+          Hay cambios sin guardar. Si cierras ahora, se perderán.
         </p>
         <div class="modal-actions">
           <button id="discard-cancel" data-i18n="modal.cancel">Cancelar</button>

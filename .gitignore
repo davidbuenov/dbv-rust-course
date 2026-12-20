@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Contenido del curso generado por scripts/curso/construir.mjs (no se versiona)
+/src/curso/

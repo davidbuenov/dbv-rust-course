@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { findEdge, launch } from './harness.mjs';
+import { appConContenido, findEdge, launch } from './harness.mjs';
 
 if (!findEdge()) {
   console.log('Sin Edge/Chromium: se omite este banco (define EDGE_PATH para indicarlo).');
@@ -26,7 +26,12 @@ if (!findEdge()) {
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa', 'best-practice'];
-const appDir = path.join(path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url)))), 'src').replace(/\\/g, '/');
+const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
+const appDir = appConContenido(root);
+if (!appDir) {
+  console.log('Sin Typst 0.15: se omite este banco (necesita construir el capítulo de prueba).');
+  process.exit(0);
+}
 
 const answer = ['### Resumen', '', 'Corregido, con un [enlace](https://example.com) y `código`.', '', '```js', 'const total = 1 + 2;', '```', '', '| A | B |', '| --- | --- |', '| 1 | 2 |'].join('\n');
 const connection = { id: 'c1', name: 'Ollama · qwen2.5:3b', provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'qwen2.5:3b', hasKey: false, contextTokens: 8192, supportsTools: true, supportsImages: false };
@@ -37,17 +42,16 @@ const extraInvoke = JSON.stringify({
     { provider: 'openai', baseUrl: 'https://api.openai.com/v1', cloud: true, contextTokens: 128000, maxOutputTokens: 4096 },
   ],
   ai_detect: { servers: [{ provider: 'ollama', running: true, models: ['qwen2.5:3b'] }], tools: [{ id: 'claude', found: true, path: 'C:/claude.exe' }] },
-  ai_list_files: ['notas.md'],
-  ai_read_file: '# Notas\n\nHay un erorr aqui.\n',
+  ai_list_files: [],
   ai_check_proposal: { diagnostics: [] },
   ai_read_attachment: { kind: 'image', path: 'C:/refs/foto.png', name: 'foto.png', mime: 'image/png', base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', bytes: 70 },
-  demo_workspace: 'C:/demo',
+  exercise_workspace: 'C:/ejercicios',
 });
 // 1.ª llamada: propone un cambio (tarjeta de revisión); 2.ª: respuesta con encabezado, enlace, código y tabla.
 const customInvoke = `((cmd, args) => {
   if (cmd !== 'ai_chat') return undefined;
   window.__chat.push(args);
-  const call = { type: 'toolCall', id: 't1', name: 'propose_changes', arguments: JSON.stringify({ summary: 'Corrige', changes: [{ path: 'notas.md', action: 'edit', search: 'un erorr', replace: 'un error' }] }) };
+  const call = { type: 'toolCall', id: 't1', name: 'propose_changes', arguments: JSON.stringify({ summary: 'Corrige', changes: [{ path: 'ejemplo.md', action: 'edit', search: 'un único dueño', replace: 'dos dueños' }] }) };
   const script = window.__chat.length === 1
     ? [call, { type: 'done', stopReason: 'tool_use' }]
     : [{ type: 'text', text: ${JSON.stringify(answer)} }, { type: 'done', stopReason: 'end_turn' }];
@@ -65,16 +69,16 @@ const SCREENS = [
   { name: '«¿Cerrar sin guardar?»', open: `document.getElementById('discard-modal').classList.remove('hidden')`, close: `document.getElementById('discard-modal').classList.add('hidden')` },
   { name: '«Temas y colores»', open: `document.getElementById('btn-themes').click()`, close: `document.querySelector('.dbv-theme__close').click()` },
   {
-    name: 'Asistente de IA con una conversación y un cambio por revisar',
+    name: 'Asistente de IA con una conversación',
     open: `document.getElementById('btn-ai').click(); await wait(1200);
-      if (!document.querySelector('.ai-review')) {
+      if (!document.querySelector('.ai-msg--assistant pre')) {
         const i = document.querySelector('.ai-panel__input'); i.value = 'Corrige'; i.dispatchEvent(new Event('input', { bubbles: true }));
         document.querySelector('.ai-panel__composer .button--primary').click(); await wait(1800);
         window.__TAURI__.dialog = { open: async () => ['C:/refs/foto.png'] };
         document.querySelector('.ai-panel__attach-files').click(); await wait(300);
       }`,
     close: `document.getElementById('btn-ai').click()`,
-    expect: `document.querySelector('.ai-review') && document.querySelector('.ai-msg--assistant pre') && document.querySelector('.ai-chip__thumb')`,
+    expect: `document.querySelector('.ai-msg--assistant pre') && document.querySelector('.ai-chip__thumb')`,
   },
   { name: '«Conectar una IA»', open: `document.getElementById('btn-ai').click(); await wait(600); document.querySelector('.ai-panel__header button').click(); await wait(900)`, close: `document.getElementById('ai-connect-close').click(); document.getElementById('btn-ai').click()`, expect: `document.querySelector('.ai-cat-card') && document.querySelector('.ai-conn__item')` },
   { name: 'guía de conexión', open: `const g = await import('./ai/guide.js'); g.openGuide()`, close: `document.querySelector('.ai-guide__close').click()`, expect: `document.querySelector('.ai-guide')` },

@@ -42,18 +42,27 @@
   heading(level: 1, titulo)
 }
 
-/// Reto: `tipo` es predecir, senalar, arreglar o explicar (REQ-13).
-#let reto(id, tipo, enunciado) = {
+/// Reto: `tipo` es predecir, senalar, arreglar o explicar (REQ-13). Según el tipo:
+/// - predecir: `codigo` y `respuesta: (compila: true|false)` o `(imprime: "texto")`.
+/// - senalar: `codigo` (no compila) y `respuesta: (linea: N)`, la línea que rechaza el compilador.
+/// - arreglar: sus ficheros `inicial.rs`, `solucion.rs` y `tests.rs` van en `ejercicios/<id>/`, como un ejercicio.
+/// - explicar: solo el enunciado.
+/// `explicacion` se enseña después de responder; `pistas` es una lista de textos, de la más sutil a la más clara.
+#let reto(id, tipo, enunciado, codigo: none, respuesta: none, explicacion: none, pistas: ()) = {
   _marca(id)
   pagebreak(weak: true)
-  [#metadata((clase: "reto", id: id, tipo: tipo, enunciado: enunciado)) <bloque>]
+  [#metadata((
+    clase: "reto", id: id, tipo: tipo, enunciado: enunciado,
+    codigo: if codigo == none { none } else { codigo.text },
+    respuesta: respuesta, explicacion: explicacion, pistas: pistas,
+  )) <bloque>]
 }
 
-/// Ejercicio con tests: el código vive en ficheros `.rs` aparte (REQ-12).
-#let ejercicio(id, titulo) = {
+/// Ejercicio con tests: el código vive en `ejercicios/<id>/{inicial,solucion,tests}.rs` junto al capítulo (REQ-12).
+#let ejercicio(id, titulo, enunciado: "", pistas: ()) = {
   _marca(id)
   pagebreak(weak: true)
-  [#metadata((clase: "ejercicio", id: id, titulo: titulo)) <bloque>]
+  [#metadata((clase: "ejercicio", id: id, titulo: titulo, enunciado: enunciado, pistas: pistas)) <bloque>]
 }
 
 /// Bloque de código de la teoría (REQ-04): se ve igual que un `raw`, pero además deja su texto en el manifiesto para

@@ -245,3 +245,19 @@ input:focus, textarea:focus, select:focus { outline: 2px solid transparent; bord
 .modal-card :is(h2, h3) { margin: 0 0 8px; font-size: 15px; }
 .modal-card p { margin: 6px 0; color: var(--text-secondary); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* Retos y ejercicios (src/retos/retos.js) */
+.bloque-reto, .bloque-ejercicio { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--bg-secondary); }
+.bloque-reto.resuelto, .bloque-ejercicio.resuelto { border-left-color: var(--status-success, var(--accent)); }
+.reto-codigo { margin: 8px 0; padding: 8px 10px; overflow: auto; white-space: pre; background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius); }
+.reto-codigo .num { color: var(--text-muted); user-select: none; }
+.reto-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.reto-campo { margin: 8px 0; }
+.reto-campo fieldset { border: 0; padding: 0; margin: 0; }
+.reto-campo label { display: block; margin: 4px 0; }
+.reto-campo input[type="text"], .reto-campo input[type="number"], .bloque-reto textarea { width: 100%; max-width: 32em; box-sizing: border-box; padding: 6px 8px; color: var(--text-primary); background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius); font: inherit; }
+.bloque-reto textarea { display: block; max-width: none; }
+.reto-pistas ol { margin: 6px 0; padding-left: 1.4em; }
+.reto-estado { margin: 4px 0; font-size: 0.9em; color: var(--text-secondary); }
+.reto-resultado.ok { font-weight: 600; }
+.reto-solucion h4 { margin: 8px 0 0; }

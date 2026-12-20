@@ -25,6 +25,8 @@
 - **2026-12-20 - Riesgo aceptado, Playground:** su API no está documentada para terceros; se usa solo al pulsar Ejecutar y la ejecución local no depende de él.
 - **2026-12-20 - Ejercicios solo con `std`:** así el ejecutor local es `rustc --test`, sin `cargo` ni red.
 - **2026-12-20 - Ejecutor local (T10):** `rustc` directo (sin `cargo`), con `env_clear`, stdin nulo, carpeta temporal por ejecución y límites de tiempo y salida; una ejecución a la vez. Límites conocidos: solo se mata el proceso, no su árbol, y no hay aislamiento del sistema de ficheros; es código que el alumno escribe y pulsa ejecutar en su propio equipo. Pendiente de comprobar en MSIX (la carpeta temporal puede estar virtualizada).
+- **2026-12-20 - Retos y ejercicios (T12 a T15):** los ficheros `.rs` de ejercicios y de retos «arreglar» viven en `ejercicios/<id>/` junto al capítulo (el constructor los mete en el manifiesto); los fragmentos cortos de predecir y señalar van en el propio `.typ`. Las respuestas están en el manifiesto, en local: no se pretende evitar trampas, y `verificar.mjs` las contrasta con `rustc` en CI. Los bloques de código de la teoría no se verifican (pueden mostrar errores a propósito); los retos de predecir cubren ese caso.
+- **2026-12-20 - Progreso en `localStorage` (T16):** basta para REQ-14 (sobrevive a cerrar y actualizar) y evita comandos de Rust y permisos; si la Store virtualiza la carpeta de datos de la ventana (MSIX) se comprobará en T27. Los ids de capítulos y retos son iguales en todos los idiomas, así que el progreso se comparte. `guardarCodigo` no avisa al visor a cada tecla.
 
 ## ⚠️ Lecciones Aprendidas / Errores Evitados
 *Notas sobre bugs específicos, configuraciones que fallaron o refactors intentados para no repetirlos.*

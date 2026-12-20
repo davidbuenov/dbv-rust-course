@@ -120,12 +120,39 @@ export function ensamblar(elementos, paginas, alternativas) {
       const elemento = datos[indice];
       if (elemento) {
         const { clase, tipo, ...resto } = elemento.valor;
-        bloques.push({ tipo: clase, ...(tipo ? { modalidad: tipo } : {}), ...resto });
+        const sinNulos = Object.fromEntries(Object.entries(resto).filter(([, v]) => v !== null && !(Array.isArray(v) && v.length === 0)));
+        bloques.push({ tipo: clase, ...(tipo ? { modalidad: tipo } : {}), ...sinNulos });
       }
     });
     result = ok({ id: cabecera.valor.id, titulo: cabecera.valor.titulo, bloques });
   }
   return result;
+}
+
+/** Los ejercicios y los retos de «arreglar» llevan sus ficheros `.rs` en `ejercicios/<id>/` (REQ-12). */
+export const FICHEROS_EJERCICIO = ['inicial', 'solucion', 'tests'];
+
+/**
+ * Añade `inicial`, `solucion` y `tests` a cada ejercicio (y reto «arreglar») leyéndolos de la carpeta del capítulo.
+ * @spec REQ-12
+ */
+export function adjuntarFicheros(bloques, carpetaCapitulo) {
+  let result = null;
+  const conFicheros = bloques.map((bloque) => {
+    let salida = bloque;
+    if (!result && (bloque.tipo === 'ejercicio' || (bloque.tipo === 'reto' && bloque.modalidad === 'arreglar'))) {
+      const carpeta = join(carpetaCapitulo, 'ejercicios', bloque.id);
+      const ficheros = {};
+      for (const nombre of FICHEROS_EJERCICIO) {
+        const ruta = join(carpeta, `${nombre}.rs`);
+        if (existsSync(ruta)) ficheros[nombre] = readFileSync(ruta, 'utf8');
+        else result = result ?? err(`«${bloque.id}»: falta ${ruta}`);
+      }
+      salida = { ...bloque, ...ficheros };
+    }
+    return salida;
+  });
+  return result ?? ok(conFicheros);
 }
 
 /** Construye un capítulo en todas sus variantes. */
@@ -158,7 +185,11 @@ export function construirCapitulo({ bin, raiz, idioma, carpetaCapitulo, salida }
         writeFileSync(join(destino, `glifos-${escala}.svg`), documentoGlifos(glifosEscala));
       }
       const alternativas = trocearAlternativa(html.value);
-      const ensamblado = fallo ?? ensamblar(elementos.value, manifiesto, alternativas);
+      let ensamblado = fallo ?? ensamblar(elementos.value, manifiesto, alternativas);
+      if (ensamblado.ok) {
+        const conFicheros = adjuntarFicheros(ensamblado.value.bloques, carpetaCapitulo);
+        ensamblado = conFicheros.ok ? ok({ ...ensamblado.value, bloques: conFicheros.value }) : conFicheros;
+      }
       result = ensamblado;
       if (ensamblado.ok) {
         const completo = { idioma, ...ensamblado.value, variantes: Object.keys(variantes) };

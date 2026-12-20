@@ -63,6 +63,7 @@
    * @param {() => string} o.idioma  idioma de la interfaz (si no hay contenido en él se usa `es`)
    * @param {(texto: string) => void} [o.alCopiar]  copia un código al portapapeles
    * @param {(codigo: {id: string, titulo: string, codigo: string}) => void} [o.alAbrirCodigo]  lo abre en el editor
+   * @param {{visitar: Function, visitado: Function, resumen: Function}} [o.progreso]  progreso local (REQ-14)
    * @param {(clave: string, vars?: object) => string} o.t  traducción
    */
   function create(o) {
@@ -95,7 +96,7 @@
         const item = document.createElement('li');
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.textContent = c.titulo;
+        boton.textContent = o.progreso?.visitado(c.id) ? `${c.titulo} (${o.t('visor.visitado')})` : c.titulo;
         boton.dataset.capitulo = c.id;
         if (c.id === actual) boton.setAttribute('aria-current', 'page');
         boton.addEventListener('click', () => abrir(c.id));
@@ -159,6 +160,9 @@
       const fragmento = document.createDocumentFragment();
       const sprite = leerSvg(glifos);
       if (sprite) fragmento.append(sprite);
+      const resumen = document.createElement('p');
+      resumen.className = 'visor-progreso';
+      fragmento.append(resumen);
       let siguiente = 0;
       for (const bloque of actual.bloques) {
         if (bloque.tipo === 'teoria') {
@@ -176,10 +180,26 @@
           seccion.append(dibujo, alternativa);
           if (bloque.codigos?.length) seccion.append(accionesDeCodigo(bloque.codigos));
           fragmento.append(seccion);
-        } else fragmento.append(tarjeta(bloque));
+        } else fragmento.append(o.tarjeta ? o.tarjeta(bloque, actual) : tarjeta(bloque));
       }
       o.articulo.replaceChildren(fragmento);
       variante = nombre;
+      textoResumen();
+    }
+
+    /** «Resueltos: 2 de 5» al principio del capítulo abierto. */
+    function textoResumen() {
+      const nodo = o.articulo.querySelector('.visor-progreso');
+      if (nodo && manifiesto && o.progreso) {
+        const { hechos, total } = o.progreso.resumen(manifiesto.bloques);
+        nodo.textContent = total ? o.t('visor.resueltos', { hechos, total }) : '';
+      }
+    }
+
+    /** Vuelve a pintar las marcas de progreso (índice y resumen) sin recargar el capítulo. */
+    function actualizarProgreso() {
+      pintarIndice(manifiesto?.id ?? null);
+      textoResumen();
     }
 
     async function abrir(id) {
@@ -188,6 +208,7 @@
         const nuevo = JSON.parse(await leerCacheado(`curso/${idiomaContenido}/${id}/manifest.json`));
         manifiesto = nuevo;
         await pintar();
+        o.progreso?.visitar(id);
         pintarIndice(id);
         o.anuncio.textContent = o.t('visor.abierto', { titulo: nuevo.titulo });
         abierto = true;
@@ -251,7 +272,7 @@
       observadores = [];
     }
 
-    return { cargarIndice, abrir, refrescar, observar, contexto, destruir };
+    return { cargarIndice, abrir, refrescar, observar, contexto, destruir, actualizarProgreso };
   }
 
   window.DBVVisor = { create, sanitizar, varianteDe };

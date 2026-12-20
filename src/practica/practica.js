@@ -21,12 +21,18 @@
    * @param {(peticion: {codigo: string}) => Promise<{ok: boolean, value?: object, error?: string}>} o.ejecutar
    * @param {() => Promise<void>} [o.detener]  cancela la ejecución en curso
    * @param {() => string|null} o.donde  «local», «playground» o `null` si no hay dónde ejecutar
+   * @param {() => string[]} [o.alternativas]  dónde se puede ejecutar; con más de una se ofrece cambiar
+   * @param {(donde: string) => void} [o.cambiar]
+   * @param {(id: string) => string|null} [o.codigoGuardado]  último código del alumno en ese id
+   * @param {(id: string, texto: string|null) => void} [o.guardarCodigo]  `null` para olvidarlo
+   * @param {(id: string) => void} [o.alResolver]  se llama cuando pasan los tests de un ejercicio
    * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
    * @param {(clave: string, vars?: object) => string} o.t
    */
   function create(o) {
     let editor = null;
-    let actual = null; // { id, titulo, inicial }
+    let actual = null; // { id, titulo, inicial, tests }
+    let alCambiarActual = null; // el editor se crea una vez: este enlace apunta al código abierto ahora
     let ejecucion = 0; // número de la ejecución vigente; 0 = ninguna
     let contador = 0;
     let refs = null;
@@ -62,7 +68,8 @@
       const detener = boton('practica.detener');
       detener.classList.add('hidden');
       const reiniciar = boton('practica.reiniciar');
-      acciones.append(ejecutar, detener, reiniciar);
+      const cambiar = boton('practica.cambiarA', 'practica-cambiar');
+      acciones.append(ejecutar, detener, reiniciar, cambiar);
 
       const estado = document.createElement('p');
       estado.className = 'practica-estado';
@@ -74,23 +81,34 @@
       consola.tabIndex = 0; // se puede recorrer con el teclado: tiene su propio desplazamiento
 
       o.panel.replaceChildren(cabecera, donde, host, acciones, estado, consola);
-      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, estado, consola };
+      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, cambiar, estado, consola };
       cerrar.addEventListener('click', cerrarPanel);
       ejecutar.addEventListener('click', lanzar);
       detener.addEventListener('click', parar);
       reiniciar.addEventListener('click', reiniciarCodigo);
+      cambiar.addEventListener('click', () => {
+        const otro = (o.alternativas?.() ?? []).find((d) => d !== o.donde());
+        if (otro && ejecucion === 0) {
+          o.cambiar(otro);
+          mostrarDonde();
+        }
+      });
     }
 
     function mostrarDonde() {
       const donde = o.donde();
       refs.donde.textContent = donde ? o.t('practica.dondeEjecuta', { donde: o.t(`practica.donde.${donde}`) }) : o.t('practica.sinEjecutor');
       refs.ejecutar.disabled = !donde || ejecucion !== 0;
+      const otro = (o.alternativas?.() ?? []).find((d) => d !== donde);
+      refs.cambiar.classList.toggle('hidden', !otro);
+      if (otro) refs.cambiar.textContent = o.t('practica.cambiarA', { donde: o.t(`practica.donde.${otro}`) });
     }
 
     function ocupado(si) {
       refs.ejecutar.disabled = si || !o.donde();
       refs.detener.classList.toggle('hidden', !si);
       refs.reiniciar.disabled = si;
+      refs.cambiar.disabled = si;
     }
 
     function escribir(texto) {
@@ -114,7 +132,8 @@
         refs.estado.textContent = o.t('practica.ejecutando');
         let respuesta;
         try {
-          respuesta = await o.ejecutar({ codigo: editor.obtener() });
+          const tests = actual.tests || '';
+          respuesta = await o.ejecutar({ codigo: tests ? `${editor.obtener()}\n\n${tests}` : editor.obtener(), tests: Boolean(tests) });
         } catch (error) {
           respuesta = { ok: false, error: String(error?.message ?? error) };
         }
@@ -123,7 +142,9 @@
           ocupado(false);
           if (respuesta.ok) {
             escribir(formatear(respuesta.value));
-            refs.estado.textContent = o.t(respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
+            const resuelto = Boolean(respuesta.value.exito && actual.tests);
+            refs.estado.textContent = o.t(resuelto ? 'practica.resuelto' : respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
+            if (resuelto) o.alResolver?.(actual.id);
           } else {
             escribir(respuesta.error);
             refs.estado.textContent = o.t('practica.noSePudo');
@@ -155,6 +176,7 @@
       });
       if (eleccion === 'ok') {
         editor.poner(actual.inicial);
+        o.guardarCodigo?.(actual.id, null);
         escribir('');
         refs.estado.textContent = '';
         editor.enfocar();
@@ -169,18 +191,22 @@
     }
 
     /** Abre un código. Si es el mismo que ya estaba, conserva lo que el alumno haya escrito. */
-    async function abrir({ id, titulo, codigo }) {
+    async function abrir({ id, titulo, codigo, tests = '' }) {
       if (!refs) montarDom();
       o.panel.classList.remove('hidden');
       refs.titulo.textContent = titulo;
       o.panel.setAttribute('aria-labelledby', 'practica-titulo');
       if (!actual || actual.id !== id) {
         await parar();
-        actual = { id, titulo, inicial: codigo };
+        actual = { id, titulo, inicial: codigo, tests };
+        const mio = actual;
+        const empezar = o.codigoGuardado?.(id) ?? codigo;
         escribir('');
         refs.estado.textContent = '';
-        if (editor) editor.poner(codigo);
-        else editor = await o.crearEditor(refs.host, { doc: codigo, etiqueta: o.t('practica.etiquetaEditor') });
+        const alCambiar = (texto) => { if (actual === mio && texto !== mio.inicial) o.guardarCodigo?.(mio.id, texto); };
+        if (editor) editor.poner(empezar);
+        else editor = await o.crearEditor(refs.host, { doc: empezar, etiqueta: o.t('practica.etiquetaEditor'), alCambiar: (texto) => alCambiarActual?.(texto) });
+        alCambiarActual = alCambiar;
       }
       mostrarDonde();
       editor.enfocar();

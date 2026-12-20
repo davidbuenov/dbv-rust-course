@@ -52,7 +52,7 @@ try {
   }`);
   ok('«Abrir en el editor» muestra CodeMirror con el código', abierto.visible && abierto.texto?.includes('let s2 = s1;'), JSON.stringify(abierto));
   ok('el editor tiene nombre accesible y resaltado de sintaxis', abierto.etiqueta === 'Código en Rust' && abierto.resaltado > 0, JSON.stringify(abierto));
-  ok('sin ejecutor, Ejecutar está desactivado y se explica por qué', abierto.ejecutarDesactivado === true && /ejecut/i.test(abierto.donde), abierto.donde);
+  ok('sin Rust local, se ejecuta en el Playground y la app lo dice', abierto.ejecutarDesactivado === false && /Playground/.test(abierto.donde), abierto.donde);
 
   await h.eval(`document.querySelector('#practica .cm-content').focus(); document.execCommand('insertText', false, '// del alumno\\n')`);
   await h.sleep(300);
@@ -70,6 +70,25 @@ try {
   await h.key('Tab', 'Tab', 9);
   await h.sleep(200);
   ok('Tab saca el foco del editor (no es una trampa de teclado)', (await h.eval(`return !document.querySelector('#practica .cm-editor').contains(document.activeElement)`)) === true);
+
+  // Playground: el aviso de envío sale una vez; si se rechaza no se envía nada.
+  await h.eval(`window.__envios = 0; window.fetch = async (u, i) => { window.__envios++; return { ok: true, status: 200, json: async () => ({ success: true, stdout: 'desde el playground\\n', stderr: '' }) }; };
+    document.querySelector('.practica-ejecutar').click()`);
+  await h.sleep(500);
+  const aviso = await h.eval(`return { visible: !document.getElementById('ai-confirm-modal').classList.contains('hidden'), titulo: document.getElementById('ai-confirm-title').textContent }`);
+  ok('antes del primer envío se avisa de que el código sale del equipo', aviso.visible && /Playground/.test(aviso.titulo), JSON.stringify(aviso));
+  await h.eval(`document.getElementById('ai-confirm-actions').firstElementChild.click()`);
+  await h.sleep(500);
+  ok('si el alumno cancela, no se envía nada', (await h.eval(`return window.__envios`)) === 0);
+  await h.eval(`document.querySelector('.practica-ejecutar').click()`);
+  await h.sleep(500);
+  await h.eval(`document.getElementById('ai-confirm-actions').lastElementChild.click()`);
+  await h.sleep(700);
+  const salida = await h.eval(`return { envios: window.__envios, consola: document.querySelector('#practica [role="log"]').textContent }`);
+  ok('al aceptar se ejecuta y se muestra la salida', salida.envios === 1 && /desde el playground/.test(salida.consola), JSON.stringify(salida));
+  await h.eval(`document.querySelector('.practica-ejecutar').click()`);
+  await h.sleep(600);
+  ok('el aviso no vuelve a salir', (await h.eval(`return window.__envios === 2 && document.getElementById('ai-confirm-modal').classList.contains('hidden')`)) === true);
 
   await h.eval(`document.querySelector('#practica .practica-cabecera button').click()`);
   await h.sleep(300);
@@ -98,6 +117,39 @@ try {
   const consola = await g.eval(`const c = document.querySelector('#practica [role="log"]'); return { texto: c?.textContent ?? '', llamada: window.__calls.find((c) => c[0] === 'runner_run') }`);
   ok('Ejecutar llama a runner_run con el código del editor', consola.llamada && consola.llamada[1].code.includes('let s2 = s1;') && consola.llamada[1].tests === false, JSON.stringify(consola.llamada));
   ok('la consola muestra la salida, el error, el recorte y el código de salida', /hola/.test(consola.texto) && /panicked/.test(consola.texto) && /recortó/.test(consola.texto) && /101/.test(consola.texto), consola.texto);
+  // Retos y ejercicios del capítulo de prueba.
+  await g.eval(`const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="compila"]').click(); [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click()`);
+  await g.sleep(200);
+  const mal = await g.eval(`const r = document.querySelector('.bloque-reto'); return { texto: r.querySelector('.reto-resultado').textContent, explicacion: r.querySelector('.reto-explicacion').textContent }`);
+  ok('un reto de predecir con respuesta errónea no revela la explicación', /No es esa|Not that/.test(mal.texto) && mal.explicacion === '', JSON.stringify(mal));
+  await g.eval(`const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="no-compila"]').click(); [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click()`);
+  await g.sleep(200);
+  const bien = await g.eval(`const r = document.querySelector('.bloque-reto'); return { texto: r.querySelector('.reto-resultado').textContent, explicacion: r.querySelector('.reto-explicacion').textContent, estado: r.querySelector('.reto-estado').textContent }`);
+  ok('con la respuesta correcta se felicita, se explica y queda como resuelto', /Correcto|Correct/.test(bien.texto) && /movió|moved/i.test(bien.explicacion) && /Resuelto|Solved/.test(bien.estado), JSON.stringify(bien));
+  await g.eval(`[...document.querySelectorAll('.bloque-ejercicio button')].find((b) => /editor/i.test(b.textContent)).click()`);
+  await g.sleep(1000);
+  const ej = await g.eval(`return document.querySelector('#practica .cm-content')?.textContent ?? ''`);
+  ok('«Abrir en el editor» de un ejercicio carga su código inicial', ej.includes('fn longitud(texto: String)'), ej);
+  await g.eval(`document.querySelector('.practica-ejecutar').click()`);
+  await g.sleep(600);
+  const call = await g.eval(`const c = window.__calls.filter((c) => c[0] === 'runner_run').pop(); return { tests: c[1].tests, codigo: c[1].code }`);
+  ok('Ejecutar añade los tests al código del alumno', call.tests === true && call.codigo.includes('#[test]') && call.codigo.includes('fn longitud'), JSON.stringify(call).slice(0, 200));
+  ok('si fallan los tests, el ejercicio no se marca como resuelto', (await g.eval(`return !document.querySelector('.bloque-ejercicio').classList.contains('resuelto')`)) === true);
+  // Progreso: lo escrito en el ejercicio y lo resuelto sobreviven a recargar; se puede borrar.
+  await g.eval(`document.querySelector('#practica .cm-content').focus(); document.execCommand('insertText', false, '// mi cambio\\n')`);
+  await g.sleep(300);
+  await g.reload();
+  const tras = await g.eval(`return { resuelto: document.querySelector('.bloque-reto .reto-estado')?.textContent, visitado: document.querySelector('#indice button')?.textContent, resumen: document.querySelector('.visor-progreso')?.textContent }`);
+  ok('tras recargar, el reto resuelto y el capítulo visitado se recuerdan', /Resuelto|Solved/.test(tras.resuelto) && /visitado|visited/.test(tras.visitado) && /1 de|1 of/.test(tras.resumen), JSON.stringify(tras));
+  await g.eval(`[...document.querySelectorAll('.bloque-ejercicio button')].find((b) => /editor/i.test(b.textContent)).click()`);
+  await g.sleep(1200);
+  ok('y el ejercicio se abre con lo último que escribió', (await g.eval(`return document.querySelector('#practica .cm-content').textContent.includes('// mi cambio')`)) === true);
+  await g.eval(`document.getElementById('btn-progreso').click()`);
+  await g.sleep(400);
+  await g.eval(`document.getElementById('ai-confirm-actions').lastElementChild.click()`);
+  await g.sleep(1200);
+  const borrado = await g.eval(`return { resuelto: document.querySelector('.bloque-reto .reto-estado')?.textContent, guardado: Object.keys(localStorage).filter((k) => k.includes('progreso')).map((k) => JSON.parse(localStorage[k]).hechos) }`);
+  ok('«Borrar mi progreso» lo olvida todo', /Sin resolver|Unsolved/.test(borrado.resuelto) && JSON.stringify(borrado.guardado).indexOf('ej') === -1, JSON.stringify(borrado));
   const errs2 = g.errors();
   ok('sin excepciones ni console.error (con ejecutor)', errs2.length === 0, JSON.stringify(errs2.slice(0, 3)));
 } finally {

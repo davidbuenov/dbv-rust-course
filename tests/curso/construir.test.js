@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, m
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
+import { adjuntarFicheros, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
 
 const ROOT = process.cwd();
 const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
@@ -132,9 +132,32 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
     const raiz = nuevaRaiz('raiz-final');
     const dir = join(raiz, 'es/capitulos/final');
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'capitulo.typ'), '#import "/comun/bloques.typ": *\n#show: base\n#capitulo("final", "Final")\nTexto.\n#reto("final-r1", "arreglar", "¿Y ahora?")\n');
+    writeFileSync(join(dir, 'capitulo.typ'), '#import "/comun/bloques.typ": *\n#show: base\n#capitulo("final", "Final")\nTexto.\n#reto("final-r1", "explicar", "¿Y ahora?")\n');
     const hecho = construir({ raiz, salida: join(carpeta, 'salida-final') });
     expect(hecho.ok).toBe(true);
     expect(hecho.value[0].bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto']);
   }, 120_000);
+
+  it('un ejercicio sin sus ficheros .rs es un error que dice cuál falta (REQ-12)', () => {
+    const raiz = nuevaRaiz('raiz-sin-ficheros');
+    const dir = join(raiz, 'es/capitulos/sin');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'capitulo.typ'), '#import "/comun/bloques.typ": *\n#show: base\n#capitulo("sin", "Sin")\nTexto.\n#ejercicio("sin-e1", "Falta todo")\n');
+    const hecho = construir({ raiz, salida: join(carpeta, 'salida-sin') });
+    expect(hecho.ok).toBe(false);
+    expect(hecho.error).toContain('sin-e1');
+    expect(hecho.error).toContain('inicial.rs');
+  }, 120_000);
+});
+
+describe('adjuntarFicheros', () => {
+  it('lee inicial, solución y tests del ejercicio, y los retos de arreglar también', () => {
+    const cap = resolve(ROOT, 'tests/curso/fixtures/es/capitulos/ejemplo');
+    const hecho = adjuntarFicheros([{ tipo: 'ejercicio', id: 'ejemplo-e1' }, { tipo: 'teoria' }, { tipo: 'reto', modalidad: 'predecir', id: 'x' }], cap);
+    expect(hecho.ok).toBe(true);
+    expect(hecho.value[0].inicial).toContain('fn longitud');
+    expect(hecho.value[0].solucion).toContain('&str');
+    expect(hecho.value[0].tests).toContain('#[test]');
+    expect(hecho.value[2]).toEqual({ tipo: 'reto', modalidad: 'predecir', id: 'x' });
+  });
 });

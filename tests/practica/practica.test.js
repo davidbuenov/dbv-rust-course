@@ -18,12 +18,12 @@ const { create } = window.DBVPractica;
 
 const traducciones = {
   'practica.termino': 'Terminó correctamente.', 'practica.fallo': 'Terminó con errores.', 'practica.noSePudo': 'No se pudo ejecutar.',
-  'practica.detenida': 'Ejecución detenida.', 'practica.ejecutando': 'Ejecutando…', 'practica.sinEjecutor': 'No hay ejecutor.',
+  'practica.detenida': 'Ejecución detenida.', 'practica.ejecutando': 'Ejecutando…', 'practica.sinEjecutor': 'No hay ejecutor.', 'practica.resuelto': 'Resuelto.',
   'practica.dondeEjecuta': 'Se ejecuta en: {donde}', 'practica.donde.local': 'tu equipo', 'practica.donde.playground': 'el Playground',
 };
 const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => texto.replace(`{${k}}`, v), traducciones[clave] ?? clave);
 
-let panel; let practica; let doc; let ejecutor; let donde; let eleccion; let crearEditor;
+let alResolver; let panel; let practica; let doc; let ejecutor; let donde; let eleccion; let crearEditor;
 const pendientes = [];
 
 /** Un ejecutor que no termina hasta que el test lo decide. */
@@ -45,7 +45,8 @@ beforeEach(() => {
     doc = opciones.doc;
     return { obtener: () => doc, poner: (texto) => { doc = texto; }, enfocar: vi.fn(), destruir: vi.fn() };
   });
-  practica = create({ panel, crearEditor, ejecutar: (p) => ejecutor(p), detener: vi.fn(async () => {}), donde: () => donde, confirmar: async () => eleccion, t });
+  alResolver = vi.fn();
+  practica = create({ panel, alResolver, crearEditor, ejecutar: (p) => ejecutor(p), detener: vi.fn(async () => {}), donde: () => donde, confirmar: async () => eleccion, t });
 });
 
 describe('abrir', () => {
@@ -80,7 +81,7 @@ describe('ejecutar', () => {
     await practica.abrir({ id: 'a', titulo: 'Uno', codigo: 'A' });
     doc = 'código del alumno';
     await practica.ejecutar();
-    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'código del alumno' });
+    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'código del alumno', tests: false });
     expect(consola()).toBe('hola');
     expect(estado()).toBe('Terminó correctamente.');
   });
@@ -149,5 +150,100 @@ describe('reiniciar', () => {
     eleccion = 'ok';
     await practica.reiniciar();
     expect(doc).toBe('inicial');
+  });
+});
+
+describe('cambiar dónde se ejecuta', () => {
+  function montar(opciones) {
+    document.body.innerHTML = '<aside id="practica"></aside>';
+    let actual = opciones.inicial;
+    const cambiar = vi.fn((d) => { actual = d; });
+    const p = create({
+      panel: document.querySelector('#practica'),
+      crearEditor: async () => ({ obtener: () => 'fn main(){}', poner() {}, enfocar() {}, destruir() {} }),
+      ejecutar: async () => ({ ok: true, value: { exito: true } }), donde: () => actual,
+      alternativas: () => opciones.alternativas, cambiar, confirmar: async () => 'ok',
+      t: (c, v = {}) => (c === 'practica.cambiarA' ? `Ejecutar en ${v.donde}` : t(c, v)),
+    });
+    return { p, cambiar };
+  }
+
+  it('con dos sitios posibles ofrece el otro y lo cambia al pulsar', async () => {
+    const { p, cambiar } = montar({ inicial: 'local', alternativas: ['local', 'playground'] });
+    await p.abrir('fn main(){}');
+    const boton = document.querySelector('.practica-cambiar');
+    expect(boton.classList.contains('hidden')).toBe(false);
+    expect(boton.textContent).toContain('el Playground');
+    boton.click();
+    expect(cambiar).toHaveBeenCalledWith('playground');
+    expect(document.querySelector('.practica-donde').textContent).toContain('el Playground');
+    expect(boton.textContent).toContain('tu equipo');
+  });
+
+  it('con un solo sitio no hay botón', async () => {
+    const { p } = montar({ inicial: 'playground', alternativas: ['playground'] });
+    await p.abrir('fn main(){}');
+    expect(document.querySelector('.practica-cambiar').classList.contains('hidden')).toBe(true);
+  });
+});
+
+describe('ejercicios con tests', () => {
+  it('ejecuta el código del alumno junto con los tests y avisa de que se resolvió (REQ-12)', async () => {
+    await practica.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'fn f() {}', tests: '#[cfg(test)] mod t {}' });
+    await practica.ejecutar();
+    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'fn f() {}\n\n#[cfg(test)] mod t {}', tests: true });
+    expect(estado()).toBe('Resuelto.');
+    expect(alResolver).toHaveBeenCalledWith('e1');
+  });
+
+  it('si los tests fallan no se marca como resuelto', async () => {
+    ejecutor = vi.fn(async () => ({ ok: true, value: { exito: false, salida: '', error: 'FAILED', detalle: '' } }));
+    await practica.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'x', tests: 't' });
+    await practica.ejecutar();
+    expect(estado()).toBe('Terminó con errores.');
+    expect(alResolver).not.toHaveBeenCalled();
+  });
+
+  it('un código sin tests no marca nada, aunque termine bien', async () => {
+    await practica.abrir({ id: 'c1', titulo: 'Código', codigo: 'x' });
+    await practica.ejecutar();
+    expect(alResolver).not.toHaveBeenCalled();
+  });
+});
+
+describe('último código del alumno (REQ-14)', () => {
+  function conGuardado(guardado) {
+    const guardar = vi.fn();
+    let cambiar;
+    const p = create({
+      panel, t, ejecutar: async () => ({ ok: true, value: {} }), donde: () => 'local', confirmar: async () => 'ok',
+      crearEditor: async (_h, opciones) => { doc = opciones.doc; cambiar = opciones.alCambiar; return { obtener: () => doc, poner: (x) => { doc = x; }, enfocar() {}, destruir() {} }; },
+      codigoGuardado: (id) => guardado[id] ?? null, guardarCodigo: guardar,
+    });
+    return { p, guardar, escribir: (x) => { doc = x; cambiar(x); } };
+  }
+
+  it('abre con lo último que escribió, no con el código inicial', async () => {
+    const { p } = conGuardado({ e1: 'fn mio() {}' });
+    await p.abrir({ id: 'e1', titulo: 'E', codigo: 'fn inicial() {}' });
+    expect(doc).toBe('fn mio() {}');
+  });
+
+  it('guarda lo que escribe, salvo que sea igual al inicial', async () => {
+    const { p, guardar, escribir } = conGuardado({});
+    await p.abrir({ id: 'e1', titulo: 'E', codigo: 'fn inicial() {}' });
+    escribir('fn otro() {}');
+    expect(guardar).toHaveBeenCalledWith('e1', 'fn otro() {}');
+    guardar.mockClear();
+    escribir('fn inicial() {}');
+    expect(guardar).not.toHaveBeenCalled();
+  });
+
+  it('reiniciar vuelve al inicial y olvida lo guardado', async () => {
+    const { p, guardar } = conGuardado({ e1: 'fn mio() {}' });
+    await p.abrir({ id: 'e1', titulo: 'E', codigo: 'fn inicial() {}' });
+    await p.reiniciar();
+    expect(doc).toBe('fn inicial() {}');
+    expect(guardar).toHaveBeenCalledWith('e1', null);
   });
 });

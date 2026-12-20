@@ -41,7 +41,7 @@ try {
     anuncio: document.getElementById('anuncio').textContent,
     alto: document.querySelector('.bloque-teoria .bloque-svg svg').getBoundingClientRect().height,
   }`);
-  ok('el índice lista el capítulo y lo marca como abierto', base.indice.length === 1 && base.actual === 'Ownership de prueba', JSON.stringify(base.indice));
+  ok('el índice lista el capítulo y lo marca como abierto', base.indice.length === 1 && base.actual.startsWith('Ownership de prueba'), JSON.stringify(base.indice));
   ok('teoría y elementos salen en orden', JSON.stringify(base.tipos) === JSON.stringify(['bloque-teoria', 'bloque-reto', 'bloque-teoria', 'bloque-ejercicio', 'bloque-teoria']), JSON.stringify(base.tipos));
   ok('cada bloque de teoría pinta su SVG y lo oculta a los lectores', base.svgs === 3 && base.ocultos);
   ok('la alternativa textual está en la página', base.alt);

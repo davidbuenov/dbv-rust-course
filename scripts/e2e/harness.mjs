@@ -168,6 +168,11 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
     },
     sleep,
+    /** Recarga la página (como cerrar y volver a abrir la app: el almacenamiento local se conserva). */
+    async reload() {
+      await send('Page.reload');
+      await sleep(2000);
+    },
     /** Cambia el tamaño de la página sin el mínimo que impone la ventana. */
     async viewport(width, height) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });

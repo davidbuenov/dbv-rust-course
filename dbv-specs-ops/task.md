@@ -26,6 +26,7 @@
 - Los colores del código (`.tok-*` en `src/styles.css`) salen de las variables del tema para heredar su contraste (axe pasa en los 11 temas); si se quiere un resaltado más rico habrá que definir paletas propias por tema.
 - `setDirty` y el aviso «¿Cerrar sin guardar?» de `src/main.js` siguen sin uso hasta que haya progreso o ejercicios guardados (T16).
 - El ejecutor local no mata el árbol de procesos del programa del alumno ni aísla el sistema de ficheros (ver ADR de T10); no probado con MSIX en Windows.
+- Cuando se defina el CSP (T26) hay que permitir `connect-src https://play.rust-lang.org`.
 - El visor no se ha probado dentro de la ventana real de Tauri (`npm run tauri dev`), solo en Chromium con Tauri simulado.
 - `fetch()` del contenido y el CSP (`"csp": null` en `tauri.conf.json`): definirlo en `/plan` de seguridad (T26).
 

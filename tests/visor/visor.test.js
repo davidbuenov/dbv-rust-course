@@ -53,7 +53,7 @@ const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => t
 let copiado;
 let abierto;
 
-function montar(ficheros = FICHEROS) {
+function montar(ficheros = FICHEROS, progreso) {
   copiado = [];
   abierto = [];
   document.body.innerHTML = '<nav id="indice"></nav><p id="anuncio"></p><article id="capitulo"></article>';
@@ -69,6 +69,7 @@ function montar(ficheros = FICHEROS) {
     idioma: () => 'es',
     alCopiar: (texto) => copiado.push(texto),
     alAbrirCodigo: (codigo) => abierto.push(codigo),
+    progreso,
     t,
   });
 }
@@ -172,5 +173,33 @@ describe('visor', () => {
     montar({ ...FICHEROS, 'curso/es/ej/manifest.json': '{no es json' });
     await visor.cargarIndice();
     expect(document.querySelector('.visor-mensaje[role="alert"]').textContent).toBe('No cargó');
+  });
+});
+
+describe('progreso en el visor (REQ-14)', () => {
+  const falso = () => {
+    const visitados = new Set();
+    const hechos = new Set();
+    return { visitados, hechos, visitar: (id) => visitados.add(id), visitado: (id) => visitados.has(id), resumen: (bloques) => { const r = bloques.filter((b) => b.tipo === 'reto' || b.tipo === 'ejercicio'); return { hechos: r.filter((b) => hechos.has(b.id)).length, total: r.length }; } };
+  };
+
+  it('marca el capítulo abierto como visitado y lo dice en el índice', async () => {
+    const progreso = falso();
+    montar(FICHEROS, progreso);
+    await visor.cargarIndice();
+    expect(progreso.visitados.has('ej')).toBe(true);
+    const botones = [...document.querySelectorAll('#indice button')].map((b) => b.textContent);
+    expect(botones).toEqual(['Ejemplo (visor.visitado)', 'Dos']);
+  });
+
+  it('enseña cuántos retos están resueltos y se actualiza sin recargar', async () => {
+    const progreso = falso();
+    montar(FICHEROS, progreso);
+    await visor.cargarIndice();
+    expect(document.querySelector('.visor-progreso').textContent).toBe('visor.resueltos');
+    progreso.hechos.add('ej-r1');
+    visor.actualizarProgreso();
+    expect(document.querySelector('.visor-progreso').textContent).toBe('visor.resueltos');
+    expect(pedidos.filter((r) => r.endsWith('manifest.json')).length).toBe(1);
   });
 });

@@ -72,5 +72,59 @@
     return { detectar, ejecutar, detener, disponible: () => rustc !== null, version: () => (rustc ? rustc.version : null) };
   }
 
-  window.DBVEjecutores = Object.freeze({ local, traducirResultado });
+  const PLAYGROUND = 'https://play.rust-lang.org/execute';
+  const ESPERA_MAX_MS = 30000;
+
+  /**
+   * Ejecutor en el Rust Playground oficial. El código del alumno sale del equipo, así que antes del primer envío se
+   * pide permiso (`o.avisar`). Sin red, o si el servicio falla, se explica en lugar de fallar en silencio.
+   * @param {object} o
+   * @param {typeof fetch} o.fetch
+   * @param {() => Promise<boolean>} o.avisar  avisa de que el código sale del equipo; `true` si el alumno acepta
+   * @param {(clave: string, vars?: object) => string} o.t
+   * @spec REQ-11, RNF-04
+   */
+  function playground(o) {
+    let control = null;
+
+    async function ejecutar({ codigo, tests = false }) {
+      let respuesta;
+      if (!(await o.avisar())) {
+        respuesta = { ok: false, error: o.t('practica.envioCancelado') };
+      } else {
+        control = new AbortController();
+        const aviso = setTimeout(() => control.abort(), ESPERA_MAX_MS);
+        try {
+          const http = await o.fetch(PLAYGROUND, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            signal: control.signal,
+            body: JSON.stringify({ channel: 'stable', mode: 'debug', edition: '2024', crateType: 'bin', tests, backtrace: false, code: codigo }),
+          });
+          const json = await http.json().catch(() => null);
+          if (http.ok && json) {
+            respuesta = { ok: true, value: { exito: Boolean(json.success), salida: json.stdout || '', error: json.stderr || '', detalle: '' } };
+          } else if (/timed out/i.test(String(json?.error ?? ''))) {
+            respuesta = { ok: true, value: { exito: false, salida: '', error: '', detalle: o.t('practica.tiempoAgotado', { s: 10 }) } };
+          } else {
+            respuesta = { ok: false, error: o.t('practica.playgroundError', { codigo: http.status }) };
+          }
+        } catch {
+          respuesta = { ok: false, error: o.t('practica.sinRed') };
+        } finally {
+          clearTimeout(aviso);
+          control = null;
+        }
+      }
+      return respuesta;
+    }
+
+    async function detener() {
+      control?.abort();
+    }
+
+    return { ejecutar, detener };
+  }
+
+  window.DBVEjecutores = Object.freeze({ local, playground, traducirResultado });
 })();

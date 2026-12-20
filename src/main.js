@@ -18,6 +18,40 @@
   let visor;
   let practica;
   let ejecutorLocal;
+  let retos;
+  let progreso;
+  let ejecutorPlayground;
+  const CLAVE_EJECUTOR = "dbv-ejecutor";
+  const CLAVE_AVISO_ENVIO = "dbv-aviso-playground";
+
+  // Dónde se ejecuta: lo que eligió el alumno si está disponible; si no, su equipo, y si no hay Rust, el Playground.
+  function donde() {
+    const elegido = localStorage.getItem(CLAVE_EJECUTOR);
+    const local = ejecutorLocal.disponible();
+    return elegido === "playground" || !local ? "playground" : "local";
+  }
+
+  function ejecutorActual() {
+    return donde() === "local" ? ejecutorLocal : ejecutorPlayground;
+  }
+
+  // RNF-04: antes del primer envío al Playground se avisa de que el código sale del equipo.
+  async function avisarEnvio() {
+    let acepta = localStorage.getItem(CLAVE_AVISO_ENVIO) === "1";
+    if (!acepta) {
+      const respuesta = await aiConfirm({
+        title: t("practica.avisoEnvioTitulo"),
+        text: t("practica.avisoEnvioTexto"),
+        choices: [
+          { key: "cancel", label: t("practica.cancelar") },
+          { key: "ok", label: t("practica.avisoEnvioAceptar"), tone: "primary" },
+        ],
+      });
+      acepta = respuesta === "ok";
+      if (acepta) localStorage.setItem(CLAVE_AVISO_ENVIO, "1");
+    }
+    return acepta;
+  }
   let currentWindow;
 
   let isDirty = false;
@@ -271,21 +305,34 @@
 
   // Panel de práctica (src/practica/practica.js). El ejecutor (local o Playground) llega en T10 y T11.
   function setUpPractica() {
+    progreso = window.DBVProgreso.create({ alCambiar: () => visor?.actualizarProgreso() });
     ejecutorLocal = window.DBVEjecutores.local({ invoke, t });
+    ejecutorPlayground = window.DBVEjecutores.playground({ fetch: (...args) => fetch(...args), avisar: avisarEnvio, t });
     ejecutorLocal.detectar().then(() => practica.actualizarDonde());
     practica = window.DBVPractica.create({
       panel: document.querySelector("#practica"),
       crearEditor: (host, options) => loadEditor().then((editor) => editor.crear(host, options)),
-      ejecutar: (peticion) => (ejecutorLocal.disponible() ? ejecutorLocal.ejecutar(peticion) : Promise.resolve({ ok: false, error: t("practica.sinEjecutor") })),
-      detener: () => ejecutorLocal.detener(),
-      donde: () => (ejecutorLocal.disponible() ? "local" : null),
+      ejecutar: (peticion) => ejecutorActual().ejecutar(peticion),
+      detener: () => ejecutorActual().detener(),
+      donde,
+      alternativas: () => (ejecutorLocal.disponible() ? ["local", "playground"] : ["playground"]),
+      cambiar: (elegido) => localStorage.setItem(CLAVE_EJECUTOR, elegido),
       confirmar: aiConfirm,
+      codigoGuardado: (id) => progreso.codigo(id),
+      guardarCodigo: (id, texto) => (texto === null ? progreso.olvidarCodigo(id) : progreso.guardarCodigo(id, texto)),
+      alResolver: (id) => retos?.resuelto(id),
       t,
     });
   }
 
   // Visor de capítulos (src/visor/visor.js): el contenido lo construye `npm run curso` en `src/curso/`.
   function setUpVisor() {
+    retos = window.DBVRetos.create({
+      t,
+      progreso,
+      confirmar: aiConfirm,
+      abrirEjercicio: (ejercicio) => practica.abrir(ejercicio).catch(() => showToast(t("ai.loadFailed"), "error")),
+    });
     visor = window.DBVVisor.create({
       indice: document.querySelector("#indice"),
       articulo: document.querySelector("#capitulo"),
@@ -294,6 +341,8 @@
       esOscuro: () => getComputedStyle(document.documentElement).colorScheme.startsWith("dark"),
       idioma: getLanguage,
       alCopiar: copyCode,
+      progreso,
+      tarjeta: (bloque) => retos.tarjeta(bloque),
       alAbrirCodigo: (code) => practica.abrir(code).catch(() => showToast(t("ai.loadFailed"), "error")),
       t,
     });
@@ -305,6 +354,21 @@
   function setUpThemes() {
     const themeDialog = window.DBVThemeDialog.create({ getLang: getLanguage, quickHost: document.querySelector("#theme-quick") });
     document.querySelector("#btn-themes").addEventListener("click", themeDialog.open);
+    document.querySelector("#btn-progreso").addEventListener("click", async () => {
+      const eleccion = await aiConfirm({
+        title: t("progreso.borrarTitulo"),
+        text: t("progreso.borrarTexto"),
+        choices: [
+          { key: "cancel", label: t("practica.cancelar") },
+          { key: "ok", label: t("progreso.borrar"), tone: "danger" },
+        ],
+      });
+      if (eleccion === "ok" && progreso.borrar()) {
+        const abierto = visor.contexto()?.id;
+        if (abierto) await visor.abrir(abierto);
+        showToast(t("progreso.borrado"), "success");
+      }
+    });
   }
 
   function setAlwaysOnTopButtonState(active) {

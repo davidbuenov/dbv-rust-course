@@ -79,3 +79,52 @@ describe('local', () => {
     expect(invoke).toHaveBeenCalledWith('runner_cancel');
   });
 });
+
+const { playground } = window.DBVEjecutores;
+const respuestaHttp = (status, json) => ({ ok: status >= 200 && status < 300, status, json: async () => json });
+
+describe('playground', () => {
+  it('sin permiso del alumno no se envía nada', async () => {
+    const fetch = vi.fn();
+    const r = await playground({ fetch, avisar: async () => false, t }).ejecutar({ codigo: 'x' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(r).toEqual({ ok: false, error: 'practica.envioCancelado' });
+  });
+
+  it('envía solo el código y la configuración, y traduce la respuesta', async () => {
+    const fetch = vi.fn().mockResolvedValue(respuestaHttp(200, { success: true, stdout: 'hola\n', stderr: 'Compiling…', exitDetail: '' }));
+    const r = await playground({ fetch, avisar: async () => true, t }).ejecutar({ codigo: 'fn main(){}', tests: true });
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toBe('https://play.rust-lang.org/execute');
+    expect(JSON.parse(init.body)).toEqual({ channel: 'stable', mode: 'debug', edition: '2024', crateType: 'bin', tests: true, backtrace: false, code: 'fn main(){}' });
+    expect(r).toEqual({ ok: true, value: { exito: true, salida: 'hola\n', error: 'Compiling…', detalle: '' } });
+  });
+
+  it('un programa que falla es un resultado, no un error del servicio', async () => {
+    const fetch = vi.fn().mockResolvedValue(respuestaHttp(200, { success: false, stdout: '', stderr: 'error[E0382]' }));
+    expect((await playground({ fetch, avisar: async () => true, t }).ejecutar({ codigo: 'x' })).value.exito).toBe(false);
+  });
+
+  it('el tiempo agotado del servidor (HTTP 500) se explica como tal', async () => {
+    const fetch = vi.fn().mockResolvedValue(respuestaHttp(500, { error: 'The operation timed out after 10s' }));
+    const r = await playground({ fetch, avisar: async () => true, t }).ejecutar({ codigo: 'x' });
+    expect(r.value.detalle).toBe('practica.tiempoAgotado{"s":10}');
+  });
+
+  it('otro error HTTP y la falta de red dan mensajes distintos', async () => {
+    const e = (fetch) => playground({ fetch, avisar: async () => true, t }).ejecutar({ codigo: 'x' });
+    expect(await e(vi.fn().mockResolvedValue(respuestaHttp(503, null)))).toEqual({ ok: false, error: 'practica.playgroundError{"codigo":503}' });
+    expect(await e(vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))).toEqual({ ok: false, error: 'practica.sinRed' });
+  });
+
+  it('detener aborta la petición en curso', async () => {
+    let senal;
+    const fetch = vi.fn((url, init) => { senal = init.signal; return new Promise((_, rechazar) => init.signal.addEventListener('abort', () => rechazar(new Error('abort')))); });
+    const e = playground({ fetch, avisar: async () => true, t });
+    const pendiente = e.ejecutar({ codigo: 'x' });
+    await new Promise((r) => setTimeout(r, 0));
+    await e.detener();
+    expect(senal.aborted).toBe(true);
+    expect((await pendiente).ok).toBe(false);
+  });
+});

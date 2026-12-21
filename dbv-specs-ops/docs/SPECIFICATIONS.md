@@ -9,7 +9,7 @@
 ## 🎯 1. Contexto y Objetivos
 
 - **Problema:** quien ya programa en otro lenguaje se atasca en Rust en el modelo de memoria (*ownership*, préstamos). Los materiales en español que lo explican con práctica real y visual son escasos [ASUNCIÓN: no se ha hecho un estudio de alternativas]. El prototipo en Typst (`curso_inicial/`) es un resumen estático.
-- **Objetivo (éxito de la v1):** el alumno instala la app, completa los capítulos 1 a 4 escribiendo y ejecutando código desde ella, y resuelve retos sobre *ownership* comprobados por el compilador, con o sin Rust instalado.
+- **Objetivo (éxito de la v1):** el alumno instala la app, completa los capítulos 1 a 5 escribiendo y ejecutando código desde ella, y resuelve retos sobre *ownership* comprobados por el compilador, aprende a revisar código de Rust escrito por una IA, con o sin Rust instalado.
 
 ## 👥 2. Usuarios y Escenarios
 
@@ -44,6 +44,8 @@
 - [ ] **REQ-15 · Navegación libre:** ningún contenido se bloquea. Cada capítulo indica qué conviene saber antes, solo como aviso.
 
 ### Tutor (ver también §3.1)
+- [ ] **REQ-18 · Capítulos 6 a 22 en borrador:** el resto del temario del prototipo `curso_inicial/` (estructuras, enumeraciones, módulos, colecciones, errores, genéricos y rasgos, pruebas, proyecto `minigrep`, iteradores, Cargo, punteros inteligentes, concurrencia, asincronía, orientación a objetos, patrones, características avanzadas y servidor web). Numeración: el capítulo 5 es la revisión de código de IA (REQ-17), así que el prototipo se desplaza una posición. *Aceptación:* cada capítulo existe como borrador con retos y ejercicios verificados con `rustc`; **no** forma parte de la v1 hasta que el autor lo revise (REQ-01).
+- [ ] **REQ-17 · Revisar código de Rust escrito por una IA (capítulo 5):** el curso no se queda en saber escribir: enseña a revisar. Cubre qué garantiza el compilador y qué no, los atajos que hacen compilar (`unwrap`/`expect`, `clone`, `Rc<RefCell>`/`Arc<Mutex>`, `#[allow]`, desbordamientos), `unsafe` con `SAFETY:`, las herramientas (`clippy`, `forbid(unsafe_code)`, `miri`, `geiger`, `audit`/`deny`), una lista de revisión y cómo pedir mejor a la IA. *Aceptación:* retos y ejercicios verificados con `rustc`; el autor ha revisado y aprobado el capítulo. *Origen:* decisión del autor del 2026-12-21 (ampliación del alcance de la v1; ver `reflexiones.md`).
 - [ ] **REQ-16 · Tutor por niveles:** el tutor recibe el texto fuente del capítulo, el código del alumno y la salida del compilador. Responde primero con una pista, después explica el error y solo da la solución si se la piden expresamente. *Aceptación:* se comprueba con las evals de §8.
 
 ### No funcionales
@@ -76,7 +78,7 @@ App Tauri v2 sobre la plantilla actual, sin bundler. Un paso de construcción co
 
 ## 🚫 5. Fuera de Alcance (v1)
 
-- Capítulos 5 a 21 y apéndices.
+- Apéndices y los capítulos de la v2 (ver REQ-18 para los borradores ya redactados).
 - Contenido en inglés u otros idiomas.
 - Versión web, cuentas, sincronización entre equipos, certificados y notas.
 - Preguntas tipo test y compatibilidad con `mdbook-quiz`.

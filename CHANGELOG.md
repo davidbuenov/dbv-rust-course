@@ -4,6 +4,22 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+## [0.0.1] - 2026-12-21
+
+Primera versión publicada: sirve para probar la distribución (GitHub Actions, Homebrew) antes de la 0.1.0, que se preparará desde Windows.
+
+### Corregido
+
+- **Revisión `/code-simplify` del MCP (REQ-29):** al cerrar, la app borra su socket de Unix (antes quedaba uno por ejecución) y solo borra el fichero de descubrimiento si sigue siendo el suyo (una segunda ventana ya no deja sin canal a la primera). Si la ruta del socket supera el límite del sistema (104 bytes en macOS, p. ej. con un nombre de usuario muy largo), el servidor MCP lo dice claramente en lugar de fallar sin explicación. `abrir_ejercicio` ya no pisa sin preguntar el código de la IA que el alumno había editado.
+
+### Importante (registrado, sin resolver)
+
+- Con un diálogo de confirmación abierto más de 65 s, el agente recibe «timeout» pero la petición sigue en cola y se atiende cuando el alumno decide. Convendría cancelarla (`mcp-cancel`).
+- Si el nombre de usuario hace la ruta del socket demasiado larga, el MCP queda desactivado; falta una carpeta privada alternativa (corta) para ese caso.
+- `compilar` y `revisar_con_clippy` no limitan la memoria de `rustc`, solo el tiempo y la salida (cubierto por REQ-30, aislamiento real).
+- El rechazo de `include!`, `env!`, etc. busca texto: también rechaza código que los nombre dentro de un comentario o una cadena (falso positivo, con mensaje explicativo).
+- Código de tubería con nombre de Windows: escrito, sin compilar ni probar.
+
 ### Añadido
 
 - **Avisos de terceros y nota de adaptación (REQ-06):** `THIRD-PARTY-NOTICES.md` reproduce los avisos de copyright y las licencias de The Rust Book y su edición de Brown, Aquascope, CodeMirror/Lezer e Inter. La portada dice que el curso es una adaptación libre (contenido reescrito, ejercicios propios, ejemplos propios o reescritos) y el README lo enlaza.

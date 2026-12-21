@@ -43,20 +43,23 @@
     let contador = 0;
     const ids = () => o.visor.capitulos().map((c) => c.id);
 
+    /** Pide permiso al alumno antes de sustituir lo que tiene en el editor (si `hay` cambios que se perderían). */
+    async function permitirSustituir(hay, titulo) {
+      if (!hay) return true;
+      const eleccion = await o.confirmar({
+        title: o.t('mcp.sustituirTitulo'),
+        text: o.t('mcp.sustituirTexto', { titulo }),
+        choices: [
+          { key: 'cancel', label: o.t('mcp.conservar') },
+          { key: 'ok', label: o.t('mcp.sustituir'), tone: 'danger' },
+        ],
+      });
+      return eleccion === 'ok';
+    }
+
     async function mostrarCodigo(titulo, codigo, preparar) {
       let resultado;
-      const aSustituir = o.practica.hayCambios();
-      const eleccion = aSustituir
-        ? await o.confirmar({
-          title: o.t('mcp.sustituirTitulo'),
-          text: o.t('mcp.sustituirTexto', { titulo }),
-          choices: [
-            { key: 'cancel', label: o.t('mcp.conservar') },
-            { key: 'ok', label: o.t('mcp.sustituir'), tone: 'danger' },
-          ],
-        })
-        : 'ok';
-      if (eleccion === 'ok') {
+      if (await permitirSustituir(o.practica.hayCambios(), titulo)) {
         contador += 1;
         await o.practica.abrir({ id: `ia-${contador}-${Date.now().toString(36)}`, titulo, codigo, origen: 'ia' });
         o.mostrarPanel('practica');
@@ -97,8 +100,9 @@
       async abrir_ejercicio({ id }) {
         const hallado = await o.visor.bloquePorId(id, 'ejercicio');
         let resultado = { abierto: false, motivo: 'No existe ese ejercicio.' };
-        if (hallado && (await abrirCapitulo(hallado.capitulo.id))) {
-          const { bloque } = hallado;
+        const { bloque } = hallado ?? {};
+        // El código propio de un ejercicio se guarda solo; el que propuso la IA no, y se perdería sin avisar.
+        if (hallado && (await permitirSustituir(o.practica.cambiosSinGuardar?.(), bloque.titulo || bloque.id)) && (await abrirCapitulo(hallado.capitulo.id))) {
           await o.practica.abrir({ id: bloque.id, titulo: bloque.titulo || bloque.enunciado, codigo: bloque.inicial, tests: bloque.tests });
           o.mostrarPanel('practica');
           resultado = { abierto: true, capitulo: hallado.capitulo.id, titulo: bloque.titulo };

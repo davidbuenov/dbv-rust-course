@@ -36,6 +36,7 @@ beforeEach(() => {
   practica = {
     estado: vi.fn(() => ({ id: 'x', titulo: 'Mío', codigo: 'fn main() { /* alumno */ }', consola: 'salida', tests: false })),
     hayCambios: vi.fn(() => false),
+    cambiosSinGuardar: vi.fn(() => false),
     abrir: vi.fn(async () => 'id'),
     enfocarEjecutar: vi.fn(),
     ejecutar: vi.fn(),
@@ -75,6 +76,15 @@ describe('navegar', () => {
     expect(practica.abrir).toHaveBeenCalledWith({ id: 'o-e1', titulo: 'Arregla', codigo: 'fn main() {}', tests: '#[test] fn t() {}' });
     expect(practica.ejecutar).not.toHaveBeenCalled();
     expect((await puente.atender('abrir_ejercicio', { id: 'nada' })).abierto).toBe(false);
+  });
+
+  it('abrir un ejercicio no pisa sin preguntar el código de la IA que el alumno ha editado', async () => {
+    practica.cambiosSinGuardar.mockReturnValue(true);
+    confirmar.mockResolvedValueOnce('cancel');
+    expect((await puente.atender('abrir_ejercicio', { id: 'o-e1' })).abierto).toBe(false);
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(practica.abrir).not.toHaveBeenCalled();
+    expect((await puente.atender('abrir_ejercicio', { id: 'o-e1' })).abierto).toBe(true);
   });
 
   it('abre el capítulo de un reto y lo deja a la vista', async () => {

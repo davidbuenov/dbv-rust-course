@@ -424,10 +424,13 @@
     /** ¿Tiene el alumno cambios que se perderían al sustituir el código abierto? */
     const hayCambios = () => Boolean(actual && editor && editor.obtener() !== actual.inicial);
 
+    /** ¿Hay cambios que no se guardan? Solo el código que propuso la IA (el de los ejercicios se guarda al teclear). */
+    const cambiosSinGuardar = () => Boolean(actual?.origenIA) && hayCambios();
+
     /** Lleva el foco al botón «Ejecutar» (la IA deja el programa preparado, pero no lo ejecuta). */
     const enfocarEjecutar = () => refs?.ejecutar.focus();
 
-    return { estado, hayCambios, enfocarEjecutar, abrir, mostrar, alternarContexto, contexto: () => (actual ? componer() : null), visible: () => !o.panel.classList.contains('hidden'), ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
+    return { estado, hayCambios, cambiosSinGuardar, enfocarEjecutar, abrir, mostrar, alternarContexto, contexto: () => (actual ? componer() : null), visible: () => !o.panel.classList.contains('hidden'), ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
   }
 
   window.DBVPractica = { create };

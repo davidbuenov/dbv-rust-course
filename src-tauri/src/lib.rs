@@ -148,7 +148,7 @@ pub fn run() {
         .run(|_app, _event| {
             #[cfg(desktop)]
             if let tauri::RunEvent::Exit = _event {
-                mcp_app::stop();
+                mcp_app::stop(tauri::Manager::try_state::<mcp_app::McpState>(_app).as_deref());
             }
         });
 }

@@ -1,6 +1,6 @@
 [package]
 name = "dbv-rust-course"
-version = "0.1.0"
+version = "0.0.1"
 description = "Curso interactivo de Rust en español"
 authors = ["David Bueno Vallejo"]
 edition = "2021"

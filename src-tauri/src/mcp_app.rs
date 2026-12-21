@@ -19,12 +19,13 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::mcp::{app_data_dir, server_spec};
-use crate::mcp_bridge::{listen, new_endpoint, remove_discovery, write_discovery, AskFuture, Bridge, Discovery, Hooks};
+use crate::mcp_bridge::{listen, new_endpoint, read_discovery, remove_discovery, write_discovery, AskFuture, Bridge, Discovery, Hooks};
 use crate::runner::{check_code, locate_toolchain, Limits};
 
 /// Lo que la aplicación guarda del servidor MCP mientras está abierta.
 pub struct McpState {
     bridge: Arc<Bridge>,
+    endpoint: String,
 }
 
 fn ask_window(app: AppHandle, bridge: Arc<Bridge>) -> Box<dyn Fn(String, Value) -> AskFuture + Send + Sync> {
@@ -43,15 +44,14 @@ fn check_in_rust() -> Box<dyn Fn(String, Value) -> AskFuture + Send + Sync> {
         Box::pin(async move {
             let code = args.get("codigo").and_then(Value::as_str).unwrap_or_default().to_string();
             let with_clippy = tool == "revisar_con_clippy";
-            let done = tauri::async_runtime::spawn_blocking(move || {
+            tauri::async_runtime::spawn_blocking(move || {
                 let Some(tools) = locate_toolchain() else {
                     return Err("No hay Rust instalado en este equipo: no se puede comprobar el código.".to_string());
                 };
                 check_code(&tools, &code, with_clippy, Limits::default()).and_then(|result| serde_json::to_value(result).map_err(|e| e.to_string()))
             })
             .await
-            .map_err(|e| e.to_string())?;
-            done
+            .map_err(|e| e.to_string())?
         })
     })
 }
@@ -78,7 +78,7 @@ pub fn start(app: &AppHandle) -> Result<McpState, String> {
             eprintln!("el canal del servidor MCP se cerró: {error}");
         }
     });
-    let discovery = Discovery { endpoint, token: bridge.token().to_string() };
+    let discovery = Discovery { endpoint: endpoint.clone(), token: bridge.token().to_string() };
     tauri::async_runtime::spawn(async move {
         // El fichero solo aparece cuando el canal ya escucha: un agente que lo lea no se encuentra con una puerta cerrada.
         for _ in 0..200 {
@@ -92,13 +92,18 @@ pub fn start(app: &AppHandle) -> Result<McpState, String> {
         }
         eprintln!("el canal del servidor MCP no llegó a escuchar");
     });
-    Ok(McpState { bridge })
+    Ok(McpState { bridge, endpoint })
 }
 
-/// Al cerrar: borra el testigo para que un agente no intente usar un canal que ya no existe.
-pub fn stop() {
+/// Al cerrar: borra el socket y el testigo para que un agente no intente usar un canal que ya no existe. El testigo solo
+/// se borra si sigue siendo el de esta instancia (otra ventana abierta después habrá escrito el suyo).
+pub fn stop(state: Option<&McpState>) {
+    let Some(state) = state else { return };
+    let _ = std::fs::remove_file(&state.endpoint);
     if let Some(dir) = app_data_dir() {
-        remove_discovery(&dir);
+        if read_discovery(&dir).is_some_and(|d| d.token == state.bridge.token()) {
+            remove_discovery(&dir);
+        }
     }
 }
 

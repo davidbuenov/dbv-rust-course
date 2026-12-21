@@ -192,13 +192,20 @@ async fn decide(line: &str, bridge: &Arc<Bridge>, hooks: &Hooks) -> String {
 
 // ----------------------------------------------------------------------------------- el canal del sistema
 
+/// Límite de `sun_path` en macOS (104 bytes, con el cero final) y Linux (108): se queda por debajo del menor.
+const MAX_SOCKET_PATH: usize = 100;
+
 /// Un nombre de canal que nadie puede adivinar ni reutilizar entre ejecuciones.
 pub fn new_endpoint(data_dir: &Path) -> Result<String, String> {
     let suffix = Bridge::random_token()?[..16].to_string();
     if cfg!(windows) {
         Ok(format!(r"\\.\pipe\dbv-rust-course-mcp-{suffix}"))
     } else {
-        Ok(data_dir.join("mcp").join(format!("{suffix}.sock")).to_string_lossy().into_owned())
+        let path = data_dir.join("mcp").join(format!("{suffix}.sock")).to_string_lossy().into_owned();
+        if path.len() > MAX_SOCKET_PATH {
+            return Err(format!("la ruta del canal ({} bytes) supera el límite del sistema para sockets de Unix", path.len()));
+        }
+        Ok(path)
     }
 }
 
@@ -452,5 +459,13 @@ mod tests {
         let data = dir.path().to_path_buf();
         let closed = tokio::task::spawn_blocking(move || call(&data, "capitulo_abierto", &Value::Null)).await.unwrap();
         assert_eq!(closed.unwrap_err(), "la aplicación no está abierta");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_socket_path_too_long_for_the_system_is_reported() {
+        let long = Path::new("/tmp").join("x".repeat(120));
+        assert!(new_endpoint(&long).unwrap_err().contains("límite"));
+        assert!(new_endpoint(Path::new("/tmp/d")).is_ok());
     }
 }

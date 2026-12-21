@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, m
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { comprobarTerminos, escribirGlosarios, escribirIndice, leerEstados, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
+import { comprobarTerminos, escribirGlosarios, escribirIndice, leerEstados, leerTraducciones, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
 
 const ROOT = process.cwd();
 const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
@@ -256,6 +256,26 @@ describe('estado de los capítulos (REQ-19)', () => {
     const estados = { a: 'publicado', b: 'borrador', c: 'revisado' };
     expect(indice({ estados, publicacion: true }).map((c) => c.id)).toEqual(['a', 'c']);
     expect(indice({ estados }).map((c) => c.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('el índice lleva la marca de traducción solo de los idiomas traducidos (REQ-21)', () => {
+    const salida = mkdtempSync(join(tmpdir(), 'idx-'));
+    escribirIndice(salida, [{ idioma: 'es', id: 'a', titulo: 'A' }, { idioma: 'en', id: 'a', titulo: 'A' }], { traducciones: { en: { a: 'traducido-por-ia' } } });
+    const datos = JSON.parse(readFileSync(join(salida, 'indice.json'), 'utf8'));
+    rmSync(salida, { recursive: true, force: true });
+    expect(datos.idiomas.es[0].traduccion).toBeUndefined();
+    expect(datos.idiomas.en[0].traduccion).toBe('traducido-por-ia');
+  });
+
+  it('leerTraducciones lee traduccion.json y rechaza una marca inventada (REQ-21)', () => {
+    const raiz = mkdtempSync(join(tmpdir(), 'tra-'));
+    mkdirSync(join(raiz, 'en'));
+    mkdirSync(join(raiz, 'es'));
+    writeFileSync(join(raiz, 'en', 'traduccion.json'), JSON.stringify({ a: 'traducido-por-ia' }));
+    expect(leerTraducciones(raiz)).toEqual({ ok: true, value: { en: { a: 'traducido-por-ia' } } });
+    writeFileSync(join(raiz, 'en', 'traduccion.json'), JSON.stringify({ a: 'perfecto' }));
+    expect(leerTraducciones(raiz).ok).toBe(false);
+    rmSync(raiz, { recursive: true, force: true });
   });
 
   it('leerEstados rechaza un estado inventado y un JSON roto', () => {

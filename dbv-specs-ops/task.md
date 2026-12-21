@@ -4,7 +4,7 @@
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
 * **Estado actual**: arranque terminado; la app todavía es la demo de la plantilla
 * **Última decisión técnica**: ver `memory.md`
-* **v2**: `/spec` validado el 2026-12-21 (SPECIFICATIONS §9; REQ-25 y REQ-26 descartados, REQ-27 en pausa). Ola A hecha (commit 0c080cf). Ola B hecha y pendiente de commit (REQ-22, 23, 24). Ola C (inglés, REQ-21) pendiente. Sin push.
+* **v2**: `/spec` validado el 2026-12-21 (SPECIFICATIONS §9; REQ-25 y REQ-26 descartados, REQ-27 en pausa). Ola A hecha (commit 0c080cf). Ola B hecha (commit 608781f). Ola C (inglés, REQ-21) hecha, pendiente de commit. Ola D (REQ-27) en pausa. Sin push.
 * **Próximo paso**: el autor revisa y completa los borradores de los capítulos 0 a 4 (T22 a T25, con su `#nota-profe`); después, pruebas con Tauri real, MSIX y release con tag de prueba
 
 ## Checklist de Tareas

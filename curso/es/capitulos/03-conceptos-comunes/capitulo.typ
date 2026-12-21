@@ -153,7 +153,7 @@ fn main() {
 
 === Compuestos: tuplas y arrays
 
-Una *tupla* agrupa valores de tipos distintos y tiene tamaño fijo. Un *array* agrupa valores del mismo tipo, también de tamaño fijo y guardado en la pila (para uno que crece existe `Vec`, en el capítulo 8):
+Una *tupla* agrupa valores de tipos distintos y tiene tamaño fijo. Un *array* agrupa valores del mismo tipo, también de tamaño fijo y guardado en la pila (para uno que crece existe `Vec`, en el capítulo 9):
 
 #codigo("cc-c4", ejecutable: true, ```rust
 fn main() {

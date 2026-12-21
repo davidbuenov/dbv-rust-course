@@ -53,20 +53,20 @@ export function comprobarVersion(bin) {
 }
 
 /** Elementos del capítulo (`#capitulo`, `#reto`, `#ejercicio`) con la página en que quedan. */
-export function leerElementos(bin, raiz, entrada) {
+export function leerElementos(bin, raiz, entrada, idioma = 'es') {
   const consulta = 'query(<bloque>).map(it => (valor: it.value, pagina: it.location().page()))';
-  const salida = typst(bin, ['eval', consulta, '--in', entrada, '--root', raiz, '--ignore-system-fonts', '--font-path', join(raiz, 'comun', 'fuentes')]);
+  const salida = typst(bin, ['eval', consulta, '--in', entrada, '--root', raiz, '--ignore-system-fonts', '--font-path', join(raiz, 'comun', 'fuentes'), '--input', `idioma=${idioma}`]);
   let result = salida;
   if (salida.ok) result = ok(JSON.parse(salida.value));
   return result;
 }
 
 /** Compila una variante a SVG (una página por bloque) y devuelve los textos. */
-export function compilarSvg(bin, raiz, entrada, tema, escala) {
+export function compilarSvg(bin, raiz, entrada, tema, escala, idioma = 'es') {
   const carpeta = mkdtempSync(join(tmpdir(), 'curso-svg-'));
   const salida = typst(bin, [
     'compile', entrada, join(carpeta, 'p{p}.svg'), '--root', raiz, '--ignore-system-fonts', '--font-path', join(raiz, 'comun', 'fuentes'),
-    '--input', `tema=${tema}`, '--input', `escala=${escala}`,
+    '--input', `tema=${tema}`, '--input', `escala=${escala}`, '--input', `idioma=${idioma}`,
   ]);
   let result = salida;
   if (salida.ok) {
@@ -188,10 +188,10 @@ export function adjuntarFicheros(bloques, carpetaCapitulo) {
 /** Construye un capítulo en todas sus variantes. */
 export function construirCapitulo({ bin, raiz, idioma, carpetaCapitulo, salida }) {
   const entrada = join(carpetaCapitulo, 'capitulo.typ');
-  const elementos = leerElementos(bin, raiz, entrada);
+  const elementos = leerElementos(bin, raiz, entrada, idioma);
   let result = elementos;
   if (elementos.ok) {
-    const html = typst(bin, ['compile', entrada, '-', '--root', raiz, '--features', 'html', '--format', 'html', '--input', 'salida=html']);
+    const html = typst(bin, ['compile', entrada, '-', '--root', raiz, '--features', 'html', '--format', 'html', '--input', 'salida=html', '--input', `idioma=${idioma}`]);
     if (!html.ok) result = html;
     else {
       const variantes = {};
@@ -201,7 +201,7 @@ export function construirCapitulo({ bin, raiz, idioma, carpetaCapitulo, salida }
       for (const escala of ESCALAS) {
         const glifosEscala = new Map();
         for (const tema of TEMAS) {
-          const svg = compilarSvg(bin, raiz, entrada, tema, escala);
+          const svg = compilarSvg(bin, raiz, entrada, tema, escala, idioma);
           if (!svg.ok) { fallo = svg; break; }
           const { paginas, glifos } = separarGlifos(svg.value);
           glifos.forEach((v, k) => glifosEscala.set(k, v));
@@ -287,8 +287,10 @@ export function construir({ raiz, salida, bin = 'typst', publicacion = false }) 
     if (result.ok) {
       const estados = leerEstados(raiz);
       result = estados.ok ? ok(capitulos) : estados;
-      if (estados.ok) {
-        escribirIndice(salida, capitulos, { estados: estados.value, publicacion });
+      const traducciones = estados.ok ? leerTraducciones(raiz) : estados;
+      if (estados.ok && !traducciones.ok) result = traducciones;
+      else if (estados.ok) {
+        escribirIndice(salida, capitulos, { estados: estados.value, publicacion, traducciones: traducciones.value });
         escribirGlosarios(salida, capitulos);
       }
     }
@@ -298,6 +300,31 @@ export function construir({ raiz, salida, bin = 'typst', publicacion = false }) 
 
 /** Estados posibles de un capítulo (REQ-19). Sin entrada en `curso/estado.json`, el capítulo es un borrador. */
 export const ESTADOS = ['borrador', 'revisado', 'publicado'];
+
+export const TRADUCCIONES = ['traducido-por-ia', 'revisado'];
+
+/**
+ * @spec REQ-21 Lee `curso/<idioma>/traduccion.json` (`{ "<id>": "traducido-por-ia|revisado" }`) de cada idioma que lo tenga.
+ * Devuelve `{ <idioma>: { <id>: marca } }`. El español (idioma de origen) no lleva marca.
+ */
+export function leerTraducciones(raiz) {
+  const salida = {};
+  const problemas = [];
+  for (const d of readdirSync(raiz, { withFileTypes: true })) {
+    const fichero = join(raiz, d.name, 'traduccion.json');
+    if (d.isDirectory() && d.name !== 'comun' && existsSync(fichero)) {
+      try {
+        const datos = JSON.parse(readFileSync(fichero, 'utf8'));
+        const malos = Object.entries(datos).filter(([, v]) => !TRADUCCIONES.includes(v));
+        if (malos.length) problemas.push(`${d.name}/traduccion.json: marca no válida en ${malos.map(([k]) => k).join(', ')}`);
+        else salida[d.name] = datos;
+      } catch (e) {
+        problemas.push(`${d.name}/traduccion.json no es JSON válido: ${e.message}`);
+      }
+    }
+  }
+  return problemas.length ? err(problemas.join('; ')) : ok(salida);
+}
 
 /** @spec REQ-19 Lee `curso/estado.json` (`{ "<id>": "borrador|revisado|publicado" }`); si no existe, todo es borrador. */
 export function leerEstados(raiz) {
@@ -320,11 +347,13 @@ export function leerEstados(raiz) {
  * Con `publicacion` se omiten los borradores: no aparecen en la portada, el índice ni la navegación.
  * @spec REQ-19
  */
-export function escribirIndice(salida, capitulos, { estados = {}, publicacion = false } = {}) {
+export function escribirIndice(salida, capitulos, { estados = {}, publicacion = false, traducciones = {} } = {}) {
   const idiomas = {};
   for (const c of capitulos) {
     const estado = estados[c.id] ?? 'borrador';
-    if (!(publicacion && estado === 'borrador')) (idiomas[c.idioma] ??= []).push({ id: c.id, titulo: c.titulo, estado });
+    const traduccion = traducciones[c.idioma]?.[c.id];
+    const entrada = { id: c.id, titulo: c.titulo, estado, ...(traduccion ? { traduccion } : {}) };
+    if (!(publicacion && estado === 'borrador')) (idiomas[c.idioma] ??= []).push(entrada);
   }
   mkdirSync(salida, { recursive: true });
   writeFileSync(join(salida, 'indice.json'), `${JSON.stringify({ idiomas }, null, 2)}\n`);

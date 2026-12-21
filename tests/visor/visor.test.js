@@ -206,6 +206,13 @@ describe('progreso en el visor (REQ-14)', () => {
     expect(botones).toEqual(['Ejemplo (visor.visitado, visor.borrador)', 'Dos']);
   });
 
+  it('marca los capítulos traducidos por IA (REQ-21)', async () => {
+    const ficheros = { ...FICHEROS, 'curso/indice.json': JSON.stringify({ idiomas: { es: [{ id: 'ej', titulo: 'Ejemplo', estado: 'revisado', traduccion: 'traducido-por-ia' }] } }) };
+    montar(ficheros, falso());
+    await visor.cargarIndice();
+    expect([...document.querySelectorAll('#indice button')].map((b) => b.textContent)).toEqual(['Ejemplo (visor.visitado, visor.traducidoIA)']);
+  });
+
   describe('glosario buscable (REQ-20)', () => {
     const GLOSARIO = JSON.stringify({ terminos: [
       { id: 'borrow', nombre: 'Préstamo (borrow)', definicion: 'Referencia a un valor sin tomar su `propiedad`.', alias: ['borrow', 'prestar'], capitulo: 'dos', capituloTitulo: 'Dos' },

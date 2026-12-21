@@ -22,6 +22,15 @@
 // `construir.mjs` compila una vez más a HTML para sacar la alternativa textual (lectores de pantalla): ahí no se
 // aplica el estilo visual, solo importa la estructura (títulos, párrafos, listas).
 #let _esHtml = sys.inputs.at("salida", default: "") == "html"
+
+/// Idioma del capítulo (REQ-21): lo fija `construir.mjs` con `--input idioma=<código>`. Los rótulos que pone este
+/// fichero (no los del capítulo) salen en ese idioma; un idioma sin rótulos propios usa los del español.
+#let _idioma = sys.inputs.at("idioma", default: "es")
+#let _rotulos = (
+  es: (capitulo: "Capítulo", adaptado: "Adaptado de", nota: "Nota del profe", columnas: ("Pila (stack)", "Montón (heap)"), vacios: ("(vacía)", "(sin asignaciones)")),
+  en: (capitulo: "Chapter", adaptado: "Adapted from", nota: "Teacher's note", columnas: ("Stack", "Heap"), vacios: ("(empty)", "(no allocations)")),
+)
+#let _r = _rotulos.at(_idioma, default: _rotulos.es)
 #let _colores = if _tema == "oscuro" {
   (fondo: rgb("#0d1117"), texto: rgb("#e6edf3"), acento: rgb("#58a6ff"), nota: rgb("#d29922"),
    marca: rgb("#f0875b"), marca-oscura: rgb("#f4a98a"), gris: rgb("#9aa7b4"), borde: rgb("#30363d"), codigo: rgb("#161b22"), enlace: rgb("#79b8ff"))
@@ -43,7 +52,7 @@
 /// Ajustes comunes: página de altura automática (un SVG por bloque), tema, tipografía y tamaño.
 #let base(doc) = {
   set page(width: _medidas.ancho, height: auto, margin: (x: 4mm, y: 3mm), fill: _colores.fondo)
-  set text(size: _medidas.tam, fill: _colores.texto, lang: "es", font: _serif)
+  set text(size: _medidas.tam, fill: _colores.texto, lang: _idioma, font: _serif)
   if _esHtml {
     show raw.where(block: true): it => block(fill: rgb("#8883"), inset: 6pt, radius: 4pt, width: 100%, it)
     doc
@@ -124,7 +133,8 @@
 
 /// Datos del capítulo (identificador estable, igual en todos los idiomas).
 /// Con `numero` se pone el rótulo «CAPÍTULO N» encima del título y las secciones se numeran «N.1», «N.2»…
-#let capitulo(id, titulo, numero: none, etiqueta: "Capítulo") = {
+#let capitulo(id, titulo, numero: none, etiqueta: auto) = {
+  let etiqueta = if etiqueta == auto { _r.capitulo } else { etiqueta }
   [#metadata((clase: "capitulo", id: id, titulo: titulo)) <bloque>]
   _numero.update(numero)
   _seccion.update(0)
@@ -179,7 +189,9 @@
 /// Diagrama de memoria de un instante (REQ-08): pila a la izquierda, montón a la derecha. Cada elemento es
 /// `(nombre, valor)` o `(nombre, valor, marca)`; la marca ("nuevo", "movido"…) se escribe además de colorearse.
 /// `columnas` rotula las dos zonas: por defecto pila y montón; con otro par sirve para, por ejemplo, variables y permisos.
-#let diagrama-memoria(stack: (), heap: (), columnas: ("Pila (stack)", "Montón (heap)"), vacios: ("(vacía)", "(sin asignaciones)")) = {
+#let diagrama-memoria(stack: (), heap: (), columnas: auto, vacios: auto) = {
+  let columnas = if columnas == auto { _r.columnas } else { columnas }
+  let vacios = if vacios == auto { _r.vacios } else { vacios }
   let celda(item, color) = block(
     width: 100%, fill: _colores.fondo, stroke: 0.6pt + color, radius: 3pt, inset: (x: 7pt, y: 4pt), below: 4pt,
     grid(
@@ -204,7 +216,7 @@
 /// Diagrama paso a paso (REQ-08): cada paso es un SVG; la app los recorre con «Anterior» y «Siguiente».
 /// `pasos` es una lista de `(leyenda: "…", stack: (…), heap: (…))`. La `leyenda` es el texto que leen los lectores
 /// de pantalla, así que debe describir lo que se ve (qué hay en cada zona y qué cambió).
-#let diagrama(id, titulo, pasos, columnas: ("Pila (stack)", "Montón (heap)"), vacios: ("(vacía)", "(sin asignaciones)")) = {
+#let diagrama(id, titulo, pasos, columnas: auto, vacios: auto) = {
   for (i, p) in pasos.enumerate() {
     _marca(id + "-" + str(i + 1))
     pagebreak(weak: true)
@@ -226,11 +238,11 @@
 /// Si la fuente no está en `_fuentes`, la compilación falla: así no se puede adaptar algo sin citarlo.
 #let atribucion(fuente, detalle) = {
   let f = _fuentes.at(fuente)
-  block(width: 100%, inset: (y: 2pt), text(size: 0.8em, style: "italic", fill: _colores.gris)[Adaptado de #f.nombre (#f.licencia): #detalle.])
+  block(width: 100%, inset: (y: 2pt), text(size: 0.8em, style: "italic", fill: _colores.gris)[#_r.adaptado #f.nombre (#f.licencia): #detalle.])
 }
 
 /// Nota del profe (REQ-05): se queda dentro de la teoría, con borde y rótulo propios.
 #let nota-profe(cuerpo) = block(
   width: 100%, inset: (left: 8pt, y: 4pt), stroke: (left: 2pt + _colores.nota),
-  [#text(font: _sans, size: 0.8em, weight: "bold", fill: _colores.nota, tracking: 0.06em)[#if _esHtml [Nota del profe] else [#upper[Nota del profe]]] \ #cuerpo],
+  [#text(font: _sans, size: 0.8em, weight: "bold", fill: _colores.nota, tracking: 0.06em)[#if _esHtml [#_r.nota] else [#upper[#_r.nota]]] \ #cuerpo],
 )

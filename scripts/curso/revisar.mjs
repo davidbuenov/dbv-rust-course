@@ -35,7 +35,24 @@ export function referencias(texto) {
   return salida;
 }
 
-/** @spec REQ-19 */
+/**
+ * Cifras de un texto como lista ordenada, sin separadores de miles ni decimales («23,3» y «23.3» dan «233»),
+ * para comprobar que una traducción conserva todos los números del original.
+ */
+export function cifras(texto) {
+  return (texto.match(/\d[\d.,]*\d|\d/g) ?? []).map((c) => c.replace(/[.,]/g, '')).sort();
+}
+
+/** Diferencias entre las cifras de dos textos: `{ faltan, sobran }` (vacíos si coinciden). */
+export function diferenciasCifras(origen, traduccion) {
+  const cuenta = (lista) => lista.reduce((m, c) => m.set(c, (m.get(c) ?? 0) + 1), new Map());
+  const a = cuenta(cifras(origen));
+  const b = cuenta(cifras(traduccion));
+  const resta = (x, y) => [...x].flatMap(([c, n]) => Array(Math.max(0, n - (y.get(c) ?? 0))).fill(c));
+  return { faltan: resta(a, b), sobran: resta(b, a) };
+}
+
+/** @spec REQ-19 @spec REQ-21 */
 export function revisar({ raiz, fuentes }) {
   const estados = leerEstados(raiz);
   const problemas = [];
@@ -44,6 +61,7 @@ export function revisar({ raiz, fuentes }) {
   const filasPorVerificar = existsSync(fuentes)
     ? readFileSync(fuentes, 'utf8').split('\n').filter((l) => l.startsWith('|') && /por verificar/i.test(l)).length
     : 0;
+  const porIdioma = {};
   for (const idioma of idiomas) {
     const base = join(raiz, idioma.name, 'capitulos');
     const dirs = existsSync(base) ? readdirSync(base).sort() : [];
@@ -53,6 +71,7 @@ export function revisar({ raiz, fuentes }) {
       const numero = /numero:\s*(\d+)/.exec(texto)?.[1];
       return { dir, id, numero: numero === undefined ? null : Number(numero), texto };
     });
+    porIdioma[idioma.name] = new Map(datos.map((d) => [d.id, d]));
     const numeros = new Set(datos.map((d) => d.numero).filter((n) => n !== null));
     for (const d of datos) {
       for (const n of new Set(referencias(d.texto))) {
@@ -64,6 +83,22 @@ export function revisar({ raiz, fuentes }) {
       }
       if (estado !== 'borrador' && d.id === CAPITULO_FUENTES && filasPorVerificar > 0) {
         problemas.push(`${idioma.name}/${d.dir}: está «${estado}» pero ${fuentes} tiene ${filasPorVerificar} fila(s) por verificar`);
+      }
+    }
+  }
+  // REQ-21: una traducción conserva todas las cifras del original (se compara con el español, idioma de origen).
+  const origen = porIdioma.es;
+  for (const [idioma, capitulos] of Object.entries(porIdioma)) {
+    if (origen && idioma !== 'es') {
+      for (const [id, d] of capitulos) {
+        const original = origen.get(id);
+        if (!original) problemas.push(`${idioma}/${d.dir}: el capítulo «${id}» no existe en español`);
+        else {
+          const { faltan, sobran } = diferenciasCifras(original.texto, d.texto);
+          if (faltan.length || sobran.length) {
+            problemas.push(`${idioma}/${d.dir}: las cifras no coinciden con el español (faltan: ${faltan.join(' ') || '—'}; sobran: ${sobran.join(' ') || '—'})`);
+          }
+        }
       }
     }
   }

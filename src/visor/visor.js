@@ -98,7 +98,7 @@
         const item = document.createElement('li');
         const boton = document.createElement('button');
         boton.type = 'button';
-        const marcas = [o.progreso?.visitado(c.id) ? o.t('visor.visitado') : null, c.estado === 'borrador' ? o.t('visor.borrador') : null].filter(Boolean);
+        const marcas = [o.progreso?.visitado(c.id) ? o.t('visor.visitado') : null, c.estado === 'borrador' ? o.t('visor.borrador') : null, c.traduccion === 'traducido-por-ia' ? o.t('visor.traducidoIA') : null].filter(Boolean);
         boton.textContent = marcas.length ? `${c.titulo} (${marcas.join(', ')})` : c.titulo;
         boton.dataset.capitulo = c.id;
         if (c.id === actual) boton.setAttribute('aria-current', 'page');
@@ -399,6 +399,7 @@
           b.append(el('span', 'portada__num', String(i).padStart(2, '0')), el('span', 'portada__nombre', c.titulo));
           if (visitado) b.append(el('span', 'portada__marca', o.t('visor.visitado')));
           if (c.estado === 'borrador') b.append(el('span', 'portada__marca', o.t('visor.borrador')));
+          if (c.traduccion === 'traducido-por-ia') b.append(el('span', 'portada__marca', o.t('visor.traducidoIA')));
           li.append(b);
           lista.append(li);
         });

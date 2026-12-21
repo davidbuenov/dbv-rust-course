@@ -229,3 +229,13 @@ Decisiones que me diste: REQ-24 solo guiar; REQ-23 se admiten crates con aviso; 
 - [ ] **Guía de Rust (REQ-24).** Textos de Windows y Linux escritos sin probarlos en esos sistemas (Visual Studio C++ Build Tools, `build-essential`). Revisa el wording contra https://www.rust-lang.org/tools/install antes de publicar.
 - [ ] Accesibilidad: el campo de entrada tiene etiqueta y ayuda enlazada (`aria-describedby`); no lo he probado con lector de pantalla.
 
+### 11.3 Ola C: inglés (REQ-21)
+
+- [ ] **Todo el inglés está traducido por mí (IA) y sin revisar.** Cada capítulo está marcado `traducido-por-ia` en `curso/en/traduccion.json`. Cuando revises uno, cámbialo a `revisado` en ese fichero. Empieza por el capítulo 5, que lleva las cifras de las fuentes.
+- [ ] **Cifras:** `npm run revisar` compara los números de cada capítulo inglés con el español (23,3 % ↔ 23.3 %) y pasa. No comprueba que el sentido de la frase sea el mismo; léelo.
+- [ ] **Decisión que tomé:** el código Rust, los nombres de variables y los literales de los ejercicios se quedan en español, porque los tests y las `respuesta:` los comparan tal cual. Donde un literal en español afecta al ejercicio (por ejemplo `"suspenso"`), el enunciado inglés lo explica. Si prefieres código en inglés, es otra tarea (hay que tocar también los tests de cada ejercicio).
+- [ ] Los `atribucion` (detalle de la fuente) siguen en español. Los rótulos de los diagramas y las columnas «Stack/Heap» sí están traducidos.
+- [ ] **Corregido en el español:** el capítulo 3 decía «Vec, en el capítulo 8»; las colecciones son el capítulo 9.
+- [ ] **Pendiente de tu mirada en español:** el capítulo 0 conserva texto del tipo «Mapa de la primera versión», que ya no es cierto (hay 28 capítulos). Lo he traducido tal cual en inglés.
+- [ ] Revisa las referencias «capítulo N» frente a los títulos: el script comprueba que el número existe, no que sea el capítulo que se quiere decir.
+- [ ] El glosario inglés busca también por los nombres en español (alias). No lo he probado con lector de pantalla.

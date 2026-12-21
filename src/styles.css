@@ -332,8 +332,16 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .portada__titulo { font-size: 3.6em; line-height: 1.02; font-weight: 800; letter-spacing: -0.03em; }
 .portada__regla { width: 76px; height: 4px; margin: 20px 0 22px; border-radius: 2px; background: var(--marca); }
 .portada__lead { max-width: 33em; margin: 0; font-family: var(--font-lectura); font-size: 1.32em; line-height: 1.55; color: var(--text-primary); }
+.portada__adaptacion { max-width: 40em; margin: 14px 0 0; font-size: 0.86em; line-height: 1.5; color: var(--text-secondary); }
 .portada__cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 40px; }
 .portada__cta button { min-height: 2.9em; padding: 0 1.6em; font-size: 1.02em; border-radius: 10px; }
+.portada__progreso { display: grid; gap: 12px; max-width: 34em; margin: 0 0 40px; }
+.portada__barra { display: grid; gap: 6px; }
+.portada__barra-texto { font-size: 0.92em; color: var(--text-secondary); }
+.portada__barra-pista { width: 100%; height: 10px; appearance: none; border: 0; border-radius: 5px; overflow: hidden; background: var(--bg-tertiary, var(--border-color)); }
+.portada__barra-pista::-webkit-progress-bar { background: var(--bg-tertiary, var(--border-color)); }
+.portada__barra-pista::-webkit-progress-value { background: var(--accent); border-radius: 5px; }
+.portada__barra-pista::-moz-progress-bar { background: var(--accent); border-radius: 5px; }
 .portada__rasgos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 0 0 40px; padding: 0; list-style: none; }
 .portada__rasgo { padding: 16px 16px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; }
 .portada__rasgo h3 { margin: 10px 0 4px; font-size: 1em; }

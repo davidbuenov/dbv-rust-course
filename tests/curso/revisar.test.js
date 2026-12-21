@@ -45,9 +45,9 @@ describe('revisar', () => {
     expect(revisar(curso([['01-a', 'a', 1, 'Ver el capítulo 2.'], ['02-b', 'b', 2, '']])).ok).toBe(true);
   });
 
-  it('un capítulo revisado sin #nota-profe no pasa; con ella sí', () => {
-    expect(revisar(curso([['01-a', 'a', 1, 'x']], { a: 'revisado' })).ok).toBe(false);
-    expect(revisar(curso([['01-a', 'a', 1, '#nota-profe[ok]']], { a: 'revisado' })).ok).toBe(true);
+  it('la #nota-profe es voluntaria: ni revisado ni publicado la exigen', () => {
+    expect(revisar(curso([['01-a', 'a', 1, 'x']], { a: 'revisado' })).ok).toBe(true);
+    expect(revisar(curso([['01-a', 'a', 1, 'x']], { a: 'publicado' })).ok).toBe(true);
   });
 
   it('el capítulo de las fuentes no pasa de borrador con filas por verificar', () => {

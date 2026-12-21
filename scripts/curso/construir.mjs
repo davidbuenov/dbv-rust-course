@@ -352,7 +352,8 @@ export function escribirIndice(salida, capitulos, { estados = {}, publicacion = 
   for (const c of capitulos) {
     const estado = estados[c.id] ?? 'borrador';
     const traduccion = traducciones[c.idioma]?.[c.id];
-    const entrada = { id: c.id, titulo: c.titulo, estado, ...(traduccion ? { traduccion } : {}) };
+    const retos = (c.bloques ?? []).filter((b) => b.tipo === 'reto' || b.tipo === 'ejercicio').length; // para la barra de desafíos de la portada
+    const entrada = { id: c.id, titulo: c.titulo, estado, retos, ...(traduccion ? { traduccion } : {}) };
     if (!(publicacion && estado === 'borrador')) (idiomas[c.idioma] ??= []).push(entrada);
   }
   mkdirSync(salida, { recursive: true });

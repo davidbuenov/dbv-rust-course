@@ -61,7 +61,7 @@ El curso adapta y resume material de otros autores, que conserva su licencia:
 | [Inter](https://rsms.me/inter/) (tipografía de los títulos de la teoría, en `curso/comun/fuentes/`) | Rasmus Andersson | SIL OFL 1.1 |
 | [CodeMirror 6](https://codemirror.net/) y [Lezer](https://lezer.codemirror.net/) (editor de código, en `src/vendor/editor.js`) | Marijn Haverbeke y colaboradores | MIT |
 
-El detalle de lo tomado de cada una está en `curso_inicial/capitulos/referencias.typ`.
+El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos. El detalle de lo tomado de cada fuente está en `curso_inicial/capitulos/referencias.typ`, y los avisos de copyright y licencias que exigen esas fuentes, en [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
 
 ## Licencia
 

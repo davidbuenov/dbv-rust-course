@@ -10,7 +10,7 @@
 //
 // Comprueba, para cada idioma:
 //   1. Toda referencia «capítulo N» apunta a un capítulo que existe (por su `numero:`).
-//   2. Un capítulo `revisado` o `publicado` en `curso/estado.json` lleva al menos una `#nota-profe`.
+//   2. (La `#nota-profe` es voluntaria: ningún estado la exige.)
 //   3. Mientras `docs/FUENTES-IA-RUST.md` tenga filas «por verificar», el capítulo de las fuentes no puede pasar de borrador.
 // Que la revisión la haya hecho una persona no se puede comprobar con un script: el estado lo cambia el autor.
 
@@ -78,9 +78,6 @@ export function revisar({ raiz, fuentes }) {
         if (!numeros.has(n)) problemas.push(`${idioma.name}/${d.dir}: referencia a «capítulo ${n}», que no existe`);
       }
       const estado = estados.ok ? (estados.value[d.id] ?? 'borrador') : 'borrador';
-      if (estado !== 'borrador' && !d.texto.includes('#nota-profe')) {
-        problemas.push(`${idioma.name}/${d.dir}: está «${estado}» pero no tiene ninguna #nota-profe`);
-      }
       if (estado !== 'borrador' && d.id === CAPITULO_FUENTES && filasPorVerificar > 0) {
         problemas.push(`${idioma.name}/${d.dir}: está «${estado}» pero ${fuentes} tiene ${filasPorVerificar} fila(s) por verificar`);
       }

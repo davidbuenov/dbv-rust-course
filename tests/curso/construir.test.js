@@ -82,7 +82,7 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
   });
 
   it('escribe el índice de capítulos del idioma (REQ-15)', () => {
-    expect(JSON.parse(leer(salida, 'indice.json'))).toEqual({ idiomas: { es: [{ id: 'ejemplo', titulo: 'Ownership de prueba', estado: 'borrador' }] } });
+    expect(JSON.parse(leer(salida, 'indice.json'))).toEqual({ idiomas: { es: [{ id: 'ejemplo', titulo: 'Ownership de prueba', estado: 'borrador', retos: 2 }] } });
   });
 
   it('todos los glifos que usa una página existen en el conjunto compartido (REQ-03)', () => {
@@ -184,7 +184,7 @@ describe('idiomas (REQ-07)', () => {
     const hecho = construir({ raiz, salida });
     expect(hecho.ok, hecho.error).toBe(true);
     const indice = JSON.parse(leer(salida, 'indice.json'));
-    expect(indice.idiomas.en).toEqual([{ id: 'ejemplo', titulo: 'Ownership (test chapter)', estado: 'borrador' }]);
+    expect(indice.idiomas.en).toEqual([{ id: 'ejemplo', titulo: 'Ownership (test chapter)', estado: 'borrador', retos: 2 }]);
     const ids = (idioma) => JSON.parse(leer(salida, idioma, 'ejemplo/manifest.json')).bloques.map((b) => b.id).filter(Boolean);
     expect(ids('en')).toEqual(ids('es'));
   }, 180_000);

@@ -418,6 +418,30 @@ describe('portada', () => {
     expect(botones).toEqual(['portada.continuar', 'portada.desdeElPrincipio']);
   });
 
+  it('muestra dos barras: temas vistos y desafíos resueltos (REQ-15)', async () => {
+    const progreso = { visitar: () => {}, visitado: () => false, resumen: () => ({ hechos: 0, total: 0 }), instantanea: () => ({ visitados: ['ej'], resueltos: ['r1', 'r2', 'r3'] }) };
+    montar(FICHEROS, progreso, { conPortada: true });
+    await visor.cargarIndice();
+    const barras = [...document.querySelectorAll('.portada__barra progress')];
+    expect(barras.length).toBeGreaterThanOrEqual(1);
+    expect(barras[0].max).toBe(2);
+    expect(barras[0].value).toBe(1);
+  });
+
+  it('al abrir otro capítulo el contenido vuelve al inicio, pero no al repintar el mismo (REQ-15)', async () => {
+    await visor.cargarIndice();
+    const panel = document.createElement('div');
+    panel.className = 'panel-cuerpo';
+    document.body.append(panel);
+    panel.append(document.querySelector('#capitulo'));
+    panel.scrollTo = vi.fn();
+    await visor.abrir('dos');
+    expect(panel.scrollTo).toHaveBeenCalledWith(0, 0);
+    panel.scrollTo.mockClear();
+    await visor.abrir('dos');
+    expect(panel.scrollTo).not.toHaveBeenCalled();
+  });
+
   it('abrirPortada() vuelve a ella desde un capítulo', async () => {
     montar(FICHEROS, undefined, { conPortada: true });
     await visor.cargarIndice();

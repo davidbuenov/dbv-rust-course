@@ -7,6 +7,7 @@
 //
 // Uso:
 //   node scripts/evals/tutor.mjs --proveedor ollama --modelo qwen2.5:3b            (modelo local, sin enviar nada fuera)
+//   node scripts/evals/tutor.mjs --proveedor claude-cli [--modelo sonnet]              (CLI de Claude ya autenticado, sin clave)
 //   ANTHROPIC_API_KEY=… node scripts/evals/tutor.mjs --proveedor anthropic --modelo <modelo>
 //   Opciones: --casos evals/tutor/casos.json  --caso <id>  --repeticiones 3  --salida resultado.json
 //
@@ -82,8 +83,22 @@ export async function llamar(proveedor, modelo, mensajes) {
     if (!r.ok) throw new Error(`Anthropic respondió ${r.status}`);
     const json = await r.json();
     respuesta = { texto: (json.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(''), herramientas: (json.content ?? []).filter((b) => b.type === 'tool_use').map((b) => b.name) };
+  } else if (proveedor === 'claude-cli') {
+    // Usa el CLI `claude` ya autenticado (suscripción): no hace falta clave de API. Sin herramientas, sin sesión
+    // guardada y sin ajustes de usuario, desde una carpeta vacía, para que solo cuente el prompt del tutor.
+    const sistema = mensajes.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
+    const conversacion = mensajes.filter((m) => m.role !== 'system').map((m) => `${m.role === 'user' ? 'Alumno' : 'Tutor'}: ${m.content}`).join('\n\n');
+    const dir = mkdtempSync(join(tmpdir(), 'eval-tutor-cli-'));
+    try {
+      const args = ['-p', '--system-prompt', sistema, '--tools', '', '--no-session-persistence', '--disable-slash-commands', '--setting-sources', '', '--strict-mcp-config', ...(modelo ? ['--model', modelo] : [])];
+      const r = spawnSync('claude', args, { input: `${conversacion}\n\nResponde ahora como el Tutor.`, encoding: 'utf8', cwd: dir, timeout: 180000 });
+      if (r.status !== 0) throw new Error(`claude terminó con ${r.status ?? r.error?.message}: ${(r.stderr ?? '').slice(0, 200)}`);
+      respuesta = { texto: r.stdout.trim(), herramientas: [] };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   } else {
-    throw new Error(`proveedor desconocido: ${proveedor} (usa ollama o anthropic)`);
+    throw new Error(`proveedor desconocido: ${proveedor} (usa ollama, anthropic o claude-cli)`);
   }
   return respuesta;
 }

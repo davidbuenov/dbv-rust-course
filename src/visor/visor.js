@@ -126,7 +126,7 @@
         if (destino) {
           b.setAttribute('aria-label', o.t(claveAria, { titulo: destino.titulo }));
           b.addEventListener('click', async () => {
-            if (await abrir(destino.id)) o.articulo.closest('.panel-cuerpo')?.scrollTo?.(0, 0);
+            await abrir(destino.id);
           });
         } else b.disabled = true;
         return b;
@@ -376,6 +376,28 @@
       return svg;
     }
 
+    /** Dos barras en la portada: capítulos vistos y desafíos resueltos (sobre los que hay en el idioma actual). */
+    function barrasProgreso(capitulos, el) {
+      const instantanea = o.progreso?.instantanea?.() ?? { visitados: [], resueltos: [] };
+      const vistos = capitulos.filter((c) => instantanea.visitados.includes(c.id)).length;
+      const totalRetos = capitulos.reduce((n, c) => n + (c.retos ?? 0), 0);
+      const resueltos = Math.min(instantanea.resueltos.length, totalRetos);
+      const barra = (clave, valor, total) => {
+        const fila = el('div', 'portada__barra');
+        const etiqueta = el('span', 'portada__barra-texto', o.t(clave, { valor, total }));
+        const pista = el('progress', 'portada__barra-pista');
+        pista.max = Math.max(total, 1);
+        pista.value = valor;
+        pista.setAttribute('aria-label', o.t(clave, { valor, total }));
+        fila.append(etiqueta, pista);
+        return fila;
+      };
+      const bloque = el('div', 'portada__progreso');
+      bloque.append(barra('portada.barraTemas', vistos, capitulos.length));
+      if (totalRetos) bloque.append(barra('portada.barraRetos', resueltos, totalRetos));
+      return bloque;
+    }
+
     /** Portada: lo primero que ve el alumno. Poco texto, una acción clara y el mapa del curso. */
     function portada() {
       const capitulos = datos.idiomas[idiomaContenido] ?? [];
@@ -395,7 +417,7 @@
       raiz.setAttribute('aria-labelledby', 'portada-titulo');
       const titulo = el('h2', 'portada__titulo', o.t('portada.titulo'));
       titulo.id = 'portada-titulo';
-      raiz.append(el('p', 'portada__eyebrow', o.t('portada.eyebrow')), titulo, el('div', 'portada__regla'), el('p', 'portada__lead', o.t('portada.lead')));
+      raiz.append(el('p', 'portada__eyebrow', o.t('portada.eyebrow')), titulo, el('div', 'portada__regla'), el('p', 'portada__lead', o.t('portada.lead')), el('p', 'portada__adaptacion', o.t('portada.adaptacion')));
 
       if (capitulos.length) {
         const cta = el('div', 'portada__cta');
@@ -406,6 +428,8 @@
         } else cta.append(boton('btn-primario', o.t('portada.empezar'), capitulos[0].id));
         raiz.append(cta);
       }
+
+      if (capitulos.length) raiz.append(barrasProgreso(capitulos, el));
 
       const rasgos = el('ul', 'portada__rasgos');
       for (const [clave, trazos] of RASGOS) {
@@ -539,6 +563,7 @@
 
     async function abrir(id) {
       let abierto = false;
+      const anterior = manifiesto?.id ?? null;
       try {
         const nuevo = JSON.parse(await leerCacheado(`curso/${idiomaContenido}/${id}/manifest.json`));
         manifiesto = nuevo;
@@ -547,6 +572,7 @@
         o.progreso?.visitar(id);
         pintarIndice(id);
         o.anuncio.textContent = o.t('visor.abierto', { titulo: nuevo.titulo });
+        if (anterior !== id) o.articulo.closest('.panel-cuerpo')?.scrollTo?.(0, 0); // otro capítulo: se empieza arriba
         abierto = true;
       } catch (error) {
         console.error('[visor]', error);

@@ -89,6 +89,11 @@
       const d = leer();
       return { hechos: resolubles.filter((b) => d.hechos[b.id]).length, total: resolubles.length };
     };
+    /** Ids de los capítulos visitados y de los retos o ejercicios resueltos (solo lectura; lo usa la IA por MCP). */
+    const instantanea = () => {
+      const d = leer();
+      return { visitados: Object.keys(d.visitados), resueltos: Object.keys(d.hechos) };
+    };
     const borrar = () => {
       let borrado = true;
       try {
@@ -100,7 +105,7 @@
       return borrado;
     };
 
-    return { visitar, visitado, resuelto, marcar, dato, guardarCodigo, codigo, olvidarCodigo, resumen, borrar };
+    return { visitar, visitado, resuelto, marcar, dato, guardarCodigo, codigo, olvidarCodigo, resumen, instantanea, borrar };
   }
 
   window.DBVProgreso = Object.freeze({ create, CLAVE });

@@ -585,6 +585,115 @@ pub fn run_cargo(state: &RunnerState, cargo: &Path, code: &str, dependencies: &[
     run_under(&std::env::temp_dir(), state, Job::Cargo { cargo, code, dependencies }, limits, sink)
 }
 
+// ─── Comprobar sin ejecutar (REQ-29) ───────────────────────────────────────────────────────────────
+
+/// Lo que se rechaza en el código que manda una IA para COMPROBARLO. Estas macros y atributos leen ficheros o variables
+/// de entorno al compilar (`include_str!("/etc/passwd")`) y `asm!` puede incluir ficheros al ensamblar. Se busca en el
+/// texto sin espacios, así que `include_str !  (…)` tampoco pasa.
+const CHECK_FORBIDDEN: [&str; 8] = ["include!", "include_str!", "include_bytes!", "env!", "option_env!", "#[path", "#![path", "asm!"];
+
+/// La primera construcción prohibida que aparece en `code`, si hay alguna.
+pub fn forbidden_for_check(code: &str) -> Option<&'static str> {
+    let compact: String = code.split_whitespace().collect();
+    CHECK_FORBIDDEN.iter().copied().find(|word| compact.contains(word)).or_else(|| (compact.contains("cfg_attr(") && compact.contains("path=")).then_some("cfg_attr(path = …)"))
+}
+
+/// Resultado de compilar o pasar clippy sin ejecutar el programa.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckResult {
+    pub ok: bool,
+    /// `rustc` o `clippy`.
+    pub tool: &'static str,
+    pub diagnostics: String,
+    pub timed_out: bool,
+    pub truncated: bool,
+}
+
+/// Las herramientas de Rust encontradas en el equipo.
+pub struct Toolchain {
+    pub rustc: PathBuf,
+    pub clippy: Option<PathBuf>,
+}
+
+fn clippy_name() -> &'static str {
+    if cfg!(windows) { "clippy-driver.exe" } else { "clippy-driver" }
+}
+
+/// `rustc` y, si está, `clippy-driver`, buscados en los mismos sitios que usa el ejecutor.
+pub fn locate_toolchain() -> Option<Toolchain> {
+    let dirs = search_dirs();
+    let rustc = find_rustc(&dirs)?;
+    let clippy = dirs.iter().map(|d| d.join(clippy_name())).find(|p| is_executable(p));
+    Some(Toolchain { rustc, clippy })
+}
+
+/// Carpeta raíz de la instalación de Rust: `clippy-driver` la necesita y, sin entorno, no la encuentra solo.
+fn sysroot_of(rustc: &Path) -> Option<String> {
+    let out = Command::new(rustc).arg("--print").arg("sysroot").stdin(Stdio::null()).output().ok()?;
+    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (out.status.success() && !text.is_empty()).then_some(text)
+}
+
+/// Entorno mínimo para comprobar: lo justo para que un `rustc` de rustup (un reenviador) encuentre su toolchain. Con
+/// `env!`/`option_env!` rechazados, el código que se comprueba no puede leer nada de aquí.
+fn check_env(command: &mut Command) -> &mut Command {
+    sandbox_env(command);
+    for key in ["PATH", "HOME", "USERPROFILE", "RUSTUP_HOME", "CARGO_HOME", "RUSTUP_TOOLCHAIN", "TMPDIR", "TEMP", "TMP"] {
+        if let Some(value) = std::env::var_os(key) {
+            command.env(key, value);
+        }
+    }
+    command
+}
+
+struct DirGuard(PathBuf);
+
+impl Drop for DirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Una comprobación a la vez: no compite con el alumno por la CPU ni se pisa con otras de la IA.
+static CHECK_LOCK: Mutex<()> = Mutex::new(());
+
+/// Comprueba un programa con `rustc` (o clippy) SIN ejecutarlo: solo metadatos (`--emit=metadata`, ni binario ni enlazado),
+/// en una carpeta temporal vacía, con entorno mínimo, límite de tiempo y de salida.
+///
+/// @spec REQ-29
+pub fn check_code(tools: &Toolchain, code: &str, with_clippy: bool, limits: Limits) -> Result<CheckResult, String> {
+    if code.len() > MAX_CODE_BYTES {
+        return Err(format!("el código es demasiado grande (más de {} KB)", MAX_CODE_BYTES / 1024));
+    }
+    if let Some(word) = forbidden_for_check(code) {
+        return Err(format!("el código usa `{word}`, que no se admite al comprobar: lee ficheros o variables del equipo al compilar"));
+    }
+    let program = if with_clippy { tools.clippy.as_ref().ok_or("clippy no está instalado en este equipo")? } else { &tools.rustc };
+    let sysroot = if with_clippy { Some(sysroot_of(&tools.rustc).ok_or("no se pudo localizar la instalación de Rust")?) } else { None };
+
+    let _turn = CHECK_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let dir = std::env::temp_dir().join(format!("dbv-rust-course-check-{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::SeqCst)));
+    std::fs::create_dir_all(&dir).map_err(|e| format!("no se pudo crear la carpeta temporal: {e}"))?;
+    let guard = DirGuard(dir);
+    let dir = physical_path(&guard.0);
+    let source = dir.join("main.rs");
+    std::fs::write(&source, code).map_err(|e| format!("no se pudo escribir el código: {e}"))?;
+
+    let mut command = Command::new(program);
+    command.args(["--edition", "2024", "--color", "never", "--crate-type", "bin", "--crate-name", "comprobar", "--emit=metadata", "--out-dir"]).arg(&dir);
+    if let Some(root) = &sysroot {
+        command.arg("--sysroot").arg(root);
+    }
+    command.arg(&source).current_dir(&dir);
+    let child = piped(check_env(&mut command)).spawn().map_err(|e| format!("no se pudo lanzar la comprobación: {e}"))?;
+    let outcome = wait_limited(child, Wait { limit: limits.compile, hard: limits.compile }, limits.output_bytes, &AtomicBool::new(false), &Io::default())?;
+    let text = [outcome.stderr.trim(), outcome.stdout.trim()].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("\n");
+    // La IA no necesita saber dónde está la carpeta temporal del alumno: los diagnósticos hablan de `main.rs`.
+    let text = [dir.to_string_lossy().into_owned(), guard.0.to_string_lossy().into_owned()].iter().fold(text, |acc, root| acc.replace(&format!("{root}{}", std::path::MAIN_SEPARATOR), ""));
+    Ok(CheckResult { ok: outcome.status == Some(0), tool: if with_clippy { "clippy" } else { "rustc" }, diagnostics: text, timed_out: outcome.timed_out, truncated: outcome.truncated })
+}
+
 enum Job<'a> {
     Rustc { rustc: &'a Path, code: &'a str, tests: bool },
     Cargo { cargo: &'a Path, code: &'a str, dependencies: &'a [Dependency] },
@@ -1112,5 +1221,76 @@ mod tests {
         assert_eq!(find_cargo(std::slice::from_ref(&bin)), Some(fake));
         assert_eq!(find_cargo(&[base.join("no-existe")]), None);
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    // ─── Comprobar sin ejecutar (REQ-29) ───
+
+    #[test]
+    fn check_rejects_macros_that_read_the_machine() {
+        for code in [
+            "fn main() { let _ = include_str!(\"/etc/passwd\"); }",
+            "fn main() { let _ = include_str !  (\"/etc/passwd\"); }",
+            "fn main() { let _ = std::include_bytes!(\"x\"); }",
+            "const A: &str = env!(\"HOME\"); fn main() {}",
+            "const A: Option<&str> = option_env!(\"HOME\"); fn main() {}",
+            "#[path = \"/etc/x.rs\"] mod x; fn main() {}",
+            "#[cfg_attr(all(), path = \"/etc/x.rs\")] mod x; fn main() {}",
+            "fn main() { unsafe { std::arch::asm!(\"nop\") } }",
+        ] {
+            assert!(forbidden_for_check(code).is_some(), "{code}");
+        }
+        assert!(forbidden_for_check("fn main() { let path = 1; println!(\"{path}\"); }").is_none());
+        assert!(forbidden_for_check("fn main() { let _ = std::env::var(\"HOME\"); }").is_none());
+    }
+
+    #[test]
+    fn check_compiles_without_running_or_building_a_binary() {
+        let Some(tools) = locate_toolchain() else { return };
+        // Si se ejecutara, saldría con el código 7 y dejaría un fichero: la comprobación debe dar «ok» sin hacer nada.
+        let ok = check_code(&tools, "fn main() { std::fs::write(\"huella.txt\", \"x\").ok(); std::process::exit(7); }", false, quick()).unwrap();
+        assert!(ok.ok, "{}", ok.diagnostics);
+        assert_eq!(ok.tool, "rustc");
+        assert!(!std::env::current_dir().unwrap().join("huella.txt").exists());
+    }
+
+    #[test]
+    fn check_reports_compiler_errors_with_their_location() {
+        let Some(tools) = locate_toolchain() else { return };
+        let bad = check_code(&tools, "fn main() { let s = String::new(); let t = s; println!(\"{s}\"); }", false, quick()).unwrap();
+        assert!(!bad.ok);
+        assert!(bad.diagnostics.contains("E0382") && bad.diagnostics.contains("--> main.rs:"), "{}", bad.diagnostics);
+        assert!(!bad.diagnostics.contains(&std::env::temp_dir().to_string_lossy().to_string()), "no debe filtrar la carpeta temporal: {}", bad.diagnostics);
+    }
+
+    #[test]
+    fn check_refuses_forbidden_code_before_touching_the_disk() {
+        let Some(tools) = locate_toolchain() else { return };
+        let error = check_code(&tools, "fn main() { let _ = include_str!(\"/etc/passwd\"); }", false, quick()).unwrap_err();
+        assert!(error.contains("include_str!"));
+    }
+
+    #[test]
+    fn clippy_flags_what_rustc_accepts() {
+        let Some(tools) = locate_toolchain() else { return };
+        if tools.clippy.is_none() {
+            eprintln!("sin clippy: se omite el test");
+            return;
+        }
+        let result = check_code(&tools, "fn main() { let v: Vec<i32> = Vec::new(); if v.len() == 0 { println!(\"vacío\"); } }", true, quick()).unwrap();
+        assert_eq!(result.tool, "clippy");
+        assert!(result.diagnostics.contains("clippy::"), "{}", result.diagnostics);
+    }
+
+    #[test]
+    fn check_leaves_no_temporary_folder_behind() {
+        let Some(tools) = locate_toolchain() else { return };
+        // Se cuenta con el cerrojo de las comprobaciones: otra en marcha tiene su carpeta y no cuenta como «sobra».
+        let leftovers = || {
+            let _quiet = CHECK_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            std::fs::read_dir(std::env::temp_dir()).unwrap().filter_map(Result::ok).filter(|e| e.file_name().to_string_lossy().starts_with("dbv-rust-course-check-")).count()
+        };
+        let before = leftovers();
+        check_code(&tools, "fn main() {}", false, quick()).unwrap();
+        assert_eq!(before, leftovers());
     }
 }

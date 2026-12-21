@@ -350,3 +350,24 @@ node scripts/sync-ai.mjs --check .   # la guía y los ficheros canónicos siguen
 ---
 
 > Esta guía describe la IA de la plantilla (`template-v0.3.0`, basada en `dbv-md-reader` 0.18.0). La ayuda dentro de la aplicación (**?** → *Asistente de IA*) resume lo esencial; la especificación completa está en [`RF-90`–`RF-96` de SPECIFICATIONS.md](../dbv-specs-ops/docs/SPECIFICATIONS.md).
+
+## Las herramientas de la app para la IA (REQ-29)
+
+Con un **agente** conectado (Claude Code, Gemini CLI, Antigravity…), la IA no se limita a contestar con texto: la app le presta un servidor MCP propio, **sin que tengas que configurar nada**. Así puede, por ejemplo, llevarte al capítulo que le pidas («muéstrame el tema de ownership») o poner un programa de ejemplo en tu editor («un programa que escriba los 10 primeros números primos»).
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `listar_capitulos`, `buscar_en_curso`, `abrir_capitulo` | Ver los capítulos, buscar en su texto y abrir uno en el visor |
+| `abrir_glosario`, `abrir_ejercicio`, `abrir_reto` | Buscar un término, abrir un ejercicio en el editor o llevarte a un reto |
+| `mostrar_en_editor`, `preparar_ejecucion` | Poner un programa en tu editor. **No lo ejecuta**: `preparar_ejecucion` solo deja el foco en «Ejecutar» |
+| `estado_editor`, `capitulo_abierto`, `mi_progreso` | Solo lectura: tu código y su última salida, el capítulo abierto y lo que llevas hecho |
+| `compilar`, `revisar_con_clippy` | Comprobar un programa **sin ejecutarlo** (solo tipos y préstamos; sin binario) |
+
+### Qué no puede hacer, y por qué
+
+- **Ejecutar código.** Ninguna herramienta lanza el ejecutor: solo tú pulsas «Ejecutar», después de leerlo. El código que llega de la IA lleva un aviso «propuesto por la IA» y, si toca archivos, la red, otros programas, el entorno o usa `unsafe`, la app te pide confirmación la primera vez. **Es un aviso, no un aislamiento:** el código se ejecuta con tus permisos, como cualquier otro del curso. Lee lo que ejecutas.
+- **Pisar tu código.** Si tienes cambios en el editor, te pregunta antes de sustituirlos.
+- **Leer o escribir ficheros, o recibir rutas.** Las herramientas solo aceptan identificadores del curso, texto corto y código con tope de tamaño (64 KB).
+- **Comprobar código que lee tu equipo al compilar.** `compilar` y `revisar_con_clippy` rechazan `include_str!`, `include_bytes!`, `include!`, `env!`, `option_env!`, `#[path]` y `asm!`, y trabajan en una carpeta temporal vacía con un entorno mínimo.
+
+Cómo está hecho: el agente lanza este mismo ejecutable con `--mcp` (un servidor por la entrada y salida estándar, sin puerto de red) y este habla con la ventana por un socket local (en Windows, una tubería con nombre) protegido con un testigo aleatorio que cambia en cada arranque. Si la app no está abierta, las herramientas lo dicen. Con una IA por API (sin agente) no hay herramientas: es un tutor de solo texto.

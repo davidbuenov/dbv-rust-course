@@ -1,0 +1,175 @@
+// =============================================================================
+// dbv-rust-course — Herramientas MCP en la ventana (REQ-29)
+// Copyright (c) 2026 David Bueno Vallejo
+// Licensed under the MIT License. See LICENSE for details.
+// Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+// =============================================================================
+//
+// El servidor MCP de la app (Rust, `mcp.rs`) le pasa a la ventana lo que el agente de IA pide por el evento
+// `mcp-request {id, tool, args}`; este módulo lo hace sobre el visor, el editor y el progreso y contesta con el comando
+// `mcp_reply`. Rust ya validó la herramienta y los argumentos (identificadores, texto y código con tope), pero aquí se
+// vuelve a comprobar que lo pedido existe: un identificador válido no es un capítulo real.
+//
+// Reglas (REQ-29):
+//   · Nada de aquí ejecuta código: mostrar o preparar un programa solo lo deja en el editor. Ejecuta el alumno.
+//   · El código del alumno no se pisa sin preguntarle (`practica.hayCambios`).
+//   · Las peticiones se atienden de una en una: dos diálogos a la vez no tienen sentido.
+//   · Todo lo que se devuelve al agente va acotado (salida del programa, extractos).
+//
+// IIFE y script clásico (NATIVE_DESKTOP_APPS.md §3). Expone `window.DBVMcp`.
+//
+// @spec REQ-29
+
+(function () {
+  'use strict';
+
+  const MAX_SALIDA = 6000;
+  const MAX_CODIGO = 20000;
+
+  const final = (texto, max) => (texto.length > max ? `…${texto.slice(texto.length - max)}` : texto);
+  const inicio = (texto, max) => (texto.length > max ? `${texto.slice(0, max)}…` : texto);
+
+  /**
+   * @param {object} o
+   * @param {{capitulos: Function, capituloAbierto: Function, abrir: Function, buscarEnCurso: Function, bloquePorId: Function, buscarGlosario: Function}} o.visor
+   * @param {{estado: Function, hayCambios: Function, abrir: Function, mostrar: Function, enfocarEjecutar?: Function}} o.practica
+   * @param {{instantanea: Function}} o.progreso
+   * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
+   * @param {(id: string) => void} o.mostrarPanel  hace visible un panel (`indice`, `contenido`, `practica`)
+   * @param {(texto: string) => void} o.aviso
+   * @param {(clave: string, vars?: object) => string} o.t
+   */
+  function create(o) {
+    let contador = 0;
+    const ids = () => o.visor.capitulos().map((c) => c.id);
+
+    async function mostrarCodigo(titulo, codigo, preparar) {
+      let resultado;
+      const aSustituir = o.practica.hayCambios();
+      const eleccion = aSustituir
+        ? await o.confirmar({
+          title: o.t('mcp.sustituirTitulo'),
+          text: o.t('mcp.sustituirTexto', { titulo }),
+          choices: [
+            { key: 'cancel', label: o.t('mcp.conservar') },
+            { key: 'ok', label: o.t('mcp.sustituir'), tone: 'danger' },
+          ],
+        })
+        : 'ok';
+      if (eleccion === 'ok') {
+        contador += 1;
+        await o.practica.abrir({ id: `ia-${contador}-${Date.now().toString(36)}`, titulo, codigo, origen: 'ia' });
+        o.mostrarPanel('practica');
+        if (preparar) o.practica.enfocarEjecutar?.();
+        o.aviso(o.t('mcp.codigoRecibido', { titulo }));
+        resultado = { mostrado: true, ejecutado: false, nota: 'El programa está en el editor del alumno. NO se ha ejecutado: solo el alumno pulsa «Ejecutar» después de revisarlo.' };
+      } else resultado = { mostrado: false, motivo: 'El alumno prefirió conservar su código actual.' };
+      return resultado;
+    }
+
+    async function abrirCapitulo(id) {
+      const abierto = ids().includes(id) ? await o.visor.abrir(id) : false;
+      if (abierto) o.mostrarPanel('contenido');
+      return abierto;
+    }
+
+    /** Cada herramienta de interfaz: recibe los argumentos ya validados por Rust y devuelve algo serializable. */
+    const herramientas = {
+      async listar_capitulos() {
+        const { visitados } = o.progreso.instantanea();
+        return { capitulos: o.visor.capitulos().map((c) => ({ ...c, visitado: visitados.includes(c.id) })) };
+      },
+
+      async buscar_en_curso({ consulta }) {
+        return { resultados: await o.visor.buscarEnCurso(consulta) };
+      },
+
+      async abrir_capitulo({ id }) {
+        const abierto = await abrirCapitulo(id);
+        return abierto ? { abierto: true, id } : { abierto: false, motivo: 'No existe ese capítulo.', capitulos_validos: ids() };
+      },
+
+      async abrir_glosario({ termino }) {
+        o.mostrarPanel('indice');
+        return { resultados: (await o.visor.buscarGlosario(termino)).slice(0, 8) };
+      },
+
+      async abrir_ejercicio({ id }) {
+        const hallado = await o.visor.bloquePorId(id, 'ejercicio');
+        let resultado = { abierto: false, motivo: 'No existe ese ejercicio.' };
+        if (hallado && (await abrirCapitulo(hallado.capitulo.id))) {
+          const { bloque } = hallado;
+          await o.practica.abrir({ id: bloque.id, titulo: bloque.titulo || bloque.enunciado, codigo: bloque.inicial, tests: bloque.tests });
+          o.mostrarPanel('practica');
+          resultado = { abierto: true, capitulo: hallado.capitulo.id, titulo: bloque.titulo };
+        }
+        return resultado;
+      },
+
+      async abrir_reto({ id }) {
+        const hallado = await o.visor.bloquePorId(id, 'reto');
+        let resultado = { abierto: false, motivo: 'No existe ese reto.' };
+        if (hallado && (await abrirCapitulo(hallado.capitulo.id))) {
+          const tarjeta = [...document.querySelectorAll('[data-id]')].find((n) => n.dataset.id === id);
+          tarjeta?.scrollIntoView?.({ block: 'center' });
+          resultado = { abierto: true, capitulo: hallado.capitulo.id };
+        }
+        return resultado;
+      },
+
+      mostrar_en_editor: ({ titulo, codigo }) => mostrarCodigo(titulo, codigo, false),
+      preparar_ejecucion: ({ titulo, codigo }) => mostrarCodigo(titulo, codigo, true),
+
+      async estado_editor() {
+        const e = o.practica.estado();
+        return e
+          ? { abierto: true, titulo: e.titulo, es_ejercicio: e.tests, codigo: inicio(e.codigo, MAX_CODIGO), salida_ultima_ejecucion: final(e.consola, MAX_SALIDA) }
+          : { abierto: false, nota: 'El alumno no tiene ningún código abierto en el editor.' };
+      },
+
+      async capitulo_abierto() {
+        return o.visor.capituloAbierto() ?? { abierto: false, nota: 'El alumno está en la portada.' };
+      },
+
+      async mi_progreso() {
+        const { visitados, resueltos } = o.progreso.instantanea();
+        const capitulos = o.visor.capitulos();
+        return {
+          capitulos_visitados: capitulos.filter((c) => visitados.includes(c.id)).map((c) => c.id),
+          capitulos_sin_visitar: capitulos.filter((c) => !visitados.includes(c.id)).map((c) => c.id),
+          retos_y_ejercicios_resueltos: resueltos,
+        };
+      },
+    };
+
+    /** Atiende una petición: devuelve lo que se manda de vuelta a Rust. */
+    async function atender(tool, args) {
+      let respuesta;
+      const herramienta = Object.hasOwn(herramientas, tool) ? herramientas[tool] : null;
+      if (!herramienta) respuesta = { error: `herramienta no disponible en la ventana: ${tool}` };
+      else {
+        try {
+          respuesta = await herramienta(args ?? {});
+        } catch (error) {
+          respuesta = { error: String(error?.message ?? error) };
+        }
+      }
+      return respuesta;
+    }
+
+    let cola = Promise.resolve();
+
+    /** Conecta con los eventos de Rust. @param {{escuchar: Function, responder: Function}} canal */
+    function conectar(canal) {
+      canal.escuchar('mcp-request', ({ payload }) => {
+        const { id, tool, args } = payload ?? {};
+        // De una en una: si un diálogo está abierto, la siguiente petición espera a que el alumno decida.
+        cola = cola.then(async () => canal.responder(id, await atender(tool, args))).catch((error) => console.error('[mcp]', error));
+      });
+    }
+
+    return { atender, conectar };
+  }
+
+  window.DBVMcp = { create };
+})();

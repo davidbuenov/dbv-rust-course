@@ -33,7 +33,11 @@ keyring = "4"
 # Cliente HTTP bloqueante para los modelos locales y de nube.
 ureq = { version = "3", features = ["json"] }
 # Solo el canal `oneshot` y los temporizadores de la sesión ACP; sin runtime propio.
-tokio = { version = "1", features = ["sync", "time"] }
+tokio = { version = "1", features = ["sync", "time", "net", "io-util", "rt"] }
+# Testigo aleatorio del canal local con el servidor MCP (REQ-29).
+getrandom = "0.3"
+# SDK de MCP: el mismo que usa dbv-typst-editor, para que todas las apps DBV sigan el mismo modelo (REQ-29).
+rmcp = { version = "3.5.0", features = ["server", "transport-io", "macros", "schemars"] }
 # Listar y buscar ficheros de la carpeta de trabajo y la foto de restauración de los agentes.
 walkdir = "2.5"
 # Imágenes adjuntas a la conversación: los proveedores y ACP las piden en base64.

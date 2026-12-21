@@ -138,9 +138,14 @@
       vacio.textContent = o.t('practica.vacio');
       const contenido = document.createElement('div');
       contenido.className = 'practica-contenido';
-      contenido.append(donde, crates, host, acciones, programa, estado, consola, entrada);
+      // Código que propone la IA (REQ-29): se dice quién lo escribió y que hay que leerlo antes de ejecutarlo.
+      const avisoIA = document.createElement('p');
+      avisoIA.className = 'practica-aviso-ia hidden';
+      avisoIA.setAttribute('role', 'note');
+      avisoIA.textContent = o.t('practica.avisoIA');
+      contenido.append(donde, crates, avisoIA, host, acciones, programa, estado, consola, entrada);
       o.panel.replaceChildren(cabecera, vacio, contenido);
-      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates };
+      refs = { titulo, cerrar, donde, avisoIA, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates };
       entrada.addEventListener('submit', (e) => {
         e.preventDefault();
         enviarLinea();
@@ -270,9 +275,31 @@
       return [salida, error, detalle].filter((parte) => parte.trim()).join('\n').trimEnd();
     }
 
+    /** Los riesgos del código de la IA que el alumno aún no ha visto (REQ-29); vacío si no es de la IA o ya los aceptó. */
+    function riesgosSinAvisar() {
+      return actual?.origenIA && !actual.avisado ? (window.DBVRiesgos?.detectar(componer()) ?? []) : [];
+    }
+
+    /** Un código de la IA que toca archivos, red, procesos, entorno o `unsafe` pide confirmación la primera vez. */
+    async function aceptaRiesgos(riesgos) {
+      const eleccion = await o.confirmar({
+        title: o.t('practica.riesgosTitulo'),
+        text: `${o.t('practica.riesgosTexto')} ${riesgos.map((r) => o.t(`practica.riesgo.${r}`)).join(' · ')}`,
+        choices: [
+          { key: 'cancel', label: o.t('practica.cancelar') },
+          { key: 'ok', label: o.t('practica.ejecutarIgual'), tone: 'danger' },
+        ],
+      });
+      if (eleccion === 'ok' && actual) actual.avisado = true;
+      return eleccion === 'ok';
+    }
+
     async function lanzar() {
       let result = false;
-      if (editor && actual && ejecucion === 0 && o.donde()) {
+      // Sin riesgos no se espera nada: la ejecución empieza en el mismo instante que antes.
+      const riesgos = editor && actual && ejecucion === 0 && o.donde() ? riesgosSinAvisar() : [];
+      const permitido = riesgos.length ? await aceptaRiesgos(riesgos) : true;
+      if (permitido && editor && actual && ejecucion === 0 && o.donde()) {
         contador += 1;
         const mia = contador;
         ejecucion = mia;
@@ -346,7 +373,7 @@
     }
 
     /** Abre un código. Si es el mismo que ya estaba, conserva lo que el alumno haya escrito. */
-    async function abrir({ id, titulo, codigo, tests = '', dependencias = [] }) {
+    async function abrir({ id, titulo, codigo, tests = '', dependencias = [], origen = '' }) {
       if (!refs) montarDom();
       o.panel.classList.remove('hidden');
       refs.titulo.textContent = titulo;
@@ -354,16 +381,18 @@
       refs.contenido.classList.remove('hidden');
       if (!actual || actual.id !== id) {
         await parar();
-        actual = { id, titulo, inicial: codigo, tests, dependencias };
+        actual = { id, titulo, inicial: codigo, tests, dependencias, origenIA: origen === 'ia', avisado: false };
+        refs.avisoIA.classList.toggle('hidden', !actual.origenIA);
         const lista = dependencias.map((d) => `${d.name} ${d.version}`).join(', ');
         refs.crates.textContent = lista ? o.t('practica.usaCrates', { crates: lista }) : '';
         refs.crates.classList.toggle('hidden', !lista);
         const mio = actual;
-        const empezar = o.codigoGuardado?.(id) ?? codigo;
+        const empezar = actual.origenIA ? codigo : (o.codigoGuardado?.(id) ?? codigo);
         escribir('');
         refs.estado.textContent = '';
         const alCambiar = (texto) => {
-          if (actual === mio && texto !== mio.inicial) o.guardarCodigo?.(mio.id, texto);
+          // El código de la IA no se guarda: cada vez que la IA muestra uno es un id nuevo y se acumularían.
+          if (actual === mio && !mio.origenIA && texto !== mio.inicial) o.guardarCodigo?.(mio.id, texto);
           if (actual === mio && !refs.programa.classList.contains('hidden')) pintarContexto();
         };
         if (editor) editor.poner(empezar);
@@ -392,7 +421,13 @@
       return actual && editor ? { id: actual.id, titulo: actual.titulo, codigo: editor.obtener(), consola: refs?.consola.textContent ?? '', tests: Boolean(actual.tests) } : null;
     }
 
-    return { estado, abrir, mostrar, alternarContexto, contexto: () => (actual ? componer() : null), visible: () => !o.panel.classList.contains('hidden'), ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
+    /** ¿Tiene el alumno cambios que se perderían al sustituir el código abierto? */
+    const hayCambios = () => Boolean(actual && editor && editor.obtener() !== actual.inicial);
+
+    /** Lleva el foco al botón «Ejecutar» (la IA deja el programa preparado, pero no lo ejecuta). */
+    const enfocarEjecutar = () => refs?.ejecutar.focus();
+
+    return { estado, hayCambios, enfocarEjecutar, abrir, mostrar, alternarContexto, contexto: () => (actual ? componer() : null), visible: () => !o.panel.classList.contains('hidden'), ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
   }
 
   window.DBVPractica = { create };

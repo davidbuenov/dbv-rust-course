@@ -100,6 +100,63 @@ describe('sanitizar', () => {
   });
 });
 
+describe('visor (lo que la IA consulta, REQ-29)', () => {
+  const textoTeoria = (titulo, cuerpo) => `<h2>${titulo}</h2><p>${cuerpo}</p>`;
+  const ficheros = () => ({
+    ...FICHEROS,
+    'curso/indice.json': JSON.stringify({ idiomas: { es: [{ id: 'ej', titulo: 'Ejemplo', estado: 'revisado' }, { id: 'dos', titulo: 'Propiedad' }] } }),
+    'curso/es/ej/manifest.json': JSON.stringify({ ...MANIFIESTO, bloques: [{ tipo: 'teoria', pagina: 1, alternativa: textoTeoria('Variables', 'Una variable es inmutable por defecto.') + textoTeoria('Préstamos', 'Una referencia mutable es exclusiva: no puede haber otra a la vez.') }, { tipo: 'reto', id: 'ej-r1', modalidad: 'predecir', enunciado: '¿Compila?' }, { tipo: 'ejercicio', id: 'ej-e1', titulo: 'Arregla', inicial: 'fn main() {}', tests: '' }] }),
+    'curso/es/dos/manifest.json': JSON.stringify({ ...MANIFIESTO, id: 'dos', titulo: 'Propiedad', bloques: [{ tipo: 'teoria', pagina: 1, alternativa: textoTeoria('Mover', 'El valor se mueve y el dueño anterior ya no puede usarlo.') }] }),
+    'curso/es/glosario.json': JSON.stringify({ terminos: [{ id: 'dueno', nombre: 'dueño', alias: ['owner'], definicion: 'Quien libera el valor.', capitulo: 'dos', capituloTitulo: 'Propiedad' }] }),
+  });
+
+  it('lista los capítulos con su estado y dice cuál está abierto', async () => {
+    montar(ficheros());
+    await visor.cargarIndice();
+    expect(visor.capitulos()).toEqual([{ id: 'ej', titulo: 'Ejemplo', estado: 'revisado' }, { id: 'dos', titulo: 'Propiedad', estado: 'borrador' }]);
+    expect(visor.capituloAbierto()).toEqual({ id: 'ej', titulo: 'Ejemplo' });
+    visor.abrirPortada();
+    expect(visor.capituloAbierto()).toBeNull();
+  });
+
+  it('busca en el texto de los capítulos, no solo en los títulos, sin tildes ni mayúsculas', async () => {
+    montar(ficheros());
+    await visor.cargarIndice();
+    const r = await visor.buscarEnCurso('REFERENCIA mutable exclusiva');
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ capitulo: 'ej', titulo: 'Ejemplo', seccion: 'Préstamos' });
+    expect(r[0].extracto).toContain('exclusiva');
+    expect((await visor.buscarEnCurso('prestamos'))[0].seccion).toBe('Préstamos');
+    expect((await visor.buscarEnCurso('dueño anterior'))[0].capitulo).toBe('dos');
+  });
+
+  it('una búsqueda vacía o sin coincidencias no devuelve nada', async () => {
+    montar(ficheros());
+    await visor.cargarIndice();
+    expect(await visor.buscarEnCurso('')).toEqual([]);
+    expect(await visor.buscarEnCurso('a')).toEqual([]);
+    expect(await visor.buscarEnCurso('zzzzqqq')).toEqual([]);
+  });
+
+  it('encuentra un reto o un ejercicio por su id y solo del tipo pedido', async () => {
+    montar(ficheros());
+    await visor.cargarIndice();
+    expect((await visor.bloquePorId('ej-e1', 'ejercicio')).capitulo).toEqual({ id: 'ej', titulo: 'Ejemplo' });
+    expect((await visor.bloquePorId('ej-e1', 'ejercicio')).bloque.inicial).toBe('fn main() {}');
+    expect(await visor.bloquePorId('ej-e1', 'reto')).toBeNull();
+    expect(await visor.bloquePorId('ej-r1', 'reto')).not.toBeNull();
+    expect(await visor.bloquePorId('nada', 'reto')).toBeNull();
+  });
+
+  it('busca en el glosario y rellena el buscador del índice', async () => {
+    montar(ficheros());
+    await visor.cargarIndice();
+    const r = await visor.buscarGlosario('owner');
+    expect(r).toEqual([{ termino: 'dueño', definicion: 'Quien libera el valor.', capitulo: 'dos' }]);
+    expect(document.querySelector('#glosario-buscar').value).toBe('owner');
+  });
+});
+
 describe('visor', () => {
   it('los botones Anterior y Siguiente de la barra recorren los capítulos (REQ-15)', async () => {
     await visor.cargarIndice();

@@ -12,6 +12,15 @@ pub mod ai;
 // Ejecutor local del código del alumno con `rustc` (REQ-10). Solo escritorio: en móvil no hay procesos hijos.
 #[cfg(desktop)]
 pub mod runner;
+// Servidor MCP de la app para el agente de IA (REQ-29): herramientas, canal local con la ventana y servidor por stdio.
+#[cfg(desktop)]
+pub mod mcp;
+#[cfg(desktop)]
+pub mod mcp_app;
+#[cfg(desktop)]
+pub mod mcp_bridge;
+#[cfg(desktop)]
+pub mod mcp_tools;
 
 use std::path::{Path, PathBuf};
 
@@ -56,6 +65,10 @@ pub fn run() {
             runner::runner_run_cargo,
             #[cfg(desktop)]
             runner::runner_has_cargo,
+            #[cfg(desktop)]
+            mcp_app::mcp_reply,
+            #[cfg(desktop)]
+            mcp_app::mcp_server_spec,
             #[cfg(desktop)]
             runner::runner_send_input,
             #[cfg(desktop)]
@@ -117,8 +130,27 @@ pub fn run() {
             #[cfg(desktop)]
             ai::acp::acp_changes,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .setup(|app| {
+            #[cfg(desktop)]
+            {
+                // Un fallo aquí no impide usar el curso: solo deja sin herramientas al agente (REQ-29).
+                match mcp_app::start(app.handle()) {
+                    Ok(state) => {
+                        app.manage(state);
+                    }
+                    Err(reason) => eprintln!("servidor MCP desactivado: {reason}"),
+                }
+            }
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, _event| {
+            #[cfg(desktop)]
+            if let tauri::RunEvent::Exit = _event {
+                mcp_app::stop();
+            }
+        });
 }
 
 #[cfg(test)]

@@ -979,6 +979,8 @@ export function createAiApp(deps) {
   const acp = createAcpSession({
     backend,
     getRoot: () => projectRoot,
+    // Servidores MCP de la app para el agente (REQ-29). Excepción autorizada a «src/ai/ no se toca»: ver memory.md.
+    mcpServers: async () => (host.mcpServers ? host.mcpServers() : []),
     readText,
     askPermission: async (params) => {
       // Un permiso fuera de turno es de un agente que sigue trabajando por su cuenta.

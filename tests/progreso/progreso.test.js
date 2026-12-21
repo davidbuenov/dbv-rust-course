@@ -24,6 +24,18 @@ beforeEach(() => {
 });
 
 describe('progreso', () => {
+  it('da una foto de solo lectura de lo visitado y lo resuelto (REQ-29)', () => {
+    expect(p.instantanea()).toEqual({ visitados: [], resueltos: [] });
+    p.visitar('c1');
+    p.marcar('r1');
+    p.guardarCodigo('e1', 'secreto del alumno');
+    const foto = p.instantanea();
+    expect(foto).toEqual({ visitados: ['c1'], resueltos: ['r1'] });
+    expect(JSON.stringify(foto)).not.toContain('secreto');
+    foto.visitados.push('c2');
+    expect(p.instantanea().visitados).toEqual(['c1']);
+  });
+
   it('recuerda capítulos visitados, retos resueltos y su dato', () => {
     expect(p.visitado('c1')).toBe(false);
     p.visitar('c1');

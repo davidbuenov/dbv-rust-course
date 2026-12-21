@@ -350,3 +350,24 @@ node scripts/sync-ai.mjs --check .   # the guide and the canonical files are sti
 ---
 
 > This guide describes the template's AI (`template-v0.3.0`, based on `dbv-md-reader` 0.18.0). The in-app help (**?** → *AI assistant*) summarizes the essentials; the full specification is in [`RF-90`–`RF-96` of SPECIFICATIONS.md](../dbv-specs-ops/docs/SPECIFICATIONS.md) (in Spanish).
+
+## The app's tools for the AI (REQ-29)
+
+With an **agent** connected (Claude Code, Gemini CLI, Antigravity…), the AI does not just answer with text: the app lends it its own MCP server, **with nothing for you to configure**. So it can, for example, take you to the chapter you ask for (“show me the ownership topic”) or put an example program in your editor (“a program that prints the first 10 prime numbers”).
+
+| Tool | What it does |
+| --- | --- |
+| `listar_capitulos`, `buscar_en_curso`, `abrir_capitulo` | List the chapters, search their text and open one in the viewer |
+| `abrir_glosario`, `abrir_ejercicio`, `abrir_reto` | Look up a term, open an exercise in the editor or take you to a challenge |
+| `mostrar_en_editor`, `preparar_ejecucion` | Put a program in your editor. **It does not run it**: `preparar_ejecucion` only moves the focus to “Run” |
+| `estado_editor`, `capitulo_abierto`, `mi_progreso` | Read-only: your code and its last output, the open chapter and what you have done |
+| `compilar`, `revisar_con_clippy` | Check a program **without running it** (types and borrowing only; no binary) |
+
+### What it cannot do, and why
+
+- **Run code.** No tool starts the runner: only you press “Run”, after reading it. Code that comes from the AI carries a “proposed by the AI” notice and, if it touches files, the network, other programs, the environment or uses `unsafe`, the app asks you to confirm the first time. **This is a warning, not isolation:** the code runs with your permissions, like any other code in the course. Read what you run.
+- **Overwrite your code.** If you have changes in the editor, it asks before replacing them.
+- **Read or write files, or receive paths.** The tools only accept course identifiers, short text and code up to a size limit (64 KB).
+- **Check code that reads your machine while compiling.** `compilar` and `revisar_con_clippy` reject `include_str!`, `include_bytes!`, `include!`, `env!`, `option_env!`, `#[path]` and `asm!`, and work in an empty temporary folder with a minimal environment.
+
+How it works: the agent launches this same executable with `--mcp` (a server over standard input and output, no network port) and it talks to the window through a local socket (a named pipe on Windows) protected by a random token that changes at every start. If the app is not open, the tools say so. With an API-based AI (no agent) there are no tools: it is a text-only tutor.

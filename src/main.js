@@ -229,6 +229,12 @@
       getEditorSelection: () => ({ from: 0, to: 0, text: "", value: chapter()?.texto ?? "" }),
       replaceRange: () => false,
       checkProposalPath: () => t("visor.soloLectura"),
+      // Las herramientas de la app para el agente (REQ-29): este mismo ejecutable con `--mcp`. Sin ellas, el agente sigue
+      // funcionando como tutor de solo texto.
+      mcpServers: () =>
+        invoke("mcp_server_spec")
+          .then((spec) => [spec])
+          .catch(() => []),
       promptDomain: (lang, options) => tutor.instrucciones(lang, options),
       contextNotes: () => tutor.notas(),
       showPanel(open) {
@@ -426,6 +432,24 @@
     btnAlwaysOnTop.setAttribute("aria-checked", String(Boolean(active)));
   }
 
+  /** Herramientas del agente de IA sobre la ventana (src/mcp/mcpBridge.js): abrir capítulos, mostrar código, etc. */
+  function setUpMcp() {
+    const eventos = window.__TAURI__?.event;
+    if (!eventos) return;
+    window.DBVMcp.create({
+      visor,
+      practica,
+      progreso,
+      confirmar: aiConfirm,
+      mostrarPanel: (id) => (id === "practica" ? practica.mostrar() : paneles.mostrar(id, true)),
+      aviso: showToast,
+      t,
+    }).conectar({
+      escuchar: (evento, alRecibir) => eventos.listen(evento, alRecibir),
+      responder: (id, value) => invoke("mcp_reply", { id, value }),
+    });
+  }
+
   /** Paneles (índice, contenido, editor, IA) y menús de la cabecera: src/ui/. */
   function setUpPaneles() {
     paneles = window.DBVPaneles.create({
@@ -591,6 +615,7 @@
     setUpPractica();
     setUpVisor();
     setUpPaneles();
+    setUpMcp();
     setAlwaysOnTopButtonState(await currentWindow.isAlwaysOnTop());
     workspaceRoot = await invoke("exercise_workspace").catch(() => null);
     await visor.cargarIndice();

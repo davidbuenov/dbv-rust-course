@@ -75,6 +75,13 @@ const SCREENS = [
     expect: `document.querySelector('#practica .cm-editor') && document.querySelector('#practica .tok-kw')`,
   },
   {
+    // REQ-29: el aviso «propuesto por la IA» sobre un programa que llega por la herramienta `mostrar_en_editor`.
+    name: 'editor con un programa propuesto por la IA',
+    open: `window.__emit('mcp-request', { id: 1, tool: 'mostrar_en_editor', args: { titulo: 'Los primeros primos', codigo: 'fn main() {\\n    println!("2, 3");\\n}' } }); await wait(1200)`,
+    close: `document.querySelector('#practica .practica-cabecera button').click()`,
+    expect: `document.querySelector('#practica .practica-aviso-ia:not(.hidden)') && document.querySelector('#practica .cm-editor')`,
+  },
+  {
     name: 'capítulo con retos respondidos, pistas y solución abiertas',
     open: `const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="compila"]').click();
       [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click();

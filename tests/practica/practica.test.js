@@ -392,3 +392,78 @@ describe('entrada por teclado (REQ-22)', () => {
     expect(ejecutor.mock.calls[0][0].dependencias).toEqual([{ name: 'rand', version: '0.10' }]);
   });
 });
+
+// ─── Código que propone la IA (REQ-29) ───
+
+describe('código de la IA', () => {
+  beforeEach(() => {
+    new Function('window', readFileSync(resolve(process.cwd(), 'src/practica/riesgos.js'), 'utf8'))(window);
+  });
+
+  const conConfirmacion = () => {
+    const confirmar = vi.fn(async () => eleccion);
+    practica = create({ panel, crearEditor, ejecutar: (p) => ejecutor(p), detener: vi.fn(async () => {}), donde: () => donde, confirmar, t });
+    return confirmar;
+  };
+
+  it('lo marca como propuesto por la IA y no lo guarda en el progreso (REQ-29)', async () => {
+    const guardarCodigo = vi.fn();
+    practica = create({ panel, crearEditor, ejecutar: (p) => ejecutor(p), detener: vi.fn(async () => {}), donde: () => donde, confirmar: async () => 'ok', guardarCodigo, codigoGuardado: () => 'viejo', t });
+    await practica.abrir({ id: 'ia-1', titulo: 'Primos', codigo: 'fn main() {}', origen: 'ia' });
+    expect(panel.querySelector('.practica-aviso-ia').classList.contains('hidden')).toBe(false);
+    expect(doc).toBe('fn main() {}');
+    doc = 'fn main() { /* mío */ }';
+    await practica.abrir({ id: 'ejercicio', titulo: 'Otro', codigo: 'X' });
+    expect(panel.querySelector('.practica-aviso-ia').classList.contains('hidden')).toBe(true);
+    expect(guardarCodigo).not.toHaveBeenCalledWith('ia-1', expect.anything());
+  });
+
+  it('hayCambios distingue lo que escribió el alumno de lo que puso la IA', async () => {
+    await practica.abrir({ id: 'ia-1', titulo: 'Primos', codigo: 'A', origen: 'ia' });
+    expect(practica.hayCambios()).toBe(false);
+    doc = 'A + cambios del alumno';
+    expect(practica.hayCambios()).toBe(true);
+  });
+
+  it('un programa corriente se ejecuta sin preguntar', async () => {
+    const confirmar = conConfirmacion();
+    await practica.abrir({ id: 'ia-1', titulo: 'Primos', codigo: 'fn main() { println!("2"); }', origen: 'ia' });
+    boton('practica.ejecutar').click();
+    await esperar();
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(ejecutor).toHaveBeenCalledTimes(1);
+  });
+
+  it('si toca archivos o procesos pide confirmación y no ejecuta si el alumno cancela', async () => {
+    eleccion = 'cancel';
+    const confirmar = conConfirmacion();
+    await practica.abrir({ id: 'ia-1', titulo: 'Borra', codigo: 'use std::fs;\nfn main() { fs::remove_file("x").ok(); std::process::Command::new("ls"); }', origen: 'ia' });
+    boton('practica.ejecutar').click();
+    await esperar();
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(confirmar.mock.calls[0][0].text).toContain('practica.riesgo.archivos');
+    expect(confirmar.mock.calls[0][0].text).toContain('practica.riesgo.procesos');
+    expect(ejecutor).not.toHaveBeenCalled();
+  });
+
+  it('si el alumno acepta, ejecuta y no vuelve a preguntar por ese código', async () => {
+    eleccion = 'ok';
+    const confirmar = conConfirmacion();
+    await practica.abrir({ id: 'ia-1', titulo: 'Archivos', codigo: 'use std::fs;\nfn main() { let _ = fs::read_to_string("x"); }', origen: 'ia' });
+    boton('practica.ejecutar').click();
+    await esperar();
+    boton('practica.ejecutar').click();
+    await esperar();
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(ejecutor).toHaveBeenCalledTimes(2);
+  });
+
+  it('el código del curso con los mismos usos no pregunta: solo el de la IA', async () => {
+    const confirmar = conConfirmacion();
+    await practica.abrir({ id: 'ej', titulo: 'Archivos del curso', codigo: 'use std::fs;\nfn main() { let _ = fs::read_to_string("x"); }' });
+    boton('practica.ejecutar').click();
+    await esperar();
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(ejecutor).toHaveBeenCalledTimes(1);
+  });
+});

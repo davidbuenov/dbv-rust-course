@@ -368,7 +368,7 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .practica-programa pre { margin: 0; padding: 8px 12px; overflow: auto; white-space: pre; }
 .practica-contexto-btn[aria-expanded='true'] { color: var(--accent-text); border-color: var(--accent); background: var(--accent-subtle); }
 .tok-kw { color: var(--accent-text); font-weight: 600; }
-.tok-lit { color: var(--status-error); }
+.tok-lit { color: color-mix(in srgb, var(--status-error) 70%, var(--text-primary)); } /* el rojo de estado solo no llega a 4,5:1 sobre el fondo del código en algún tema oscuro */
 .tok-com { color: var(--text-muted); font-style: italic; }
 .tok-nom { color: var(--text-primary); font-weight: 600; }
 
@@ -480,3 +480,6 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .practica-entrada__ayuda { flex-basis: 100%; margin: 0; font-size: 0.8em; color: var(--text-muted); }
 .practica-crates { margin: 0 0 6px; font-size: 0.85em; color: var(--text-muted); }
 #ai-confirm-text { white-space: pre-line; }
+
+/* Código que propone la IA (REQ-29): se dice quién lo escribió y que hay que leerlo antes de ejecutarlo. */
+.practica-aviso-ia { margin: 0 0 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; color: var(--text-primary); background: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: var(--radius); }

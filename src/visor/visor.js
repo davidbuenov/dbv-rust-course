@@ -436,6 +436,98 @@
       return raiz;
     }
 
+    // ─── Lo que la IA puede consultar y abrir (herramientas MCP, REQ-29) ─────────────────────────────
+
+    /** Los capítulos del idioma abierto: id, título y estado. */
+    function capitulos() {
+      return (datos.idiomas[idiomaContenido] ?? []).map((c) => ({ id: c.id, titulo: c.titulo, estado: c.estado ?? 'borrador' }));
+    }
+
+    /** El capítulo abierto, o `null` (portada o ninguno). */
+    function capituloAbierto() {
+      return manifiesto ? { id: manifiesto.id, titulo: manifiesto.titulo } : null;
+    }
+
+    /** Los manifiestos de todos los capítulos del idioma abierto (ya leídos al buscar: quedan en la caché). */
+    async function manifiestos() {
+      const leidos = await Promise.all(capitulos().map(async (c) => {
+        try {
+          return JSON.parse(await leerCacheado(`curso/${idiomaContenido}/${c.id}/manifest.json`));
+        } catch {
+          return null;
+        }
+      }));
+      return leidos.filter(Boolean);
+    }
+
+    /** Texto plano de un bloque de teoría, partido en secciones por sus títulos `<h2>`: `[{seccion, texto}]`. */
+    function seccionesDe(bloque) {
+      const raiz = sanitizar(bloque.alternativa ?? '');
+      const trozos = [];
+      let actual = { seccion: '', texto: '' };
+      for (const nodo of raiz.childNodes) {
+        if (nodo.nodeName === 'H2' || nodo.nodeName === 'H1') {
+          if (actual.texto.trim()) trozos.push(actual);
+          actual = { seccion: nodo.textContent.trim(), texto: '' };
+        } else actual.texto += `${nodo.textContent} `;
+      }
+      if (actual.texto.trim()) trozos.push(actual);
+      return trozos;
+    }
+
+    /**
+     * Busca en el texto de los capítulos (no solo en los títulos): cada palabra de la consulta debe aparecer en la
+     * sección. Devuelve como mucho 8 resultados `{capitulo, titulo, seccion, extracto}`, los de más peso primero.
+     * @spec REQ-29
+     */
+    async function buscarEnCurso(consulta) {
+      const palabras = normalizar(String(consulta ?? '')).split(/\s+/).filter((p) => p.length > 1);
+      const hallazgos = [];
+      if (palabras.length) {
+        for (const m of await manifiestos()) {
+          for (const bloque of m.bloques.filter((b) => b.tipo === 'teoria')) {
+            for (const trozo of seccionesDe(bloque)) {
+              const texto = normalizar(trozo.texto);
+              const titulo = normalizar(`${m.titulo} ${trozo.seccion}`);
+              if (palabras.every((p) => texto.includes(p) || titulo.includes(p))) {
+                const peso = palabras.reduce((suma, p) => suma + (titulo.includes(p) ? 5 : 0) + Math.min(texto.split(p).length - 1, 5), 0);
+                const posicion = Math.max(0, texto.indexOf(palabras[0]) - 60);
+                hallazgos.push({ capitulo: m.id, titulo: m.titulo, seccion: trozo.seccion, extracto: trozo.texto.replace(/\s+/g, ' ').trim().slice(posicion, posicion + 220), peso });
+              }
+            }
+          }
+        }
+      }
+      return hallazgos.sort((a, b) => b.peso - a.peso).slice(0, 8).map(({ peso, ...resto }) => resto);
+    }
+
+    /** El capítulo y el bloque (reto o ejercicio) con ese id, o `null`. @spec REQ-29 */
+    async function bloquePorId(id, tipo) {
+      let hallado = null;
+      for (const m of await manifiestos()) {
+        const bloque = m.bloques.find((b) => b.id === id && b.tipo === tipo);
+        if (bloque && !hallado) hallado = { capitulo: { id: m.id, titulo: m.titulo }, bloque };
+      }
+      return hallado;
+    }
+
+    /** Escribe el término en el buscador del glosario y devuelve lo que encuentra. @spec REQ-29 */
+    async function buscarGlosario(termino) {
+      const campo = o.indice.querySelector('#glosario-buscar');
+      if (campo) {
+        campo.value = termino;
+        campo.dispatchEvent(new Event('input'));
+        campo.scrollIntoView?.({ block: 'center' });
+      }
+      let terminos = [];
+      try {
+        terminos = JSON.parse(await leerCacheado(`curso/${idiomaContenido}/glosario.json`)).terminos ?? [];
+      } catch {
+        terminos = [];
+      }
+      return buscarTerminos(terminos, termino).map((t) => ({ termino: t.nombre, definicion: t.definicion.replaceAll('`', ''), capitulo: t.capitulo }));
+    }
+
     /** Muestra la portada en lugar de un capítulo. */
     function abrirPortada() {
       manifiesto = null;
@@ -519,7 +611,7 @@
       observadores = [];
     }
 
-    return { cargarIndice, abrir, abrirPortada, refrescar, observar, contexto, destruir, actualizarProgreso };
+    return { cargarIndice, abrir, abrirPortada, refrescar, observar, contexto, destruir, actualizarProgreso, capitulos, capituloAbierto, buscarEnCurso, bloquePorId, buscarGlosario };
   }
 
   window.DBVVisor = { create, sanitizar, varianteDe };

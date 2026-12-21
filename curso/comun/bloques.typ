@@ -40,9 +40,11 @@
 }
 
 // Familias: solo las que lleva Typst por dentro más Inter (OFL, `curso/comun/fuentes/`), para que el resultado sea
-// idéntico en cualquier equipo. Se compila con `--ignore-system-fonts`.
+// idéntico en cualquier equipo. Se compila con `--ignore-system-fonts`. Cuerpo en serif; títulos, rótulos y
+// cabeceras en Inter; el título del capítulo, además, con el espaciado apretado de la portada.
 #let _serif = ("Libertinus Serif",)
 #let _sans = ("Inter",)
+#let _titulo = ("Inter",)
 #let _mono = ("DejaVu Sans Mono",)
 
 /// Número del capítulo en curso (lo fija `capitulo`) y contador de sus secciones: «1.1», «1.2»…
@@ -64,7 +66,7 @@
 
     // Título del capítulo: filete de color debajo, como en el libro compilado.
     show heading.where(level: 1): it => block(width: 100%, breakable: false, below: 0.9em)[
-      #set text(font: _sans, size: 1.75em, weight: "bold", fill: _colores.texto)
+      #set text(font: _titulo, size: 1.75em, weight: "bold", fill: _colores.texto, tracking: -0.03em)
       #set par(justify: false, leading: 0.4em)
       #it.body
       #v(0.35em, weak: true)

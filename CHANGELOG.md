@@ -24,6 +24,7 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 ### Cambiado
 
 - Aspecto de la aplicación: cabecera fija (cada panel se desplaza por su cuenta), botones con relieve y un solo botón principal por zona, tarjetas de retos con tipografía de lectura, índice numerado y logo propio.
+- Tipografía de la teoría: el título del capítulo lleva el espaciado apretado de la portada (-0.03em, `_titulo` en `curso/comun/bloques.typ`); el resto de títulos sigue en Inter.
 - Aspecto de la teoría compilada con Typst: filete de color bajo el título, rótulo «CAPÍTULO N», secciones numeradas «N.1», tipografía Inter para títulos (OFL, `curso/comun/fuentes/`) sobre Libertinus Serif, código con barra de color y etiqueta de lenguaje. La compilación usa solo las fuentes de `curso/comun/fuentes/` y las que lleva Typst, para que salga igual en cualquier equipo.
 - `#diagrama(...)` admite `columnas:` y `vacios:` para rotular de otro modo las dos zonas (variables y permisos, por ejemplo).
 - El comando de Rust de la demo (`get_greeting_name`, `demo_workspace`) se sustituye por `exercise_workspace`, la carpeta de ejercicios del alumno.

@@ -54,7 +54,7 @@ fn main() {
 La versión sigue el _versionado semántico_: `MAYOR.MENOR.PARCHE`. Un cambio de parche arregla fallos; uno menor añade sin romper; uno mayor puede romper la compatibilidad. En `Cargo.toml`, `serde = "1.0"` significa «cualquier 1.x compatible, desde 1.0.0».
 
 #reto("ca-r2", "explicar", "Una IA añade a `Cargo.toml` la dependencia `fast-json-utils = \"0.3\"` que no conoces. ¿Qué compruebas antes de aceptarla?",
-  explicacion: "Que existe en crates.io con ese nombre exacto (los modelos inventan nombres, 22 % de los crates sugeridos en un estudio), quién la publica, descargas, fecha de la última versión, repositorio y licencia; si la necesita de verdad o la biblioteca estándar ya lo hace; y qué ejecuta al compilar (`build.rs`, macros procedurales). Después `cargo audit` y `cargo deny`. Si no puedes verificarla, se rechaza.")
+  explicacion: "Que existe en crates.io con ese nombre exacto (los modelos sugieren nombres inexistentes o mal referenciados: un 22 % en un estudio con seis modelos, aunque casi la mitad eran módulos reales de la biblioteca estándar usados como crates), quién la publica, descargas, fecha de la última versión, repositorio y licencia; si la necesita de verdad o la biblioteca estándar ya lo hace; y qué ejecuta al compilar (`build.rs`, macros procedurales). Después `cargo audit` y `cargo deny`. Si no puedes verificarla, se rechaza.")
 
 == Espacios de trabajo y herramientas
 

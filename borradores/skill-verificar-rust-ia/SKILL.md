@@ -53,7 +53,7 @@ Busca solo en las líneas añadidas (`git diff -U0`) y explica cada hallazgo:
 
 ## Paso 3 · Dependencias nuevas
 
-Para cada línea nueva de `Cargo.toml`: confirma en crates.io que **existe**, quién lo publica, descargas y fecha de la última versión. Una dependencia que no puedas verificar se rechaza. Aviso: `build.rs` y las macros procedurales se ejecutan al compilar. Se inventan nombres de crates con frecuencia (≈22 % en el estudio de Zheng et al., por verificar).
+Para cada línea nueva de `Cargo.toml`: confirma en crates.io que **existe**, quién lo publica, descargas y fecha de la última versión. Una dependencia que no puedas verificar se rechaza. Aviso: `build.rs` y las macros procedurales se ejecutan al compilar. Los modelos sugieren con frecuencia nombres de crates que no existen o módulos mal referenciados (≈22 % de las sugerencias en el estudio de Zheng et al., de las que casi la mitad eran módulos de la biblioteca estándar; ver `docs/FUENTES-IA-RUST.md`).
 
 ## Paso 4 · Informe
 

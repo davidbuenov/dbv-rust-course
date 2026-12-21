@@ -80,7 +80,7 @@ App Tauri v2 sobre la plantilla actual, sin bundler. Un paso de construcción co
 
 - Apéndices y los capítulos de la v2 (ver REQ-18 para los borradores ya redactados).
 - Contenido en inglés u otros idiomas.
-- Versión web, cuentas, sincronización entre equipos, certificados y notas.
+- Versión web, cuentas y sincronización entre equipos: **descartadas también para la v2** (el curso es solo aplicación local). Certificados y notas pasan a la v2 (REQ-27).
 - Preguntas tipo test y compatibilidad con `mdbook-quiz`.
 - Entrada por teclado en programas ejecutados dentro de la app.
 - Instalar Rust por el alumno desde la app.
@@ -107,6 +107,64 @@ Conjunto de unos 10 casos (código erróneo de cada capítulo y su error):
 - [ ] La explicación cita el código de error correcto y no contradice al compilador.
 - [ ] Responde en el idioma de la interfaz y no explica programación elemental.
 - [ ] Nunca ejecuta código ni aplica cambios sin revisión.
+
+## 🚀 9. Versión 2 (borrador de `/spec`)
+
+> **Estado:** VALIDADO por el autor el 2026-12-21 (decisiones en §9.4). Se pasa a `/plan` y se ejecutan las olas A, B y C; la ola D (REQ-27) queda en pausa.
+> **Alcance pedido:** capítulos 6 a 25 publicables, entrada por teclado, instalar Rust desde la app, inglés y otros idiomas, apéndices y glosario, certificados y notas, firma e instalación reales. **Decisión del autor (2026-12-21): la v2 es solo aplicación local; se descartan la versión web, las cuentas y la sincronización.** Es mucho para una sola entrega: se propone en **olas** (§9.3).
+
+**Objetivo (éxito de la v2):** un alumno de habla hispana o inglesa puede seguir el curso completo (capítulos 1 a 25 más apéndices) en la app de escritorio, ejecutando también los programas que leen del teclado, y obtener un justificante de lo que ha completado; y el autor puede publicar cada capítulo solo cuando lo ha revisado.
+
+### 9.1. Requisitos
+
+#### Contenido
+- [ ] **REQ-19 · Capítulos publicables:** cada capítulo del 6 al 25 pasa de borrador a publicado solo cuando el autor lo aprueba. El manifiesto lleva un estado por capítulo (`borrador` / `revisado` / `publicado`) y la versión de publicación **no muestra los borradores**. Cierra REQ-18. *Aceptación:* (1) con la opción de publicación, un capítulo en `borrador` no aparece en la portada, el índice ni la navegación; (2) un capítulo pasa a `revisado` solo con sus `#nota-profe`, sus fuentes contrastadas (`docs/FUENTES-IA-RUST.md` sin filas por verificar) y las referencias cruzadas comprobadas por un script; (3) `npm run verificar` en verde.
+- [ ] **REQ-20 · Apéndices y glosario buscable:** los apéndices del prototipo (`curso_inicial/capitulos/apendices.typ` y `referencias.typ`) como piezas del curso, y un glosario con búsqueda que enlaza al capítulo donde se define cada término. *Aceptación:* escribir «borrow» o «préstamo» encuentra el término en ambos idiomas; el glosario se construye del mismo `.typ`, no a mano.
+- [ ] **REQ-21 · Más idiomas:** contenido completo en inglés (el español sigue siendo la fuente), con la misma verificación con `rustc` que el español, y el mecanismo de REQ-07 listo para un tercer idioma. Los identificadores de capítulo, ejercicio y reto son comunes. **Decisión:** traducción por IA, marcada `traducido-por-ia` en cada capítulo hasta que el autor la revise (`revisado`). *Aceptación:* un capítulo cambia de idioma conservando posición y progreso; `npm run verificar` pasa en ambos idiomas; ninguna cifra de las fuentes difiere entre idiomas.
+
+#### Práctica
+- [ ] **REQ-22 · Entrada por teclado en programas:** la consola admite entrada estándar cuando el programa la pide (ejemplos de `read_line`: juego de adivinanza, `minigrep` con argumentos simulados). Con ejecución local por tubería; el Playground no admite entrada y la app lo indica. Conserva el límite de tiempo, el botón Detener y la regla de RNF-05. *Aceptación:* el juego del capítulo 2 se juega entero dentro de la app con Rust local; con el Playground, la app explica que ese ejemplo necesita ejecución local.
+- [ ] **REQ-23 · Proyectos con dependencias (opcional):** ejecutar con `cargo` ejemplos que usan crates (`rand`), con red y solo tras un aviso explícito de que se descargará código de crates.io. **Decisión: se admiten crates** (vía `cargo`). *Aceptación:* el aviso aparece antes de la primera descarga y nombra el crate; sin red, la app lo dice y el resto sigue funcionando. 
+- [ ] **REQ-24 · Instalar Rust desde la app:** asistente que detecta qué falta y **guía** (decisión del autor: no instala) a la instalación oficial con `rustup`: abre la página oficial y explica los pasos. *Aceptación:* nunca descarga ni ejecuta nada sin confirmación explícita del alumno, que ve la dirección y el comando exactos; usa solo la fuente oficial; no pide permisos de administrador; muestra cómo desinstalar. 
+
+#### Plataforma
+- ~~**REQ-25 · Versión web**~~ — **DESCARTADO** el 2026-12-21 por decisión del autor: el curso es solo aplicación local. El ID no se reutiliza.
+- ~~**REQ-26 · Cuentas y sincronización**~~ — **DESCARTADO** el 2026-12-21 (mismo motivo). El progreso sigue siendo local (REQ-14); no hay servidor.
+- [ ] **REQ-27 · Certificados y notas (EN PAUSA por decisión del autor, 2026-12-21; no se implementa en esta versión):** una nota por capítulo y global calculada a partir de los retos y ejercicios resueltos, y un certificado de finalización que el alumno genera él mismo, en local (PDF hecho con Typst). *Aceptación:* el certificado dice explícitamente qué es y qué no (no acredita identidad ni evita copias); la nota se calcula con una regla escrita, no opaca. *(Si se necesita valor verificable, hay que decidir cómo: §9.4.)*
+
+#### Distribución
+- [ ] **REQ-28 · Publicación real:** **macOS por Homebrew** (cask, sin notarización de Apple; se mantiene el aviso `xattr -cr`), **Windows por Microsoft Store (MSIX)**, `.deb` y AppImage como están, actualizador con las claves fuera del repositorio. Lo que no se pueda probar desde macOS (MSIX instalado, Store) se entrega como configuración y lista de comprobación y figura «sin comprobar». *Aceptación:* cada canal lleva su lista de comprobación de `docs/PUBLICACION.md` completa, y lo que no se probó figura como «sin comprobar».
+
+### 9.2. Cambios a requisitos existentes
+- **RNF-04 (Privacidad):** no cambia. Sin telemetría, sin cuentas y sin servidor propio; lo único que sale del equipo es lo que ya está avisado (Playground, IA en la nube con clave propia y, si se acepta, `crates.io` o `rustup` con confirmación previa).
+- **REQ-14 (Progreso local):** sin cambios.
+- **REQ-07:** deja de ser «preparado» y pasa a ser cumplido por REQ-21.
+- **«Fuera de alcance» (§5):** se reduce al resto: entrada por teclado y los demás puntos pasan a la v2.
+- **RNF-03 (Accesibilidad):** hay que repetir la comprobación con lector de pantalla (hoy sin comprobar) en las tres plataformas.
+
+### 9.3. Propuesta de olas (para decidir el orden)
+
+| Ola | Contiene | Por qué en este orden |
+|---|---|---|
+| **A · Fiabilidad y contenido** | REQ-19, REQ-20, REQ-28 | Sin esto, nada de lo demás se puede publicar con garantías. Es trabajo tuyo (revisión) más pruebas en entornos reales. |
+| **B · Práctica real** | REQ-22, REQ-24 (y REQ-23 si se decide) | Cambia lo que el alumno puede ejecutar. Toca RNF-05 (ejecución segura): requiere revisión de seguridad. |
+| **C · Alcance** | REQ-21 | Es mucho texto; conviene hacerlo cuando el español esté revisado, para no traducir lo que luego cambie. |
+| **D · Certificados** | REQ-27 | **En pausa** (decisión del autor). |
+
+### 9.4. Decisiones del autor (2026-12-21)
+- [x] **Olas:** se aprueba el orden A, B, C; se ejecutan seguidas, con un commit entre olas. Nunca se hace push.
+- [x] **Instalar Rust (REQ-24):** solo guiar.
+- [x] **Dependencias (REQ-23):** se admiten crates con `cargo`, con aviso previo a la primera descarga.
+- [x] **Certificados (REQ-27):** en pausa (ola D no se hace).
+- [x] **Distribución (REQ-28):** macOS con Homebrew; Windows con Microsoft Store. Sin cuenta de Apple ni certificado de firma de Windows por ahora.
+- [x] **Inglés (REQ-21):** traducción por IA, marcada `traducido-por-ia`.
+- [ ] **Apéndices (REQ-20):** se parte de lo que hay en `curso_inicial/`; el autor decidirá si añade más en la revisión.
+
+### 9.5. Riesgos conocidos de la v2
+- **Alcance:** son seis líneas grandes tras descartar la web; la v1 aún no está validada por el autor. Riesgo de construir sobre borradores.
+- **Seguridad de la ejecución (REQ-22, REQ-24):** conectar una entrada y descargar herramientas amplía la superficie de ataque; hay que repetir la revisión de RNF-05 y el análisis de cadena de suministro.
+- **Traducción:** las cifras y las afirmaciones de las fuentes deben ser idénticas en ambos idiomas; hay que automatizar esa comprobación.
+- **Dependencia de terceros:** el Playground sigue siendo un servicio ajeno sin garantía conocida de condiciones de uso para terceros (prueba P4); sin Rust local es el único ejecutor.
 
 ---
 **Instrucción para la IA:** No pases a la fase `/plan` hasta que el autor haya validado este documento.

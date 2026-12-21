@@ -284,6 +284,16 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .indice button[aria-current='page'] { color: var(--accent-text); font-weight: 650; background: var(--accent-subtle); border-color: transparent; }
 .indice button[aria-current='page']::before { color: var(--accent-text); }
 
+/* Glosario buscable (REQ-20), dentro del índice. */
+.glosario { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle, var(--bg-tertiary)); }
+.glosario__titulo { margin: 0; font-size: 0.95em; font-weight: 650; }
+.glosario input[type='search'] { width: 100%; min-height: 2.4em; padding: 0 10px; }
+.glosario__estado { margin: 0; min-height: 1.2em; font-size: 0.85em; color: var(--text-muted); }
+.glosario .glosario__resultados { counter-reset: none; gap: 10px; }
+.glosario__resultados li { counter-increment: none; font-size: 0.9em; line-height: 1.4; }
+.glosario__resultados button { display: inline-flex; width: auto; min-height: 2em; margin-top: 4px; padding: 0 8px; font-size: 0.9em; border-color: var(--bg-tertiary); }
+.glosario__resultados button::before { content: none; }
+
 /* ─── Contenido ─────────────────────────────────────────────────────── */
 .contenido { padding: 22px 28px 64px; }
 /* El zoom del contenido ensancha la página (se desplaza en horizontal si hace falta); las tarjetas escalan con `zoom`. */

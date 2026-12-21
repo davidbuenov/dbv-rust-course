@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, m
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
+import { comprobarTerminos, escribirGlosarios, escribirIndice, leerEstados, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
 
 const ROOT = process.cwd();
 const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
@@ -82,7 +82,7 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
   });
 
   it('escribe el índice de capítulos del idioma (REQ-15)', () => {
-    expect(JSON.parse(leer(salida, 'indice.json'))).toEqual({ idiomas: { es: [{ id: 'ejemplo', titulo: 'Ownership de prueba' }] } });
+    expect(JSON.parse(leer(salida, 'indice.json'))).toEqual({ idiomas: { es: [{ id: 'ejemplo', titulo: 'Ownership de prueba', estado: 'borrador' }] } });
   });
 
   it('todos los glifos que usa una página existen en el conjunto compartido (REQ-03)', () => {
@@ -183,7 +183,7 @@ describe('idiomas (REQ-07)', () => {
     const hecho = construir({ raiz, salida });
     expect(hecho.ok, hecho.error).toBe(true);
     const indice = JSON.parse(leer(salida, 'indice.json'));
-    expect(indice.idiomas.en).toEqual([{ id: 'ejemplo', titulo: 'Ownership (test chapter)' }]);
+    expect(indice.idiomas.en).toEqual([{ id: 'ejemplo', titulo: 'Ownership (test chapter)', estado: 'borrador' }]);
     const ids = (idioma) => JSON.parse(leer(salida, idioma, 'ejemplo/manifest.json')).bloques.map((b) => b.id).filter(Boolean);
     expect(ids('en')).toEqual(ids('es'));
   }, 180_000);
@@ -236,4 +236,66 @@ describe('diagramas y orden de bloques (REQ-08)', () => {
     expect(bloques[1].pasos.map((p) => p.leyenda)).toEqual(['uno', 'dos']);
     for (const paso of bloques[1].pasos) expect(leer(carpeta, 'salida-dia/es/dia/claro-normal', `b${paso.pagina}.svg`)).toContain('<use');
   }, 120_000);
+});
+
+describe('estado de los capítulos (REQ-19)', () => {
+  const caps = [{ idioma: 'es', id: 'a', titulo: 'A' }, { idioma: 'es', id: 'b', titulo: 'B' }, { idioma: 'es', id: 'c', titulo: 'C' }];
+  const indice = (opciones) => {
+    const salida = mkdtempSync(join(tmpdir(), 'idx-'));
+    escribirIndice(salida, caps, opciones);
+    const datos = JSON.parse(readFileSync(join(salida, 'indice.json'), 'utf8'));
+    rmSync(salida, { recursive: true, force: true });
+    return datos.idiomas.es;
+  };
+
+  it('sin estado declarado todo es borrador y la versión de desarrollo lo muestra', () => {
+    expect(indice({}).map((c) => c.estado)).toEqual(['borrador', 'borrador', 'borrador']);
+  });
+
+  it('la versión de publicación no incluye los borradores', () => {
+    const estados = { a: 'publicado', b: 'borrador', c: 'revisado' };
+    expect(indice({ estados, publicacion: true }).map((c) => c.id)).toEqual(['a', 'c']);
+    expect(indice({ estados }).map((c) => c.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('leerEstados rechaza un estado inventado y un JSON roto', () => {
+    const raiz = mkdtempSync(join(tmpdir(), 'est-'));
+    writeFileSync(join(raiz, 'estado.json'), '{"a":"terminado"}');
+    expect(leerEstados(raiz).ok).toBe(false);
+    writeFileSync(join(raiz, 'estado.json'), '{');
+    expect(leerEstados(raiz).ok).toBe(false);
+    writeFileSync(join(raiz, 'estado.json'), '{"a":"revisado"}');
+    expect(leerEstados(raiz)).toEqual({ ok: true, value: { a: 'revisado' } });
+    rmSync(raiz, { recursive: true, force: true });
+  });
+});
+
+describe('glosario (REQ-20)', () => {
+  const t = (id, nombre, capitulo) => ({ id, nombre, definicion: 'd', capitulo, alias: [] });
+  const caps = [
+    { idioma: 'es', id: 'glosario', titulo: 'Glosario', bloques: [], terminos: [t('b', 'Zeta', 'uno'), t('a', 'Ántes', 'uno')] },
+    { idioma: 'es', id: 'uno', titulo: 'Uno', bloques: [] },
+  ];
+
+  it('escribe un glosario por idioma, ordenado por nombre y con el título del capítulo enlazado', () => {
+    const salida = mkdtempSync(join(tmpdir(), 'glo-'));
+    escribirGlosarios(salida, caps);
+    const { terminos } = JSON.parse(readFileSync(join(salida, 'es', 'glosario.json'), 'utf8'));
+    rmSync(salida, { recursive: true, force: true });
+    expect(terminos.map((x) => x.nombre)).toEqual(['Ántes', 'Zeta']);
+    expect(terminos[0].capituloTitulo).toBe('Uno');
+  });
+
+  it('rechaza un término que enlaza a un capítulo inexistente', () => {
+    expect(comprobarTerminos(caps).ok).toBe(true);
+    const malo = [{ ...caps[0], terminos: [t('x', 'X', 'no-existe')] }, caps[1]];
+    const r = comprobarTerminos(malo);
+    expect(r.ok).toBe(false);
+    expect(r.error).toContain('no-existe');
+  });
+
+  it('los identificadores de términos cuentan para la comprobación entre idiomas', () => {
+    const en = { ...caps[0], idioma: 'en', terminos: [t('b', 'Zeta', 'uno')] };
+    expect(comprobarIdsComunes([caps[0], en]).ok).toBe(false);
+  });
 });

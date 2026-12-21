@@ -16,6 +16,14 @@ Lo que no se ha podido comprobar desde macOS va marcado como **pendiente** y no 
 
 ## 2. Microsoft Store (MSIX)
 
+Canal oficial de **Windows** (decisión del autor, 2026-12-21). Tauri no genera MSIX: se empaqueta con `makeappx.exe` del SDK de
+Windows (herramienta oficial de Microsoft, sin terceros) desde `.github/workflows/release-windows-msix.yml`, que es manual.
+El flujo es: reservar el nombre → copiar la identidad a tres variables del repositorio (`MSIX_IDENTITY_NAME`,
+`MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`) → lanzar el workflow → descargar el `.msix` → subirlo a Partner Center.
+Ese workflow compila el curso con `npm run curso:publicacion`: **solo entran los capítulos que no son borrador** (REQ-19).
+**Estado: SIN COMPROBAR.** El script `npm run msix` y la plantilla se prueban con tests (el manifiesto sale completo y
+sin marcadores), pero nadie ha ejecutado `makeappx`, instalado el paquete ni pasado la certificación.
+
 1. [ ] Reservar el nombre en la consola de la Store y copiar la identidad real (nombre del paquete y *publisher ID*) a la
    configuración de empaquetado. El `DisplayName` del manifiesto tiene que coincidir con un nombre reservado
    (guía §7). Producto actual: «Curso de Rust», identificador `com.davidbuenov.dbv-rust-course`.
@@ -37,7 +45,17 @@ Lo que no se ha podido comprobar desde macOS va marcado como **pendiente** y no 
 6. [ ] Política de privacidad publicada en una dirección estable (borrador en el §4) y enlazada en la ficha.
 7. [ ] Si se rechaza, leer la política citada literalmente y repetir la comprobación de iconos (guía §3).
 
-## 3. GitHub Releases, macOS y Linux
+## 3. GitHub Releases, macOS (Homebrew) y Linux
+
+**macOS se publica con Homebrew** (decisión del autor, 2026-12-21): sin cuenta de Apple Developer ni notarización. Hace falta
+un repositorio propio `homebrew-<nombre>` (un *tap*) con el cask dentro de `Casks/`:
+
+1. Publicar la Release (el workflow `release-macos.yml` sube el `.dmg` universal).
+2. `npm run cask -- --dmg "<ruta al .dmg descargado>" --repo davidbuenov/dbv-rust-course` genera `dbv-rust-course.rb` con la
+   versión y el SHA-256 reales.
+3. Copiarlo a `Casks/` del tap y subirlo. Los usuarios instalan con `brew install --cask davidbuenov/<nombre>/dbv-rust-course`.
+4. **Sin comprobar:** el nombre exacto del asset en GitHub (el script supone que los espacios pasan a ser puntos), que el
+   `postflight` quita la cuarentena y que `brew install` abre la app sin avisos de Gatekeeper.
 
 - [ ] Los workflows `release-*.yml` crean un borrador por cada tag `vX.Y.Z`: revisarlo y publicarlo a mano.
 - [ ] macOS: instalar el `.dmg` en un Mac **sin** Rust en el `PATH` del entorno gráfico y comprobar que el ejecutor local

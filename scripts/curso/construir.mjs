@@ -135,7 +135,11 @@ export function ensamblar(elementos, paginas, alternativas) {
       }
     });
     emitirWidgets(paginas.length + 1);
-    result = ok({ id: cabecera.valor.id, titulo: cabecera.valor.titulo, bloques: agruparDiagramas(bloques) });
+    const terminos = elementos.filter((e) => e.valor.clase === 'termino').map((e) => {
+      const { clase: _clase, ...resto } = e.valor;
+      return resto;
+    });
+    result = ok({ id: cabecera.valor.id, titulo: cabecera.valor.titulo, bloques: agruparDiagramas(bloques), ...(terminos.length ? { terminos } : {}) });
   }
   return result;
 }
@@ -235,7 +239,7 @@ export function construirCapitulo({ bin, raiz, idioma, carpetaCapitulo, salida }
 export function comprobarIdsComunes(capitulos) {
   const porCapitulo = new Map();
   for (const c of capitulos) {
-    const ids = new Set(c.bloques.flatMap((b) => [b.id, ...(b.codigos ?? []).map((x) => x.id)]).filter(Boolean));
+    const ids = new Set([...c.bloques.flatMap((b) => [b.id, ...(b.codigos ?? []).map((x) => x.id)]), ...(c.terminos ?? []).map((t) => t.id)].filter(Boolean));
     porCapitulo.set(c.id, [...(porCapitulo.get(c.id) ?? []), { idioma: c.idioma, ids }]);
   }
   let result = ok(null);
@@ -254,7 +258,7 @@ export function comprobarIdsComunes(capitulos) {
 }
 
 /** Construye todos los capítulos de todos los idiomas y comprueba que los identificadores no se repiten. */
-export function construir({ raiz, salida, bin = 'typst' }) {
+export function construir({ raiz, salida, bin = 'typst', publicacion = false }) {
   const version = comprobarVersion(bin);
   let result = version;
   if (version.ok && !existsSync(raiz)) result = err(`no existe la carpeta del curso: ${raiz}`);
@@ -269,7 +273,7 @@ export function construir({ raiz, salida, bin = 'typst' }) {
       for (const nombre of nombres) {
         const hecho = construirCapitulo({ bin, raiz, idioma: idioma.name, carpetaCapitulo: join(base, nombre), salida });
         if (!hecho.ok) { fallo = err(`${idioma.name}/${nombre}: ${hecho.error}`); break; }
-        const ids = hecho.value.bloques.flatMap((b) => [b.id, ...(b.codigos ?? []).map((c) => c.id)]).filter(Boolean).map((id) => `${idioma.name}/${id}`);
+        const ids = [...hecho.value.bloques.flatMap((b) => [b.id, ...(b.codigos ?? []).map((c) => c.id)]), ...(hecho.value.terminos ?? []).map((t) => t.id)].filter(Boolean).map((id) => `${idioma.name}/${id}`);
         const repetidos = ids.filter((k, i) => vistos.has(k) || ids.indexOf(k) !== i);
         if (repetidos.length) { fallo = err(`identificadores repetidos: ${repetidos.join(', ')}`); break; }
         ids.forEach((k) => vistos.add(k));
@@ -278,25 +282,89 @@ export function construir({ raiz, salida, bin = 'typst' }) {
       if (fallo) break;
     }
     const comunes = fallo ? ok(null) : comprobarIdsComunes(capitulos);
-    result = fallo ?? (comunes.ok ? ok(capitulos) : comunes);
-    if (result.ok) escribirIndice(salida, capitulos);
+    const terminos = fallo || !comunes.ok ? ok(null) : comprobarTerminos(capitulos);
+    result = fallo ?? (!comunes.ok ? comunes : terminos.ok ? ok(capitulos) : terminos);
+    if (result.ok) {
+      const estados = leerEstados(raiz);
+      result = estados.ok ? ok(capitulos) : estados;
+      if (estados.ok) {
+        escribirIndice(salida, capitulos, { estados: estados.value, publicacion });
+        escribirGlosarios(salida, capitulos);
+      }
+    }
   }
   return result;
 }
 
-/** `indice.json`: los capítulos de cada idioma, en orden, para el menú de la app. */
-export function escribirIndice(salida, capitulos) {
+/** Estados posibles de un capítulo (REQ-19). Sin entrada en `curso/estado.json`, el capítulo es un borrador. */
+export const ESTADOS = ['borrador', 'revisado', 'publicado'];
+
+/** @spec REQ-19 Lee `curso/estado.json` (`{ "<id>": "borrador|revisado|publicado" }`); si no existe, todo es borrador. */
+export function leerEstados(raiz) {
+  const fichero = join(raiz, 'estado.json');
+  let result = ok({});
+  if (existsSync(fichero)) {
+    try {
+      const datos = JSON.parse(readFileSync(fichero, 'utf8'));
+      const malos = Object.entries(datos).filter(([, v]) => !ESTADOS.includes(v));
+      result = malos.length ? err(`estado.json: estado no válido en ${malos.map(([k]) => k).join(', ')}`) : ok(datos);
+    } catch (e) {
+      result = err(`estado.json no es JSON válido: ${e.message}`);
+    }
+  }
+  return result;
+}
+
+/**
+ * `indice.json`: los capítulos de cada idioma, en orden, con su estado (REQ-19).
+ * Con `publicacion` se omiten los borradores: no aparecen en la portada, el índice ni la navegación.
+ * @spec REQ-19
+ */
+export function escribirIndice(salida, capitulos, { estados = {}, publicacion = false } = {}) {
   const idiomas = {};
-  for (const c of capitulos) (idiomas[c.idioma] ??= []).push({ id: c.id, titulo: c.titulo });
+  for (const c of capitulos) {
+    const estado = estados[c.id] ?? 'borrador';
+    if (!(publicacion && estado === 'borrador')) (idiomas[c.idioma] ??= []).push({ id: c.id, titulo: c.titulo, estado });
+  }
   mkdirSync(salida, { recursive: true });
   writeFileSync(join(salida, 'indice.json'), `${JSON.stringify({ idiomas }, null, 2)}\n`);
+}
+
+/** Todo término del glosario enlaza a un capítulo que existe en su idioma (REQ-20). */
+export function comprobarTerminos(capitulos) {
+  const faltan = [];
+  for (const c of capitulos) {
+    const ids = new Set(capitulos.filter((x) => x.idioma === c.idioma).map((x) => x.id));
+    for (const t of c.terminos ?? []) if (t.capitulo && !ids.has(t.capitulo)) faltan.push(`${c.idioma}: «${t.id}» enlaza al capítulo inexistente «${t.capitulo}»`);
+  }
+  return faltan.length ? err(faltan.join('; ')) : ok(null);
+}
+
+/**
+ * `<salida>/<idioma>/glosario.json`: todos los términos de los capítulos de ese idioma, ordenados por nombre, cada uno con
+ * el identificador y el título del capítulo donde se explica (si el capítulo no existe, enlaza al que lo declara).
+ * @spec REQ-20
+ */
+export function escribirGlosarios(salida, capitulos) {
+  const porIdioma = {};
+  for (const c of capitulos) {
+    for (const t of c.terminos ?? []) (porIdioma[c.idioma] ??= []).push({ ...t, capitulo: t.capitulo ?? c.id });
+  }
+  for (const [idioma, terminos] of Object.entries(porIdioma)) {
+    const titulos = new Map(capitulos.filter((c) => c.idioma === idioma).map((c) => [c.id, c.titulo]));
+    const lista = terminos
+      .map((t) => ({ ...t, capituloTitulo: titulos.get(t.capitulo) ?? t.capitulo }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
+    mkdirSync(join(salida, idioma), { recursive: true });
+    writeFileSync(join(salida, idioma, 'glosario.json'), `${JSON.stringify({ terminos: lista }, null, 2)}\n`);
+  }
 }
 
 function principal(argv) {
   const opcion = (nombre, defecto) => (argv.includes(nombre) ? argv[argv.indexOf(nombre) + 1] : defecto);
   const raiz = resolve(opcion('--raiz', 'curso'));
   const salida = resolve(opcion('--salida', 'src/curso'));
-  const hecho = construir({ raiz, salida, bin: opcion('--typst', 'typst') });
+  const hecho = construir({ raiz, salida, bin: opcion('--typst', 'typst'), publicacion: argv.includes('--publicacion') });
   if (hecho.ok) console.log(`curso: ${hecho.value.length} capítulo(s) construidos en ${salida}`);
   else console.error(`curso: ${hecho.error}`);
   return hecho.ok ? 0 : 1;

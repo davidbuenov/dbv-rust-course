@@ -198,6 +198,56 @@ describe('progreso en el visor (REQ-14)', () => {
     expect(botones).toEqual(['Ejemplo (visor.visitado)', 'Dos']);
   });
 
+  it('marca los borradores en el índice y no los capítulos revisados (REQ-19)', async () => {
+    const ficheros = { ...FICHEROS, 'curso/indice.json': JSON.stringify({ idiomas: { es: [{ id: 'ej', titulo: 'Ejemplo', estado: 'borrador' }, { id: 'dos', titulo: 'Dos', estado: 'revisado' }] } }) };
+    montar(ficheros, falso());
+    await visor.cargarIndice();
+    const botones = [...document.querySelectorAll('#indice button')].map((b) => b.textContent);
+    expect(botones).toEqual(['Ejemplo (visor.visitado, visor.borrador)', 'Dos']);
+  });
+
+  describe('glosario buscable (REQ-20)', () => {
+    const GLOSARIO = JSON.stringify({ terminos: [
+      { id: 'borrow', nombre: 'Préstamo (borrow)', definicion: 'Referencia a un valor sin tomar su `propiedad`.', alias: ['borrow', 'prestar'], capitulo: 'dos', capituloTitulo: 'Dos' },
+      { id: 'move', nombre: 'Movimiento (move)', definicion: 'Transferir la propiedad.', alias: ['mover'], capitulo: 'ej', capituloTitulo: 'Ejemplo' },
+    ] });
+    const buscar = async (texto) => {
+      const campo = document.querySelector('#glosario-buscar');
+      campo.value = texto;
+      campo.dispatchEvent(new Event('input'));
+      await new Promise((r) => setTimeout(r, 0));
+      return [...document.querySelectorAll('.glosario__resultados li')].map((li) => li.querySelector('strong').textContent);
+    };
+
+    it('encuentra por nombre, por alias en otro idioma y sin importar tildes', async () => {
+      montar({ ...FICHEROS, 'curso/es/glosario.json': GLOSARIO }, falso());
+      await visor.cargarIndice();
+      expect(await buscar('prestamo')).toEqual(['Préstamo (borrow)']);
+      expect(await buscar('BORROW')).toEqual(['Préstamo (borrow)']);
+      expect(await buscar('mover')).toEqual(['Movimiento (move)']);
+      expect(await buscar('propiedad')).toEqual(['Préstamo (borrow)', 'Movimiento (move)']);
+      expect(document.querySelector('.glosario__estado').textContent).toBe('glosario.resultados');
+      expect(await buscar('zzz')).toEqual([]);
+      expect(document.querySelector('.glosario__estado').textContent).toBe('glosario.sinResultados');
+    });
+
+    it('el resultado lleva al capítulo donde se define el término', async () => {
+      montar({ ...FICHEROS, 'curso/es/glosario.json': GLOSARIO }, falso());
+      await visor.cargarIndice();
+      await buscar('borrow');
+      document.querySelector('.glosario__resultados button').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(visor.contexto().id).toBe('dos');
+    });
+
+    it('sin glosario lo dice en lugar de fallar', async () => {
+      montar(FICHEROS, falso());
+      await visor.cargarIndice();
+      await buscar('algo');
+      expect(document.querySelector('.glosario__estado').textContent).toBe('glosario.noDisponible');
+    });
+  });
+
   it('enseña cuántos retos están resueltos y se actualiza sin recargar', async () => {
     const progreso = falso();
     montar(FICHEROS, progreso);

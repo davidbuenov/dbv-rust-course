@@ -98,14 +98,81 @@
         const item = document.createElement('li');
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.textContent = o.progreso?.visitado(c.id) ? `${c.titulo} (${o.t('visor.visitado')})` : c.titulo;
+        const marcas = [o.progreso?.visitado(c.id) ? o.t('visor.visitado') : null, c.estado === 'borrador' ? o.t('visor.borrador') : null].filter(Boolean);
+        boton.textContent = marcas.length ? `${c.titulo} (${marcas.join(', ')})` : c.titulo;
         boton.dataset.capitulo = c.id;
         if (c.id === actual) boton.setAttribute('aria-current', 'page');
         boton.addEventListener('click', () => abrir(c.id));
         item.append(boton);
         lista.append(item);
       }
-      o.indice.replaceChildren(lista);
+      o.indice.replaceChildren(lista, buscadorGlosario());
+    }
+
+    /** Texto sin mayúsculas ni tildes, para que «prestamo» encuentre «Préstamo». */
+    const normalizar = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    /** @spec REQ-20 Términos que contienen todas las palabras buscadas en su nombre, sus alias o su definición. */
+    function buscarTerminos(terminos, consulta) {
+      const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
+      return palabras.length
+        ? terminos.filter((t) => {
+          const pajar = normalizar([t.nombre, ...(t.alias ?? []), t.definicion].join(' '));
+          return palabras.every((p) => pajar.includes(p));
+        })
+        : [];
+    }
+
+    /** Buscador del glosario del idioma del contenido; carga `glosario.json` al primer uso. @spec REQ-20 */
+    function buscadorGlosario() {
+      const raiz = document.createElement('section');
+      raiz.className = 'glosario';
+      raiz.setAttribute('aria-labelledby', 'glosario-titulo');
+      const titulo = document.createElement('p');
+      titulo.className = 'glosario__titulo';
+      titulo.id = 'glosario-titulo';
+      titulo.textContent = o.t('glosario.titulo');
+      const etiqueta = document.createElement('label');
+      etiqueta.htmlFor = 'glosario-buscar';
+      etiqueta.textContent = o.t('glosario.buscar');
+      const campo = document.createElement('input');
+      campo.type = 'search';
+      campo.id = 'glosario-buscar';
+      campo.autocomplete = 'off';
+      const estado = document.createElement('p');
+      estado.className = 'glosario__estado';
+      estado.setAttribute('role', 'status');
+      const resultados = document.createElement('ul');
+      resultados.className = 'glosario__resultados';
+      campo.addEventListener('input', async () => {
+        let terminos = [];
+        let fallo = false;
+        try {
+          terminos = JSON.parse(await leerCacheado(`curso/${idiomaContenido}/glosario.json`)).terminos ?? [];
+        } catch {
+          fallo = true;
+        }
+        const encontrados = buscarTerminos(terminos, campo.value);
+        resultados.replaceChildren(...encontrados.map((t) => {
+          const li = document.createElement('li');
+          const nombre = document.createElement('strong');
+          nombre.textContent = t.nombre;
+          const definicion = document.createElement('span');
+          definicion.textContent = ` ${t.definicion.replaceAll('`', '')}`;
+          const ir = document.createElement('button');
+          ir.type = 'button';
+          ir.dataset.capitulo = t.capitulo;
+          ir.textContent = o.t('glosario.ir', { titulo: t.capituloTitulo });
+          ir.addEventListener('click', () => abrir(t.capitulo));
+          li.append(nombre, definicion, ' ', ir);
+          return li;
+        }));
+        if (fallo) estado.textContent = o.t('glosario.noDisponible');
+        else if (!campo.value.trim()) estado.textContent = '';
+        else estado.textContent = encontrados.length ? o.t('glosario.resultados', { n: encontrados.length }) : o.t('glosario.sinResultados');
+      });
+      raiz.append(titulo, etiqueta, campo, estado, resultados);
+      return raiz;
     }
 
     function tarjeta(bloque) {
@@ -331,6 +398,7 @@
           const visitado = o.progreso?.visitado(c.id);
           b.append(el('span', 'portada__num', String(i).padStart(2, '0')), el('span', 'portada__nombre', c.titulo));
           if (visitado) b.append(el('span', 'portada__marca', o.t('visor.visitado')));
+          if (c.estado === 'borrador') b.append(el('span', 'portada__marca', o.t('visor.borrador')));
           li.append(b);
           lista.append(li);
         });

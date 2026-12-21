@@ -166,6 +166,14 @@
   [#metadata((clase: "codigo", id: id, ejecutable: ejecutable, codigo: bloque.text)) <bloque>]
 }
 
+/// Término del glosario (REQ-20): `definicion` es una cadena en marcado Typst. Se ve como una entrada («nombre: definición») y deja sus datos en el manifiesto.
+/// `capitulo` es el identificador del capítulo donde se explica (el glosario enlaza a él); `alias` son otras formas
+/// de buscarlo (por ejemplo, el nombre en el otro idioma).
+#let termino(id, nombre, definicion, capitulo: none, alias: ()) = {
+  block(width: 100%, above: 0.7em, below: 0.3em, breakable: false)[*#nombre*: #eval(definicion, mode: "markup")]
+  [#metadata((clase: "termino", id: id, nombre: nombre, definicion: definicion, capitulo: capitulo, alias: alias)) <bloque>]
+}
+
 /// Diagrama de memoria de un instante (REQ-08): pila a la izquierda, montón a la derecha. Cada elemento es
 /// `(nombre, valor)` o `(nombre, valor, marca)`; la marca ("nuevo", "movido"…) se escribe además de colorearse.
 /// `columnas` rotula las dos zonas: por defecto pila y montón; con otro par sirve para, por ejemplo, variables y permisos.

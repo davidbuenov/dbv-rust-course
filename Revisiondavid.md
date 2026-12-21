@@ -202,3 +202,21 @@ Esto es material para tu grupo (IA²) o para un artículo, no para el curso:
 4. Revisar los capítulos 1 a 4 (§3), que son los que van en la v1 junto al 5.
 5. Decidir el §6 (qué se publica y qué no).
 6. Dejar para después: capítulos 6 a 25, MSIX, lector de pantalla, evals del tutor.
+
+---
+
+## 11. ★ Versión 2 (decisiones tuyas del 2026-12-21 y lo que he hecho)
+
+Decisiones que me diste: REQ-24 solo guiar; REQ-23 se admiten crates con aviso; certificados en pausa (REQ-27); macOS por Homebrew; Windows por la Store; inglés traducido por IA. Todo sin push. Sin ninguna cuenta ni servidor.
+
+### 11.1 Ola A: estado de los capítulos, apéndices, glosario y distribución
+
+- [ ] **Promocionar capítulos.** Hoy los 28 capítulos están en `borrador` en `curso/estado.json` (no he podido declarar revisado nada que no hayas leído tú). Para pasar uno a `revisado`: escribe tus `#nota-profe`, edita `curso/estado.json` y ejecuta `npm run revisar`. Para construir solo lo revisado: `npm run curso:publicacion`. **Con todo en borrador, la versión de publicación sale vacía**: es lo esperado.
+- [ ] El capítulo 5 no puede salir de borrador mientras `docs/FUENTES-IA-RUST.md` tenga filas «por verificar» (lo comprueba `npm run revisar`).
+- [ ] **Apéndices (`26-apendices`).** Partí de `curso_inicial/` y **no incluí el Apéndice F antiguo (solucionario)**: sus preguntas son del prototipo y no coinciden con los retos nuevos. Revisa la lista de palabras clave y la edición 2024 contra *The Rust Edition Guide* (lo escribí desde el prototipo, sin volver a consultar la fuente oficial).
+- [ ] **Glosario (`27-glosario`, 48 términos).** Definiciones escritas por mí, breves. Revísalas con ojo de profesor: cada una enlaza al capítulo donde se explica (el build falla si el capítulo no existe). No he verificado que el término se explique en ese capítulo con ese nombre.
+- [ ] **Sin comprobar con una persona:** el buscador del glosario con lector de pantalla (hay prueba automática de axe y de comportamiento, nada más).
+- [ ] **Homebrew (`npm run cask`).** Genera el cask con el SHA-256 real. **Sin comprobar:** el nombre del asset en GitHub (supongo que los espacios pasan a puntos), `brew install --cask` real, y que el `postflight` que quita la cuarentena funcione. Necesitas crear tú el repositorio `homebrew-<nombre>`. Ojo: sin firma ni notarización Apple, el aviso de Gatekeeper puede seguir saliendo; el cask incluye la nota `xattr -cr`.
+- [ ] **Microsoft Store (`npm run msix` + `release-windows-msix.yml`).** Genera la carpeta del paquete y llama a `makeappx`. **Nunca ejecutado.** Tienes que reservar el nombre, copiar a las variables del repo `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, y probar el MSIX instalado en Windows (VFS, `rustc`, WebView2 en Windows 10). Los iconos son los de la plantilla DBV; decide si el curso lleva uno propio.
+- [ ] Los workflows `release-*.yml` de macOS/Windows/Linux siguen construyendo **todo** con `npm run curso` (incluidos borradores). Cuando promociones capítulos, cámbialos a `npm run curso:publicacion` (el de MSIX ya lo usa).
+

@@ -53,10 +53,11 @@ try {
 
   await h.eval(`DBVThemes.setTheme('light')`);
   await h.sleep(600);
-  const claro = await h.eval(`return document.querySelector('.bloque-svg svg').innerHTML.includes('#ffffff')`);
+  const claro = await h.eval(`return document.querySelector('.bloque-svg svg').innerHTML.includes('#1f2328')`);
   await h.eval(`DBVThemes.setTheme('dark')`);
   await h.sleep(600);
-  const oscuro = await h.eval(`return document.querySelector('.bloque-svg svg').innerHTML.includes('#0d1117')`);
+  const oscuro = await h.eval(`return document.querySelector('.bloque-svg svg').innerHTML.includes('#e6edf3')`);
+  // Las páginas no llevan fondo propio (se ve el del tema), así que la variante se reconoce por el color del texto.
   ok('con un tema oscuro el visor pide la variante oscura', claro && oscuro, JSON.stringify({ claro, oscuro }));
 
   await h.viewport(360, 640);

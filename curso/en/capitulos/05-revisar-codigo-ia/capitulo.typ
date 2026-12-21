@@ -11,7 +11,7 @@ The previous four chapters are enough to follow this one. The few new things tha
 
 == What the data says
 
-Before the list of tricks, it is worth separating what has been measured from what gets repeated in blogs. This is what we have been able to check in the literature (the details and their degree of verification are in the “Sources” section and in `docs/FUENTES-IA-RUST.md`):
+Before the list of tricks, it is worth separating what has been measured from what gets repeated in blogs. This is what we have been able to check in the literature (the numbered references are in the “Sources” section at the end of the chapter, together with their limits):
 
 #table(
   columns: (1fr, 2fr),
@@ -310,5 +310,17 @@ The numbers in this chapter come from these works. They are preprints (published
 + M. Farrukh, B. Coskun, T. Palit, M. Polychronakis. _SafeTrans: LLM-assisted Transpilation from C to Rust_. arXiv:2505.10708, 2025–2026.
 + Y. Gao et al. _Raw Pointer Rewriting with LLMs for Translating C to Safer Rust_. arXiv:2505.04852, 2025–2026.
 + E. Schwartz. _Your Clippy Config Should Be Stricter_. Personal blog, April 30, 2026 (a practitioner's opinion, not a study).
+
+=== Limits of these sources
+
+- All of them are preprints. The first three say they were accepted at conferences (EASE 2026, ISSRE 2026, Internetware), but we have not checked that acceptance against the conference programs.
+- [2] uses self-contained contest problems and gives no compiler feedback: it does not represent real projects.
+- [1] is a very specific case (cryptography with authenticated encryption): it does not generalize to other kinds of code.
+- [3] measures crate names, not real installations or attacks.
+- [4] and [5] deal with translating C to Rust, not with new code.
+
+=== What we have not found measured
+
+We do not state as facts, because we have found no studies measuring them: how often `.clone()` is excessive, how often `Rc<RefCell>` or `Arc<Mutex>` is unjustified, or how often `#[allow]` is added to silence compiler warnings. Nor have we used the figure “3 to 5 times more `unsafe` than in human code” that circulates on some blog: it has no primary source. These are good review practices, not experimental results.
 
 This ends the first part of the course. With the five chapters you can read Rust, tell what the compiler guarantees from what it does not, and review other people's code with a checklist and with tools. The following topics (structs, enums, errors in depth, traits, concurrency) will make that review finer: each one adds a place to look.

@@ -11,7 +11,7 @@ Para seguir este capítulo bastan los cuatro anteriores. Lo poco nuevo que apare
 
 == Qué dicen los datos
 
-Antes de la lista de trucos, conviene separar lo que está medido de lo que se repite en blogs. Esto es lo que hemos podido comprobar en la literatura (los detalles y su grado de verificación están en la sección «Fuentes» y en `docs/FUENTES-IA-RUST.md`):
+Antes de la lista de trucos, conviene separar lo que está medido de lo que se repite en blogs. Esto es lo que hemos podido comprobar en la literatura (las referencias numeradas están en la sección «Fuentes», al final del capítulo, junto con sus límites):
 
 #table(
   columns: (1fr, 2fr),
@@ -310,5 +310,17 @@ Los números de este capítulo salen de estos trabajos. Son preprints (publicado
 + M. Farrukh, B. Coskun, T. Palit, M. Polychronakis. _SafeTrans: LLM-assisted Transpilation from C to Rust_. arXiv:2505.10708, 2025–2026.
 + Y. Gao et al. _Raw Pointer Rewriting with LLMs for Translating C to Safer Rust_. arXiv:2505.04852, 2025–2026.
 + E. Schwartz. _Your Clippy Config Should Be Stricter_. Blog personal, 30 de abril de 2026 (opinión de práctica, no estudio).
+
+=== Límites de estas fuentes
+
+- Todas son preprints. Las tres primeras indican haber sido aceptadas en congresos (EASE 2026, ISSRE 2026, Internetware), pero esa aceptación no la hemos contrastado con los programas de los congresos.
+- [2] usa problemas de concurso autocontenidos y no da realimentación del compilador: no representa proyectos reales.
+- [1] es un caso muy específico (criptografía con cifrado autenticado): no se generaliza a otro tipo de código.
+- [3] mide nombres de crates, no instalaciones ni ataques reales.
+- [4] y [5] tratan la traducción de C a Rust, no código nuevo.
+
+=== Lo que no hemos encontrado medido
+
+No afirmamos como hechos, porque no hemos hallado estudios que los midan: la frecuencia de `.clone()` excesivo, de `Rc<RefCell>` o `Arc<Mutex>` injustificados, ni de `#[allow]` añadido para callar avisos del compilador. Tampoco hemos usado la cifra «de 3 a 5 veces más `unsafe` que en código humano» que circula en algún blog: no tiene fuente primaria. Son buenas prácticas de revisión, no resultados experimentales.
 
 Esto termina la primera parte del curso. Con los cinco capítulos sabes leer Rust, distinguir lo que garantiza el compilador de lo que no, y revisar código ajeno con una lista y con herramientas. Los siguientes temas (estructuras, enumeraciones, errores en profundidad, rasgos, concurrencia) harán esa revisión más fina: cada uno añade un lugar donde mirar.

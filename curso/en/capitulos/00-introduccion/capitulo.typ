@@ -50,15 +50,39 @@ fn main() {
   explicacion: "Multiplication comes before addition, as in almost every language: 3 * 4 = 12 and 2 + 12 = 14. The braces {} inside the text are replaced by the value.",
   pistas: ("Look at operator precedence.",))
 
-== Map of the first version
+== Course map
+
+Chapters 0 to 25 are drafts that the author is still reviewing; at the end you have the appendices and a glossary where you can look up any term.
 
 #table(
   columns: (auto, 1fr),
   table.header([Chapter], [What it is about]),
   [1. First steps], [Installing Rust, `rustc`, `cargo` and your first project.],
-  [2. Guessing game], [A complete program: input, randomness, loops and basic error handling.],
+  [2. A guessing game], [A complete program: input, randomness, loops and basic error handling.],
   [3. Common concepts], [Variables and mutability, types, functions, expressions and control flow.],
-  [4. Ownership], [The central idea of Rust: owners, moves, borrows and references.],
+  [4. Understanding ownership], [The central idea of Rust: owners, moves, borrows and references.],
+  [5. Reviewing code written by an AI], [What to check when the code compiles and the tests pass: `unwrap`, `unsafe`, dependencies and tools.],
+  [6. Structs and methods], [Grouping data into your own types and giving them behavior.],
+  [7. Enums and pattern matching], [Variants with data, `Option` and exhaustive `match`.],
+  [8. Packages, crates and modules], [Organizing code and deciding what is public.],
+  [9. Common collections], [`Vec`, `String` and `HashMap`.],
+  [10. Error handling], [`panic!`, `Result`, the `?` operator and your own errors.],
+  [11. Generics, traits and lifetimes], [Code for many types, shared behavior and how long borrows last.],
+  [12. Automated tests], [Writing tests and knowing when they test nothing.],
+  [13. Project: a command-line tool], [`minigrep`: separating the logic from input and output.],
+  [14. Closures and iterators], [Anonymous functions and iterator chains.],
+  [15. Cargo and crates.io], [Profiles, versions and how to decide which dependencies to accept.],
+  [16. Smart pointers], [`Box`, `Rc` and `RefCell`.],
+  [17. Fearless concurrency], [Threads, channels and shared state.],
+  [18. Asynchronous programming], [Futures, executors and when to use `async`.],
+  [19. Object orientation in Rust], [Encapsulation, trait objects and the state pattern.],
+  [20. Patterns in depth], [Everything patterns can do.],
+  [21. Advanced features], [`unsafe` from the inside, operators and macros.],
+  [22. Final project: a web server], [Sockets, threads and security in a minimal server.],
+  [23. Your first Tauri application], [A desktop application with a Rust core.],
+  [24. Native applications], [Permissions, security and desktop details.],
+  [25. Publishing on the Microsoft Store], [MSIX, other channels and the submission checklist.],
+  [Appendices and glossary], [Keywords, operators, derivable traits, tools, editions and the course terms.],
 )
 
-The following chapters of the book (structs, enums, collections, errors, generics, concurrency…) will arrive in future versions.
+Chapter 5 is the one that gives meaning to the rest: learning Rust today is, to a large extent, knowing how to review what an AI writes.

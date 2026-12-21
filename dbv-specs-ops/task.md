@@ -2,23 +2,23 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
-* **Estado actual**: arranque terminado; la app todavía es la demo de la plantilla
+* **Estado actual**: versión 0.0.1 entregada (28 capítulos publicados en español e inglés, MCP, portada con progreso); tag `v0.0.1`
 * **Última decisión técnica**: ver `memory.md`
-* **v2**: `/spec` validado el 2026-12-21 (SPECIFICATIONS §9; REQ-25 y REQ-26 descartados, REQ-27 en pausa). Ola A hecha (commit 0c080cf). Ola B hecha (commit 608781f). Ola C (inglés, REQ-21) hecha, pendiente de commit. Ola D (REQ-27) en pausa. Sin push.
-* **Próximo paso**: el autor revisa y completa los borradores de los capítulos 0 a 4 (T22 a T25, con su `#nota-profe`); después, pruebas con Tauri real, MSIX y release con tag de prueba
+* **v2**: olas A, B y C hechas; ola D (REQ-27, certificados) en pausa. REQ-30 (sandbox real) y REQ-31 (temas nuevos) aplazados.
+* **Próximo paso**: comprobar los workflows con el tag `v0.0.1`; publicar el Release como *Latest* (`release-notes.py v0.0.1 --publish`) con el CI acabado; cask y tap de Homebrew; después Windows (MSIX, Store) y la 0.1.0
 
 ## Checklist de Tareas
 
-- [x] **`/spec`** — validada.
-- [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): Fase 0 hecha (T01 a T04); falta solo probar `rustc` dentro de un MSIX en Windows.
-- [ ] **`/plan`** de la v1: en `implementation_plan.md` (T01 a T28), pendiente de aprobación.
-- [ ] **Sustituir la demo de la plantilla** por la app real (`src/index.html`, `src/main.js`, `src-tauri/src/lib.rs`).
+- [x] **`/spec`**, **`/plan`** y **`/build`** de la v1 y la v2 (olas A a C); la demo de la plantilla ya está sustituida.
+- [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): falta solo probar `rustc` dentro de un MSIX en Windows.
+- [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
+- [ ] **Homebrew:** generar el cask con el .dmg real (`npm run cask`) y subirlo a un repositorio `homebrew-<nombre>`.
+- [ ] **Windows:** MSIX, Microsoft Store y la 0.1.0.
 
 ## 📚 Ciclos cerrados
 *Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/ship`.*
 
-- [Aún no hay ciclos cerrados]
-- *Formato: `- (AAAA-MM-DD) <título>: <resultado en una línea> → tasks/AAAA-MM-DD-<tema>.md`. Borra esta línea al crear la primera entrada real.*
+- (2026-12-21) Versión 0.0.1: curso completo de 28 capítulos, MCP propio y portada con progreso; Release en borrador pendiente de publicar → tasks/2026-12-21-v0-0-1.md
 
 ## Deuda Técnica
 *Mejoras detectadas fuera del foco de la tarea actual, para abordarlas después.*
@@ -42,7 +42,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-20
-> **Exact point / Punto exacto:** plan redactado
-> **Pending / Pendiente:** aprobación del autor
-> **Next step / Próximo paso:** `/build` de T01
+> **Last update / Última actualización:** 2026-12-21
+> **Exact point / Punto exacto:** 0.0.1 entregada (commit, tag `v0.0.1`), pendiente el push y el Release
+> **Pending / Pendiente:** CI de los tres sistemas, Release *Latest*, Homebrew, Windows
+> **Next step / Próximo paso:** subir `master` y el tag `v0.0.1` y mirar los workflows

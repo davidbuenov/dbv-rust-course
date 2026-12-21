@@ -6,9 +6,18 @@
 
 ## Estado
 
-En preparación. La aplicación ya muestra los capítulos que construye `npm run curso` (teoría en SVG con su texto alternativo, retos y ejercicios como tarjetas todavía sin interacción); el contenido real de la v1 se está escribiendo.
+**Versión 0.0.1: primera versión de pruebas.** Sirve para comprobar la distribución (GitHub Actions, Homebrew) antes de la 0.1.0, que se preparará desde Windows.
 
-La idea es reunir en una app la teoría, diagramas de memoria paso a paso, cuestionarios y ejercicios que se compilan de verdad. El punto de partida está en [analisis.md](./analisis.md), que se escribió antes de decidir que fuera una app de escritorio.
+El curso tiene 28 capítulos (del 0 al 27), en español y en inglés (la traducción al inglés está hecha con IA y se marca como tal), con 199 retos y ejercicios que se comprueban con `rustc`. La aplicación incluye:
+
+- **Teoría visual** en SVG (variantes clara y oscura, con alternativa textual), diagramas de memoria paso a paso y glosario buscable.
+- **Retos** de cuatro tipos (predecir, señalar, arreglar y explicar) y **ejercicios con tests** en un editor con la salida real del compilador; se ejecutan con tu Rust local o, si no lo tienes, en el Playground oficial.
+- **Progreso local** (sin cuentas ni servidor), con barras de temas vistos y desafíos resueltos en la portada.
+- **Tutor de IA opcional** que da pistas sin regalar la solución, y un **servidor MCP** propio con el que un agente de IA (Claude Code, Gemini…) puede abrir capítulos, mostrar un programa en el editor o comprobarlo con `rustc` y `clippy`, **sin ejecutar nada**: solo el alumno pulsa «Ejecutar». Ver [docs/IA.md](./docs/IA.md).
+
+**Lo que aún no está comprobado:** la app en una ventana real de Windows, la distribución por Homebrew y por la Microsoft Store, el servidor MCP con un agente real, el uso con lector de pantalla y los motores de ventana distintos de Chromium (WKWebView, WebView2, WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
+
+El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos (ver «Fuentes» más abajo). El punto de partida está en [analisis.md](./analisis.md).
 
 ## Requisitos
 
@@ -27,7 +36,7 @@ npm run tauri dev
 
 | Comando | Qué hace |
 | --- | --- |
-| `npm run evals:tutor -- --proveedor ollama --modelo <modelo>` | Pasa las 10 evals del tutor (`evals/tutor/casos.json`) a un modelo real (`ollama` o `anthropic` con `ANTHROPIC_API_KEY`); no forma parte de CI porque necesita un modelo |
+| `npm run evals:tutor -- --proveedor ollama --modelo <modelo>` | Pasa las 10 evals del tutor (`evals/tutor/casos.json`) a un modelo real (`ollama`, `anthropic` con `ANTHROPIC_API_KEY`, o `claude-cli` con el CLI de Claude ya autenticado); no forma parte de CI porque necesita un modelo |
 | `npm run verificar` | Comprueba con `rustc` los ejercicios y retos del curso ya construido (necesita `npm run curso` antes) |
 | `npm run vendor:editor` | Regenera `src/vendor/editor.js` (el editor de código) tras cambiar `scripts/editor/` o las versiones de CodeMirror |
 | `npm run curso` | Construye el contenido del curso (Typst → SVG) en `src/curso/`; hace falta [Typst](https://typst.app) 0.15 y hay que ejecutarlo antes de `npm run tauri dev` |

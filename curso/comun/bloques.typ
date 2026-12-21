@@ -51,9 +51,9 @@
 #let _numero = state("capitulo-numero", none)
 #let _seccion = counter("capitulo-seccion")
 
-/// Ajustes comunes: página de altura automática (un SVG por bloque), tema, tipografía y tamaño.
+/// Ajustes comunes: página de altura automática (un SVG por bloque) y sin fondo propio (se ve el del tema de la app: blanco, negro, sepia…), tema, tipografía y tamaño.
 #let base(doc) = {
-  set page(width: _medidas.ancho, height: auto, margin: (x: 4mm, y: 3mm), fill: _colores.fondo)
+  set page(width: _medidas.ancho, height: auto, margin: (x: 4mm, y: 3mm), fill: none)
   set text(size: _medidas.tam, fill: _colores.texto, lang: _idioma, font: _serif)
   if _esHtml {
     show raw.where(block: true): it => block(fill: rgb("#8883"), inset: 6pt, radius: 4pt, width: 100%, it)

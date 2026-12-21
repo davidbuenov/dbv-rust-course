@@ -11,7 +11,7 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fuente = readFileSync(resolve(process.cwd(), 'src/visor/visor.js'), 'utf8');
 // Es un script clásico (IIFE que cuelga de `window`): se evalúa en el ámbito del test.
@@ -61,7 +61,7 @@ let abierto;
 function montar(ficheros = FICHEROS, progreso, extra = {}) {
   copiado = [];
   abierto = [];
-  document.body.innerHTML = '<nav id="indice"></nav><p id="anuncio"></p><article id="capitulo"></article>';
+  document.body.innerHTML = '<nav id="indice"></nav><div id="capitulo-nav"></div><p id="anuncio"></p><article id="capitulo"></article>';
   oscuro = false;
   pedidos = [];
   Object.defineProperty(document.querySelector('#capitulo'), 'clientWidth', { value: 800, configurable: true });
@@ -69,6 +69,7 @@ function montar(ficheros = FICHEROS, progreso, extra = {}) {
     indice: document.querySelector('#indice'),
     articulo: document.querySelector('#capitulo'),
     anuncio: document.querySelector('#anuncio'),
+    navegacion: document.querySelector('#capitulo-nav'),
     leer: async (ruta) => { pedidos.push(ruta); if (!(ruta in ficheros)) throw new Error(`404 ${ruta}`); return ficheros[ruta]; },
     esOscuro: () => oscuro,
     idioma: () => 'es',
@@ -100,6 +101,23 @@ describe('sanitizar', () => {
 });
 
 describe('visor', () => {
+  it('los botones Anterior y Siguiente de la barra recorren los capítulos (REQ-15)', async () => {
+    await visor.cargarIndice();
+    const nav = () => [...document.querySelectorAll('#capitulo-nav button')];
+    expect(nav().map((b) => [b.textContent, b.disabled])).toEqual([['‹ visor.anterior', true], ['visor.siguiente ›', false]]);
+    nav()[1].click();
+    await vi.waitFor(() => expect(document.querySelector('#anuncio').textContent).toBe('Abierto: Dos'));
+    expect(nav().map((b) => b.disabled)).toEqual([false, true]);
+    nav()[0].click();
+    await vi.waitFor(() => expect(document.querySelector('#anuncio').textContent).toBe('Abierto: Ejemplo'));
+  });
+
+  it('en la portada no hay botones de navegación (REQ-15)', async () => {
+    await visor.cargarIndice();
+    visor.abrirPortada();
+    expect(document.querySelectorAll('#capitulo-nav button').length).toBe(0);
+  });
+
   it('pinta el índice y abre el primer capítulo (REQ-15)', async () => {
     expect(await visor.cargarIndice()).toBe(2);
     const botones = [...document.querySelectorAll('#indice button')];

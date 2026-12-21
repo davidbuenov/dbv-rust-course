@@ -114,9 +114,10 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
     expect(manifiesto.bloques[0].alternativa).toContain('Nota del profe');
   });
 
-  it('el tema oscuro cambia el fondo y el claro no (REQ-03)', () => {
-    expect(leer(salida, 'es/ejemplo/oscuro-normal/b1.svg')).toContain('#0d1117');
-    expect(leer(salida, 'es/ejemplo/claro-normal/b1.svg')).not.toContain('#0d1117');
+  it('el tema oscuro cambia los colores del texto y la página no lleva fondo propio (REQ-03)', () => {
+    expect(leer(salida, 'es/ejemplo/oscuro-normal/b1.svg')).toContain('#e6edf3');
+    expect(leer(salida, 'es/ejemplo/claro-normal/b1.svg')).not.toContain('#e6edf3');
+    expect(leer(salida, 'es/ejemplo/oscuro-normal/b1.svg')).not.toContain('#0d1117');
   });
 
   it('rechaza identificadores repetidos entre capítulos del mismo idioma (REQ-07)', () => {

@@ -24,6 +24,9 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 ### Cambiado
 
 - Aspecto de la aplicación: cabecera fija (cada panel se desplaza por su cuenta), botones con relieve y un solo botón principal por zona, tarjetas de retos con tipografía de lectura, índice numerado y logo propio.
+- Botones «‹ Anterior» y «Siguiente ›» en la barra del panel Contenido para pasar al capítulo anterior o siguiente (`#capitulo-nav`, `pintarNavegacion` en `src/visor/visor.js`). El primero y el último capítulo desactivan el botón que no tiene destino, y en la portada no aparecen. @spec REQ-15
+- La ventana de la app arranca a 1280×860, centrada, con un mínimo de 960×600 (`src-tauri/tauri.conf.json`).
+- Las páginas de teoría compiladas con Typst ya no llevan fondo propio (blanco u oscuro): se ve el del tema de la app, así que en sepia o en cualquier otro color no aparece una tarjeta blanca (`base` en `curso/comun/bloques.typ`).
 - Tipografía de la teoría: el título del capítulo lleva el espaciado apretado de la portada (-0.03em, `_titulo` en `curso/comun/bloques.typ`); el resto de títulos sigue en Inter.
 - Aspecto de la teoría compilada con Typst: filete de color bajo el título, rótulo «CAPÍTULO N», secciones numeradas «N.1», tipografía Inter para títulos (OFL, `curso/comun/fuentes/`) sobre Libertinus Serif, código con barra de color y etiqueta de lenguaje. La compilación usa solo las fuentes de `curso/comun/fuentes/` y las que lleva Typst, para que salga igual en cualquier equipo.
 - `#diagrama(...)` admite `columnas:` y `vacios:` para rotular de otro modo las dos zonas (variables y permisos, por ejemplo).

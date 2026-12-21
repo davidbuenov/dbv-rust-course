@@ -381,6 +381,7 @@
     visor = window.DBVVisor.create({
       indice: document.querySelector("#indice"),
       articulo: document.querySelector("#capitulo"),
+      navegacion: document.querySelector("#capitulo-nav"),
       anuncio: document.querySelector("#anuncio"),
       leer: (ruta) => fetch(ruta).then((response) => (response.ok ? response.text() : Promise.reject(new Error(`${ruta}: ${response.status}`)))),
       esOscuro: () => getComputedStyle(document.documentElement).colorScheme.startsWith("dark"),

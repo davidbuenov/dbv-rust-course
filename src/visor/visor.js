@@ -107,6 +107,34 @@
         lista.append(item);
       }
       o.indice.replaceChildren(lista, buscadorGlosario());
+      pintarNavegacion();
+    }
+
+    /** Botones «Anterior» y «Siguiente» de la barra del contenido; vacía en la portada. */
+    function pintarNavegacion() {
+      if (!o.navegacion) return;
+      const capitulos = datos.idiomas[idiomaContenido] ?? [];
+      const posicion = manifiesto ? capitulos.findIndex((c) => c.id === manifiesto.id) : -1;
+      if (posicion < 0) {
+        o.navegacion.replaceChildren();
+        return;
+      }
+      const boton = (destino, texto, claveAria) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = texto;
+        if (destino) {
+          b.setAttribute('aria-label', o.t(claveAria, { titulo: destino.titulo }));
+          b.addEventListener('click', async () => {
+            if (await abrir(destino.id)) o.articulo.closest('.panel-cuerpo')?.scrollTo?.(0, 0);
+          });
+        } else b.disabled = true;
+        return b;
+      };
+      o.navegacion.replaceChildren(
+        boton(capitulos[posicion - 1], `‹ ${o.t('visor.anterior')}`, 'visor.irAnterior'),
+        boton(capitulos[posicion + 1], `${o.t('visor.siguiente')} ›`, 'visor.irSiguiente'),
+      );
     }
 
     /** Texto sin mayúsculas ni tildes, para que «prestamo» encuentre «Préstamo». */

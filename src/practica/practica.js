@@ -11,7 +11,7 @@
 //
 // IIFE y script clásico (NATIVE_DESKTOP_APPS.md §3). Expone `window.DBVPractica`.
 //
-// @spec REQ-09, RNF-05
+// @spec REQ-09, REQ-22, RNF-05
 
 (function () {
   /**
@@ -20,6 +20,7 @@
    * @param {(host: HTMLElement, opciones: object) => Promise<{obtener, poner, enfocar, destruir}>} o.crearEditor
    * @param {(peticion: {codigo: string}) => Promise<{ok: boolean, value?: object, error?: string}>} o.ejecutar
    * @param {() => Promise<void>} [o.detener]  cancela la ejecución en curso
+   * @param {{soportada: () => boolean, enviar: (texto: string) => Promise<void>, cerrar: () => Promise<void>}} [o.entrada]  entrada por teclado de un programa en marcha (REQ-22); `soportada` dice si el ejecutor actual la admite
    * @param {() => string|null} o.donde  «local», «playground» o `null` si no hay dónde ejecutar
    * @param {() => string[]} [o.alternativas]  dónde se puede ejecutar; con más de una se ofrece cambiar
    * @param {(donde: string) => void} [o.cambiar]
@@ -47,6 +48,9 @@
     let ejecucion = 0; // número de la ejecución vigente; 0 = ninguna
     let contador = 0;
     let refs = null;
+
+    /** ¿Lo que se va a ejecutar lee del teclado? Es la misma regla que aplica el ejecutor local de Rust. */
+    const leeTeclado = () => Boolean(actual && !actual.tests && componer().includes('stdin'));
 
     function montarDom() {
       const cabecera = document.createElement('div');
@@ -105,14 +109,43 @@
       consola.setAttribute('aria-label', o.t('practica.consola'));
       consola.tabIndex = 0; // se puede recorrer con el teclado: tiene su propio desplazamiento
 
+      // Entrada por teclado del programa en marcha (REQ-22): solo se ve mientras el programa la espera.
+      const entrada = document.createElement('form');
+      entrada.className = 'practica-entrada hidden';
+      const entradaEtiqueta = document.createElement('label');
+      entradaEtiqueta.htmlFor = 'practica-entrada-texto';
+      entradaEtiqueta.textContent = o.t('practica.entrada');
+      const entradaTexto = document.createElement('input');
+      entradaTexto.type = 'text';
+      entradaTexto.id = 'practica-entrada-texto';
+      entradaTexto.autocomplete = 'off';
+      entradaTexto.spellcheck = false;
+      entradaTexto.setAttribute('aria-describedby', 'practica-entrada-ayuda');
+      const entradaEnviar = boton('practica.enviar', '');
+      entradaEnviar.type = 'submit';
+      const entradaFin = boton('practica.finEntrada', '');
+      const entradaAyuda = document.createElement('p');
+      entradaAyuda.id = 'practica-entrada-ayuda';
+      entradaAyuda.className = 'practica-entrada__ayuda';
+      entradaAyuda.textContent = o.t('practica.entradaAyuda');
+      entrada.append(entradaEtiqueta, entradaTexto, entradaEnviar, entradaFin, entradaAyuda);
+
+      const crates = document.createElement('p');
+      crates.className = 'practica-crates hidden';
+
       const vacio = document.createElement('p');
       vacio.className = 'practica-vacio';
       vacio.textContent = o.t('practica.vacio');
       const contenido = document.createElement('div');
       contenido.className = 'practica-contenido';
-      contenido.append(donde, host, acciones, programa, estado, consola);
+      contenido.append(donde, crates, host, acciones, programa, estado, consola, entrada);
       o.panel.replaceChildren(cabecera, vacio, contenido);
-      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola };
+      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates };
+      entrada.addEventListener('submit', (e) => {
+        e.preventDefault();
+        enviarLinea();
+      });
+      entradaFin.addEventListener('click', cerrarEntrada);
       contexto.addEventListener('click', () => alternarContexto());
       cerrar.addEventListener('click', cerrarPanel);
       ejecutar.addEventListener('click', lanzar);
@@ -125,6 +158,37 @@
           mostrarDonde();
         }
       });
+    }
+
+    /** Manda al programa la línea escrita y la deja en la consola, como haría una terminal. @spec REQ-22 */
+    async function enviarLinea() {
+      const texto = refs.entradaTexto.value;
+      if (ejecucion !== 0 && o.entrada) {
+        try {
+          await o.entrada.enviar(texto);
+          refs.consola.textContent += `${texto}\n`;
+          refs.entradaTexto.value = '';
+        } catch (error) {
+          refs.estado.textContent = String(error?.message ?? error);
+        }
+        refs.entradaTexto.focus();
+      }
+    }
+
+    async function cerrarEntrada() {
+      if (ejecucion !== 0 && o.entrada) {
+        try {
+          await o.entrada.cerrar();
+          refs.estado.textContent = o.t('practica.entradaCerrada');
+        } catch (error) {
+          refs.estado.textContent = String(error?.message ?? error);
+        }
+      }
+    }
+
+    /** La fila de entrada solo se ve con un programa en marcha que lee del teclado y un ejecutor que lo admite. */
+    function mostrarEntrada(si) {
+      refs.entrada.classList.toggle('hidden', !(si && o.entrada?.soportada()));
     }
 
     function mostrarDonde() {
@@ -141,6 +205,7 @@
       refs.detener.classList.toggle('hidden', !si);
       refs.reiniciar.disabled = si;
       refs.cambiar.disabled = si;
+      mostrarEntrada(si && leeTeclado());
     }
 
     /** Lo que se compila de verdad: el código del editor y, si es un ejercicio, los tests que añade el curso. */
@@ -194,6 +259,11 @@
       refs.consola.textContent = texto;
     }
 
+    /** Lo que escribe en vivo un programa interactivo (si la ejecución sigue siendo la vigente). */
+    function alSalida(numero, evento) {
+      if (ejecucion === numero) refs.consola.textContent += evento.text;
+    }
+
     /** Texto de la consola a partir del resultado de una ejecución. */
     function formatear(resultado) {
       const { salida = '', error = '', detalle = '' } = resultado;
@@ -211,7 +281,11 @@
         refs.estado.textContent = o.t('practica.ejecutando');
         let respuesta;
         try {
-          respuesta = await o.ejecutar({ codigo: componer(), tests: Boolean(actual.tests) });
+          respuesta = await o.ejecutar({ codigo: componer(), tests: Boolean(actual.tests), dependencias: actual.dependencias ?? [], alSalida: (evento) => alSalida(mia, evento) });
+          if (ejecucion === mia && respuesta.ok && respuesta.value.enVivo) {
+            // La salida ya está en la consola: solo falta lo que añade el ejecutor (límite de tiempo, código de salida…).
+            respuesta = { ok: true, value: { ...respuesta.value, salida: '', error: '', _vivo: true } };
+          }
         } catch (error) {
           respuesta = { ok: false, error: String(error?.message ?? error) };
         }
@@ -219,7 +293,10 @@
           ejecucion = 0;
           ocupado(false);
           if (respuesta.ok) {
-            escribir(formatear(respuesta.value));
+            if (respuesta.value._vivo) {
+              const extra = formatear(respuesta.value);
+              if (extra) refs.consola.textContent = `${refs.consola.textContent.replace(/\n*$/, '\n')}${extra}`;
+            } else escribir(formatear(respuesta.value));
             const resuelto = Boolean(respuesta.value.exito && actual.tests);
             refs.estado.textContent = o.t(resuelto ? 'practica.resuelto' : respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
             if (resuelto) o.alResolver?.(actual.id);
@@ -269,7 +346,7 @@
     }
 
     /** Abre un código. Si es el mismo que ya estaba, conserva lo que el alumno haya escrito. */
-    async function abrir({ id, titulo, codigo, tests = '' }) {
+    async function abrir({ id, titulo, codigo, tests = '', dependencias = [] }) {
       if (!refs) montarDom();
       o.panel.classList.remove('hidden');
       refs.titulo.textContent = titulo;
@@ -277,7 +354,10 @@
       refs.contenido.classList.remove('hidden');
       if (!actual || actual.id !== id) {
         await parar();
-        actual = { id, titulo, inicial: codigo, tests };
+        actual = { id, titulo, inicial: codigo, tests, dependencias };
+        const lista = dependencias.map((d) => `${d.name} ${d.version}`).join(', ');
+        refs.crates.textContent = lista ? o.t('practica.usaCrates', { crates: lista }) : '';
+        refs.crates.classList.toggle('hidden', !lista);
         const mio = actual;
         const empezar = o.codigoGuardado?.(id) ?? codigo;
         escribir('');

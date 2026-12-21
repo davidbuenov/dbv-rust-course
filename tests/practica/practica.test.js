@@ -19,7 +19,7 @@ const { create } = window.DBVPractica;
 const traducciones = {
   'practica.termino': 'Terminó correctamente.', 'practica.fallo': 'Terminó con errores.', 'practica.noSePudo': 'No se pudo ejecutar.',
   'practica.detenida': 'Ejecución detenida.', 'practica.ejecutando': 'Ejecutando…', 'practica.sinEjecutor': 'No hay ejecutor.', 'practica.resuelto': 'Resuelto.',
-  'practica.dondeEjecuta': 'Se ejecuta en: {donde}', 'practica.donde.local': 'tu equipo', 'practica.donde.playground': 'el Playground',
+  'practica.usaCrates': 'Usa los crates: {crates}.', 'practica.dondeEjecuta': 'Se ejecuta en: {donde}', 'practica.donde.local': 'tu equipo', 'practica.donde.playground': 'el Playground',
 };
 const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => texto.replace(`{${k}}`, v), traducciones[clave] ?? clave);
 
@@ -81,7 +81,7 @@ describe('ejecutar', () => {
     await practica.abrir({ id: 'a', titulo: 'Uno', codigo: 'A' });
     doc = 'código del alumno';
     await practica.ejecutar();
-    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'código del alumno', tests: false });
+    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'código del alumno', tests: false, dependencias: [], alSalida: expect.any(Function) });
     expect(consola()).toBe('hola');
     expect(estado()).toBe('Terminó correctamente.');
   });
@@ -191,7 +191,7 @@ describe('ejercicios con tests', () => {
   it('ejecuta el código del alumno junto con los tests y avisa de que se resolvió (REQ-12)', async () => {
     await practica.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'fn f() {}', tests: '#[cfg(test)] mod t {}' });
     await practica.ejecutar();
-    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'fn f() {}\n\n#[cfg(test)] mod t {}', tests: true });
+    expect(ejecutor).toHaveBeenCalledWith({ codigo: 'fn f() {}\n\n#[cfg(test)] mod t {}', tests: true, dependencias: [], alSalida: expect.any(Function) });
     expect(estado()).toBe('Resuelto.');
     expect(alResolver).toHaveBeenCalledWith('e1');
   });
@@ -299,5 +299,96 @@ describe('programa completo', () => {
     expect(panel.querySelector('.practica-vacio').classList.contains('hidden')).toBe(false);
     expect(panel.querySelector('.practica-contenido').classList.contains('hidden')).toBe(true);
     expect(practica.contexto()).toBeNull();
+  });
+});
+
+describe('entrada por teclado (REQ-22)', () => {
+  const LEE = 'fn main() { let mut s = String::new(); std::io::stdin().read_line(&mut s); }';
+  const fila = () => panel.querySelector('.practica-entrada');
+  let entrada;
+
+  beforeEach(() => {
+    entrada = { soportada: () => true, enviar: vi.fn(async () => {}), cerrar: vi.fn(async () => {}) };
+    practica = create({ panel, alResolver, crearEditor, ejecutar: (p) => ejecutor(p), detener: vi.fn(async () => {}), donde: () => donde, entrada, confirmar: async () => eleccion, t });
+    ejecutor = ejecutorManual();
+  });
+
+  it('la fila de entrada solo aparece mientras se ejecuta un programa que lee del teclado', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: LEE });
+    expect(fila().classList.contains('hidden')).toBe(true);
+    const corriendo = practica.ejecutar();
+    await esperar();
+    expect(fila().classList.contains('hidden')).toBe(false);
+    pendientes[0]({ ok: true, value: { exito: true, salida: '', error: '', detalle: '', enVivo: true } });
+    await corriendo;
+    expect(fila().classList.contains('hidden')).toBe(true);
+  });
+
+  it('no aparece si el programa no nombra stdin, ni con un ejecutor que no la admite', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: 'fn main() {}' });
+    practica.ejecutar();
+    await esperar();
+    expect(fila().classList.contains('hidden')).toBe(true);
+    pendientes[0]({ ok: true, value: { exito: true, salida: '', error: '', detalle: '' } });
+    await esperar();
+    entrada.soportada = () => false;
+    await practica.abrir({ id: 'b', titulo: 'Dos', codigo: LEE });
+    practica.ejecutar();
+    await esperar();
+    expect(fila().classList.contains('hidden')).toBe(true);
+  });
+
+  it('enviar manda la línea al programa, la deja en la consola y vacía el campo', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: LEE });
+    practica.ejecutar();
+    await esperar();
+    const campo = panel.querySelector('#practica-entrada-texto');
+    campo.value = '42';
+    fila().dispatchEvent(new Event('submit', { cancelable: true }));
+    await esperar();
+    expect(entrada.enviar).toHaveBeenCalledWith('42');
+    expect(consola()).toBe('42\n');
+    expect(campo.value).toBe('');
+  });
+
+  it('«Fin de entrada» cierra la entrada del programa', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: LEE });
+    practica.ejecutar();
+    await esperar();
+    boton('practica.finEntrada').click();
+    await esperar();
+    expect(entrada.cerrar).toHaveBeenCalled();
+  });
+
+  it('la salida en vivo va a la consola y el resultado final no la repite', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: LEE });
+    const corriendo = practica.ejecutar();
+    await esperar();
+    ejecutor.mock.calls[0][0].alSalida({ stream: 'stdout', text: 'nombre? ' });
+    expect(consola()).toBe('nombre? ');
+    pendientes[0]({ ok: true, value: { exito: true, salida: 'nombre? ', error: '', detalle: 'Se pasó de tiempo', enVivo: true } });
+    await corriendo;
+    expect(consola()).toBe('nombre? \nSe pasó de tiempo');
+    expect(estado()).toBe('Terminó correctamente.');
+  });
+
+  it('una ejecución detenida ya no escribe en la consola', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: LEE });
+    practica.ejecutar();
+    await esperar();
+    const { alSalida } = ejecutor.mock.calls[0][0];
+    await practica.detener();
+    alSalida({ stream: 'stdout', text: 'tarde' });
+    expect(consola()).toBe('');
+  });
+
+  it('un programa con crates dice cuáles usa', async () => {
+    await practica.abrir({ id: 'a', titulo: 'Uno', codigo: LEE, dependencias: [{ name: 'rand', version: '0.10' }] });
+    const aviso = panel.querySelector('.practica-crates');
+    expect(aviso.classList.contains('hidden')).toBe(false);
+    expect(aviso.textContent).toContain('rand 0.10');
+    practica.ejecutar();
+    await esperar();
+    expect(ejecutor.mock.calls[0][0].dependencias).toEqual([{ name: 'rand', version: '0.10' }]);
   });
 });

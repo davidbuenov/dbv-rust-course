@@ -19,7 +19,7 @@ const base = { success: true, phase: 'run', stdout: '', stderr: '', exitCode: 0,
 
 describe('traducirResultado', () => {
   it('un programa que termina bien lleva su salida y ningún aviso', () => {
-    expect(traducirResultado({ ...base, stdout: 'hola\n' }, t)).toEqual({ exito: true, cancelada: false, salida: 'hola\n', error: '', detalle: '' });
+    expect(traducirResultado({ ...base, stdout: 'hola\n' }, t)).toEqual({ exito: true, cancelada: false, salida: 'hola\n', error: '', detalle: '', enVivo: false });
   });
 
   it('un error de compilación enseña el mensaje de rustc y no añade código de salida', () => {
@@ -65,7 +65,7 @@ describe('local', () => {
     const invoke = vi.fn().mockResolvedValue({ ...base, stdout: 'ok' });
     const respuesta = await local({ invoke, t }).ejecutar({ codigo: 'fn main(){}' });
     expect(invoke).toHaveBeenCalledWith('runner_run', { code: 'fn main(){}', tests: false });
-    expect(respuesta).toEqual({ ok: true, value: { exito: true, cancelada: false, salida: 'ok', error: '', detalle: '' } });
+    expect(respuesta).toEqual({ ok: true, value: { exito: true, cancelada: false, salida: 'ok', error: '', detalle: '', enVivo: false } });
   });
 
   it('si el comando falla (otra ejecución en curso), devuelve el error en texto', async () => {
@@ -126,5 +126,71 @@ describe('playground', () => {
     await e.detener();
     expect(senal.aborted).toBe(true);
     expect((await pendiente).ok).toBe(false);
+  });
+});
+
+describe('entrada por teclado y crates (REQ-22, REQ-23)', () => {
+  const dep = { name: 'rand', version: '0.10' };
+
+  it('con alSalida escucha el evento runner-output y deja de escuchar al terminar', async () => {
+    const dejar = vi.fn();
+    let recibir;
+    const listen = vi.fn(async (_evento, cb) => { recibir = cb; return dejar; });
+    const invoke = vi.fn(async () => { recibir({ payload: { stream: 'stdout', text: 'hola ' } }); return { ...base, live: true }; });
+    const salidas = [];
+    const r = await local({ invoke, t, listen }).ejecutar({ codigo: 'x', alSalida: (e) => salidas.push(e.text) });
+    expect(listen).toHaveBeenCalledWith('runner-output', expect.any(Function));
+    expect(salidas).toEqual(['hola ']);
+    expect(r.value.enVivo).toBe(true);
+    expect(dejar).toHaveBeenCalled();
+  });
+
+  it('enviar y cerrarEntrada llaman a los comandos de Rust', async () => {
+    const invoke = vi.fn().mockResolvedValue(undefined);
+    const e = local({ invoke, t });
+    await e.enviar('42');
+    await e.cerrarEntrada();
+    expect(invoke).toHaveBeenCalledWith('runner_send_input', { text: '42' });
+    expect(invoke).toHaveBeenCalledWith('runner_close_input');
+  });
+
+  it('con crates pide permiso nombrándolos, usa cargo y no vuelve a preguntar por los mismos', async () => {
+    const invoke = vi.fn(async (orden) => (orden === 'runner_detect' ? { path: '/x', version: '1' } : orden === 'runner_has_cargo' ? true : { ...base, stdout: 'ok' }));
+    const avisarCrates = vi.fn(async () => true);
+    const e = local({ invoke, t, avisarCrates });
+    await e.detectar();
+    const r = await e.ejecutar({ codigo: 'x', dependencias: [dep] });
+    expect(avisarCrates).toHaveBeenCalledWith([dep]);
+    expect(invoke).toHaveBeenCalledWith('runner_run_cargo', { code: 'x', dependencies: [dep] });
+    expect(r.ok).toBe(true);
+    await e.ejecutar({ codigo: 'x', dependencias: [dep] });
+    expect(avisarCrates).toHaveBeenCalledTimes(1);
+  });
+
+  it('si el alumno no acepta, no se ejecuta nada y no se descarga', async () => {
+    const invoke = vi.fn(async (orden) => (orden === 'runner_detect' ? { path: '/x', version: '1' } : orden === 'runner_has_cargo' ? true : { ...base }));
+    const e = local({ invoke, t, avisarCrates: async () => false });
+    await e.detectar();
+    const r = await e.ejecutar({ codigo: 'x', dependencias: [dep] });
+    expect(r).toEqual({ ok: false, error: 'practica.crateRechazado' });
+    expect(invoke).not.toHaveBeenCalledWith('runner_run_cargo', expect.anything());
+  });
+
+  it('sin cargo en el equipo lo dice antes de preguntar', async () => {
+    const invoke = vi.fn(async (orden) => (orden === 'runner_detect' ? { path: '/x', version: '1' } : orden === 'runner_has_cargo' ? false : { ...base }));
+    const avisarCrates = vi.fn(async () => true);
+    const e = local({ invoke, t, avisarCrates });
+    await e.detectar();
+    expect(await e.ejecutar({ codigo: 'x', dependencias: [dep] })).toEqual({ ok: false, error: 'practica.sinCargo' });
+    expect(avisarCrates).not.toHaveBeenCalled();
+  });
+
+  it('el Playground no ejecuta crates y avisa de que no admite teclado', async () => {
+    const fetch = vi.fn().mockResolvedValue(respuestaHttp(200, { success: true, stdout: '', stderr: '' }));
+    const p = playground({ fetch, avisar: async () => true, t });
+    expect(await p.ejecutar({ codigo: 'x', dependencias: [dep] })).toEqual({ ok: false, error: 'practica.necesitaLocal' });
+    expect(fetch).not.toHaveBeenCalled();
+    const r = await p.ejecutar({ codigo: 'use std::io::stdin;' });
+    expect(r.value.detalle).toBe('practica.playgroundSinEntrada');
   });
 });

@@ -7,7 +7,7 @@ Vas a escribir un programa completo: el ordenador piensa un número del 1 al 100
 
 #atribucion("rust-book", "capítulo 2, «Programming a Guessing Game»")
 
-*Una limitación de la aplicación, dicha desde el principio.* El juego real lee del teclado y usa una biblioteca externa para el número aleatorio. El ejecutor de este curso no tiene teclado (la entrada estándar está cerrada) ni descarga bibliotecas. Por eso los ejemplos ejecutables _simulan_ las jugadas con una lista fija, y el programa final, con `stdin` y `rand`, es para que lo pruebes con `cargo` en tu equipo.
+*Cómo se ejecuta aquí.* El juego real lee del teclado y usa una biblioteca externa (`rand`) para el número aleatorio. Con Rust instalado en tu equipo, la aplicación lo ejecuta de verdad: te enseña un campo para escribir cada jugada y, la primera vez, te avisa de que `cargo` va a descargar `rand` de crates.io. Con el Rust Playground no hay teclado ni `rand` (la aplicación te lo dice). Por eso los ejemplos intermedios _simulan_ las jugadas con una lista fija y el programa final es el juego completo.
 
 == Leer lo que escribe el jugador
 
@@ -172,9 +172,9 @@ fn main() {
 }
 ```)
 
-Y esta es la versión real, para `cargo`. Añade la dependencia con `cargo add rand` (lo que escribe `rand = "0.10"` en `Cargo.toml`) y sustituye `jugadas` por la lectura del teclado:
+Y esta es la versión real. Añade la dependencia con `cargo add rand` (lo que escribe `rand = "0.10"` en `Cargo.toml`) y sustituye `jugadas` por la lectura del teclado. Fíjate en una línea nueva: `read_line` devuelve `0` cuando no hay más entrada (por ejemplo, si pulsas «Fin de entrada»), y sin ese caso el bucle no terminaría nunca.
 
-```rust
+#codigo("ja-c5", ejecutable: true, dependencias: ("rand": "0.10"), ```rust
 use std::cmp::Ordering;
 use std::io;
 
@@ -184,7 +184,11 @@ fn main() {
     loop {
         println!("Adivina el número (1-100):");
         let mut texto = String::new();
-        io::stdin().read_line(&mut texto).expect("No se pudo leer");
+        let leidos = io::stdin().read_line(&mut texto).expect("No se pudo leer");
+        if leidos == 0 {
+            println!("Sin más entrada. El número era {secreto}.");
+            break;
+        }
 
         let adivinanza: u32 = match texto.trim().parse() {
             Ok(n) => n,
@@ -201,7 +205,7 @@ fn main() {
         }
     }
 }
-```
+```)
 
 #reto("ja-r5", "arreglar", "Las pistas están al revés: este programa compila, pero los tests fallan. Arréglalo.")
 

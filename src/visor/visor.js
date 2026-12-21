@@ -62,7 +62,7 @@
    * @param {() => boolean} o.esOscuro  si el tema activo es oscuro
    * @param {() => string} o.idioma  idioma de la interfaz (si no hay contenido en él se usa `es`)
    * @param {(texto: string) => void} [o.alCopiar]  copia un código al portapapeles
-   * @param {(codigo: {id: string, titulo: string, codigo: string}) => void} [o.alAbrirCodigo]  lo abre en el editor
+   * @param {(codigo: {id: string, titulo: string, codigo: string, dependencias: {name: string, version: string}[]}) => void} [o.alAbrirCodigo]  lo abre en el editor
    * @param {{visitar: Function, visitado: Function, resumen: Function}} [o.progreso]  progreso local (REQ-14)
    * @param {boolean} [o.conPortada]  si es `true`, al arrancar (sin capítulo abierto) se muestra la portada del curso
    * @param {(clave: string, vars?: object) => string} o.t  traducción
@@ -212,7 +212,7 @@
           grupo.append(b);
         };
         boton('visor.copiar', () => o.alCopiar?.(c.codigo));
-        if (c.ejecutable) boton('visor.abrirEditor', () => o.alAbrirCodigo?.({ id: c.id, titulo: manifiesto?.titulo ?? '', codigo: c.codigo }), 'btn-chip--primario');
+        if (c.ejecutable) boton('visor.abrirEditor', () => o.alAbrirCodigo?.({ id: c.id, titulo: manifiesto?.titulo ?? '', codigo: c.codigo, dependencias: Object.entries(c.dependencias ?? {}).map(([name, version]) => ({ name, version })) }), 'btn-chip--primario');
       });
       return grupo;
     }

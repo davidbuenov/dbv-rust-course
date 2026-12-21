@@ -44,7 +44,7 @@ try {
   // ── Menús ──────────────────────────────────────────────────────────────────────────────────────
   await h.eval(`document.getElementById('btn-tools-menu').click()`);
   const herramientas = await h.eval(`const m = document.getElementById('tools-menu'); return { abierto: !m.classList.contains('hidden'), opciones: [...m.querySelectorAll('[role^=menuitem]')].map((b) => b.textContent.trim().slice(0, 18)), visible: m.getBoundingClientRect().width > 150 }`);
-  ok('«Herramientas» se abre con sus opciones', herramientas.abierto && herramientas.visible && herramientas.opciones.length === 5, JSON.stringify(herramientas));
+  ok('«Herramientas» se abre con sus opciones', herramientas.abierto && herramientas.visible && herramientas.opciones.length === 6, JSON.stringify(herramientas));
   await h.key('Escape', 'Escape', 27);
   ok('Esc lo cierra y devuelve el foco al botón', await h.eval(`return document.getElementById('tools-menu').classList.contains('hidden') && document.activeElement.id === 'btn-tools-menu'`));
 

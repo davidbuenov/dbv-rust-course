@@ -27,7 +27,7 @@
     if (!r.success && !r.timedOut && !r.cancelled && r.phase === 'run' && r.exitCode !== null && r.exitCode !== undefined) {
       detalles.push(t('practica.codigoSalida', { codigo: r.exitCode }));
     }
-    return { exito: Boolean(r.success), cancelada: Boolean(r.cancelled), salida: r.stdout || '', error: r.stderr || '', detalle: detalles.join('\n') };
+    return { exito: Boolean(r.success), cancelada: Boolean(r.cancelled), salida: r.stdout || '', error: r.stderr || '', detalle: detalles.join('\n'), enVivo: Boolean(r.live) };
   }
 
   /**
@@ -35,10 +35,14 @@
    * @param {object} o
    * @param {(orden: string, args?: object) => Promise<any>} o.invoke  `window.__TAURI__.core.invoke`
    * @param {(clave: string, vars?: object) => string} o.t
-   * @spec REQ-10
+   * @param {(evento: string, alRecibir: (e: {payload: any}) => void) => Promise<() => void>} [o.listen]  `window.__TAURI__.event.listen`
+   * @param {(dependencias: {name: string, version: string}[]) => Promise<boolean>} [o.avisarCrates]  pide permiso para descargar crates
+   * @spec REQ-10, REQ-22, REQ-23
    */
   function local(o) {
     let rustc = null;
+    let cargo = false;
+    const aceptados = new Set(); // «crate@versión» que el alumno ya aceptó en esta sesión
 
     async function detectar() {
       let info = null;
@@ -48,17 +52,54 @@
         info = null;
       }
       rustc = info;
+      try {
+        cargo = info ? Boolean(await o.invoke('runner_has_cargo')) : false;
+      } catch {
+        cargo = false;
+      }
       return rustc;
     }
 
-    async function ejecutar({ codigo, tests = false }) {
+    /** Pide permiso para los crates que aún no se han aceptado en esta sesión. @spec REQ-23 */
+    async function permisoCrates(dependencias) {
+      const nuevos = dependencias.filter((d) => !aceptados.has(`${d.name}@${d.version}`));
+      const acepta = nuevos.length === 0 || (o.avisarCrates ? await o.avisarCrates(nuevos) : false);
+      if (acepta) nuevos.forEach((d) => aceptados.add(`${d.name}@${d.version}`));
+      return acepta;
+    }
+
+    /**
+     * Con `dependencias` se usa `cargo` (tras el aviso); con `alSalida`, la salida de un programa interactivo llega en
+     * vivo y el resultado final no la repite (`enVivo`).
+     * @spec REQ-10, REQ-22, REQ-23
+     */
+    async function ejecutar({ codigo, tests = false, dependencias = [], alSalida }) {
       let respuesta;
-      try {
-        respuesta = { ok: true, value: traducirResultado(await o.invoke('runner_run', { code: codigo, tests }), o.t) };
-      } catch (e) {
-        respuesta = { ok: false, error: String(e) };
+      if (dependencias.length && !cargo) respuesta = { ok: false, error: o.t('practica.sinCargo') };
+      else if (dependencias.length && !(await permisoCrates(dependencias))) respuesta = { ok: false, error: o.t('practica.crateRechazado') };
+      else {
+        let dejarDeEscuchar = null;
+        try {
+          if (alSalida && o.listen) dejarDeEscuchar = await o.listen('runner-output', (e) => alSalida(e.payload));
+          const r = dependencias.length
+            ? await o.invoke('runner_run_cargo', { code: codigo, dependencies: dependencias })
+            : await o.invoke('runner_run', { code: codigo, tests });
+          respuesta = { ok: true, value: traducirResultado(r, o.t) };
+        } catch (e) {
+          respuesta = { ok: false, error: String(e) };
+        } finally {
+          dejarDeEscuchar?.();
+        }
       }
       return respuesta;
+    }
+
+    async function enviar(texto) {
+      await o.invoke('runner_send_input', { text: texto });
+    }
+
+    async function cerrarEntrada() {
+      await o.invoke('runner_close_input');
     }
 
     async function detener() {
@@ -69,7 +110,7 @@
       }
     }
 
-    return { detectar, ejecutar, detener, disponible: () => rustc !== null, version: () => (rustc ? rustc.version : null) };
+    return { detectar, ejecutar, detener, enviar, cerrarEntrada, disponible: () => rustc !== null, tieneCargo: () => cargo, version: () => (rustc ? rustc.version : null) };
   }
 
   const PLAYGROUND = 'https://play.rust-lang.org/execute';
@@ -87,9 +128,11 @@
   function playground(o) {
     let control = null;
 
-    async function ejecutar({ codigo, tests = false }) {
+    async function ejecutar({ codigo, tests = false, dependencias = [] }) {
       let respuesta;
-      if (!(await o.avisar())) {
+      if (dependencias.length) {
+        respuesta = { ok: false, error: o.t('practica.necesitaLocal') };
+      } else if (!(await o.avisar())) {
         respuesta = { ok: false, error: o.t('practica.envioCancelado') };
       } else {
         control = new AbortController();
@@ -103,7 +146,8 @@
           });
           const json = await http.json().catch(() => null);
           if (http.ok && json) {
-            respuesta = { ok: true, value: { exito: Boolean(json.success), salida: json.stdout || '', error: json.stderr || '', detalle: '' } };
+            const sinEntrada = !tests && codigo.includes('stdin') ? o.t('practica.playgroundSinEntrada') : '';
+            respuesta = { ok: true, value: { exito: Boolean(json.success), salida: json.stdout || '', error: json.stderr || '', detalle: sinEntrada } };
           } else if (/timed out/i.test(String(json?.error ?? ''))) {
             respuesta = { ok: true, value: { exito: false, salida: '', error: '', detalle: o.t('practica.tiempoAgotado', { s: 10 }) } };
           } else {

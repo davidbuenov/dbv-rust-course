@@ -23,7 +23,7 @@ const GLIFOS = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><de
 const MANIFIESTO = {
   idioma: 'es', id: 'ej', titulo: 'Ejemplo',
   bloques: [
-    { tipo: 'teoria', pagina: 1, alternativa: '<h2>Hola</h2><p onclick="x()">Texto <strong>fuerte</strong><script>alert(1)</script></p>', codigos: [{ id: 'ej-c1', ejecutable: true, codigo: 'fn main() {}' }, { id: 'ej-c2', ejecutable: false, codigo: 'let x = 1;' }] },
+    { tipo: 'teoria', pagina: 1, alternativa: '<h2>Hola</h2><p onclick="x()">Texto <strong>fuerte</strong><script>alert(1)</script></p>', codigos: [{ id: 'ej-c1', ejecutable: true, codigo: 'fn main() {}', dependencias: [] }, { id: 'ej-c2', ejecutable: false, codigo: 'let x = 1;' }] },
     { tipo: 'reto', id: 'ej-r1', modalidad: 'predecir', enunciado: '¿Compila?' },
     { tipo: 'teoria', pagina: 2, alternativa: '<p>Fin</p>' },
     { tipo: 'ejercicio', id: 'ej-e1', titulo: 'Arregla' },
@@ -127,7 +127,7 @@ describe('visor', () => {
     botones[1].click();
     botones[2].click();
     expect(copiado).toEqual(['fn main() {}', 'let x = 1;']);
-    expect(abierto).toEqual([{ id: 'ej-c1', titulo: 'Ejemplo', codigo: 'fn main() {}' }]);
+    expect(abierto).toEqual([{ id: 'ej-c1', titulo: 'Ejemplo', codigo: 'fn main() {}', dependencias: [] }]);
   });
 
   it('muestra los retos y ejercicios como tarjetas con su identificador', async () => {

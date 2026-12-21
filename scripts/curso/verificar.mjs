@@ -18,7 +18,7 @@
 // @spec REQ-12, REQ-13
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,9 +95,11 @@ export function verificarBloque(bin, bloque) {
  * Problemas de un bloque de código de la teoría marcado como ejecutable (lista vacía si compila y termina bien).
  * @spec REQ-04
  */
-export function verificarCodigo(bin, codigo) {
+export function verificarCodigo(bin, codigo, { crates = false } = {}) {
   const problemas = [];
-  if (codigo.ejecutable) {
+  if (codigo.ejecutable && codigo.dependencias) {
+    if (crates) problemas.push(...verificarConCrates(codigo));
+  } else if (codigo.ejecutable) {
     const r = probar(bin, codigo.codigo);
     if (!r.compila) problemas.push(`${codigo.id}: el código ejecutable no compila\n${r.stderr.slice(0, 500)}`);
     else if (!r.exito) problemas.push(`${codigo.id}: el código ejecutable termina con error\n${r.stderr.slice(0, 400)}`);
@@ -105,13 +107,36 @@ export function verificarCodigo(bin, codigo) {
   return problemas;
 }
 
+/**
+ * Un bloque con crates se comprueba con `cargo run` (descarga los crates: necesita red). Sin `--crates` se omite y el
+ * resumen dice cuántos quedaron sin comprobar.
+ * @spec REQ-23
+ */
+export function verificarConCrates(codigo, { cargo = 'cargo' } = {}) {
+  const problemas = [];
+  const dir = mkdtempSync(join(tmpdir(), 'curso-crates-'));
+  try {
+    mkdirSync(join(dir, 'src'));
+    const deps = Object.entries(codigo.dependencias).map(([n, v]) => `${n} = "${v}"`).join('\n');
+    writeFileSync(join(dir, 'Cargo.toml'), `[package]\nname = "programa"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\n${deps}\n`);
+    writeFileSync(join(dir, 'src', 'main.rs'), codigo.codigo);
+    const r = spawnSync(cargo, ['run', '--quiet', '--color', 'never'], { cwd: dir, encoding: 'utf8', timeout: 300_000, input: '' });
+    if (r.error) problemas.push(`${codigo.id}: no se pudo lanzar cargo (${r.error.message})`);
+    else if (r.status !== 0) problemas.push(`${codigo.id}: el código con crates falla con cargo\n${(r.stderr ?? '').slice(0, 600)}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  return problemas;
+}
+
 /** Verifica todos los manifiestos de `salida`. Devuelve los problemas y cuántos bloques se comprobaron. */
-export function verificar({ salida, bin = 'rustc' }) {
+export function verificar({ salida, bin = 'rustc', crates = false }) {
   let result = err(`no existe ${join(salida, 'indice.json')}: ejecuta antes «npm run curso»`);
   if (hayRustc(bin) && existsSync(join(salida, 'indice.json'))) {
     const indice = JSON.parse(readFileSync(join(salida, 'indice.json'), 'utf8'));
     const problemas = [];
     let comprobados = 0;
+    let sinComprobar = 0;
     for (const [idioma, capitulos] of Object.entries(indice.idiomas)) {
       for (const c of capitulos) {
         const manifiesto = JSON.parse(readFileSync(join(salida, idioma, c.id, 'manifest.json'), 'utf8'));
@@ -122,26 +147,28 @@ export function verificar({ salida, bin = 'rustc' }) {
         }
         for (const bloque of manifiesto.bloques.filter((b) => b.tipo === 'teoria')) {
           for (const codigo of bloque.codigos ?? []) {
-            const suyos = verificarCodigo(bin, codigo);
-            if (codigo.ejecutable) comprobados += 1;
+            const suyos = verificarCodigo(bin, codigo, { crates });
+            if (codigo.ejecutable && codigo.dependencias && !crates) sinComprobar += 1;
+            else if (codigo.ejecutable) comprobados += 1;
             problemas.push(...suyos.map((p) => `[${idioma}/${c.id}] ${p}`));
           }
         }
       }
     }
-    result = ok({ problemas, comprobados });
+    result = ok({ problemas, comprobados, sinComprobar });
   } else if (!hayRustc(bin)) result = err(`no se encuentra «${bin}»: instala Rust (rustup.rs)`);
   return result;
 }
 
 function principal(argv) {
   const opcion = (nombre, defecto) => (argv.includes(nombre) ? argv[argv.indexOf(nombre) + 1] : defecto);
-  const hecho = verificar({ salida: resolve(opcion('--salida', 'src/curso')), bin: opcion('--rustc', 'rustc') });
+  const hecho = verificar({ salida: resolve(opcion('--salida', 'src/curso')), bin: opcion('--rustc', 'rustc'), crates: argv.includes('--crates') });
   let codigo = 1;
   if (!hecho.ok) console.error(`verificar: ${hecho.error}`);
   else if (hecho.value.problemas.length) console.error(`verificar: ${hecho.value.problemas.length} problema(s) en ${hecho.value.comprobados} bloque(s)\n\n${hecho.value.problemas.join('\n\n')}`);
   else {
     console.log(`verificar: ${hecho.value.comprobados} bloque(s) comprobados con rustc, todo correcto`);
+    if (hecho.value.sinComprobar) console.log(`verificar: ${hecho.value.sinComprobar} bloque(s) con crates SIN comprobar (necesitan red): usa «npm run verificar -- --crates»`);
     codigo = 0;
   }
   return codigo;

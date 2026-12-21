@@ -161,9 +161,11 @@
 
 /// Bloque de código de la teoría (REQ-04): se ve igual que un `raw`, pero además deja su texto en el manifiesto para
 /// poder copiarlo y, si `ejecutable`, abrirlo en el editor. El código va como argumento: `#codigo("id", ```rust ... ```)`.
-#let codigo(id, bloque, ejecutable: false) = {
+/// `dependencias` (REQ-23): crates que necesita, por ejemplo `("rand": "0.10")`. La app los descarga con `cargo` solo
+/// tras avisar al alumno; `npm run verificar -- --crates` los comprueba (necesita red).
+#let codigo(id, bloque, ejecutable: false, dependencias: (:)) = {
   bloque
-  [#metadata((clase: "codigo", id: id, ejecutable: ejecutable, codigo: bloque.text)) <bloque>]
+  [#metadata((clase: "codigo", id: id, ejecutable: ejecutable, codigo: bloque.text, dependencias: dependencias)) <bloque>]
 }
 
 /// Término del glosario (REQ-20): `definicion` es una cadena en marcado Typst. Se ve como una entrada («nombre: definición») y deja sus datos en el manifiesto.

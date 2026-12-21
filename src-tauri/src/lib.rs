@@ -53,6 +53,14 @@ pub fn run() {
             #[cfg(desktop)]
             runner::runner_cancel,
             #[cfg(desktop)]
+            runner::runner_run_cargo,
+            #[cfg(desktop)]
+            runner::runner_has_cargo,
+            #[cfg(desktop)]
+            runner::runner_send_input,
+            #[cfg(desktop)]
+            runner::runner_close_input,
+            #[cfg(desktop)]
             ai::commands::ai_connections,
             #[cfg(desktop)]
             ai::commands::ai_save_connection,

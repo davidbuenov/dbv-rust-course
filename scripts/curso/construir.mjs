@@ -130,7 +130,7 @@ export function ensamblar(elementos, paginas, alternativas) {
         const { clase: _clase, ...resto } = paso.valor;
         bloques.push({ tipo: 'paso', pagina: numero, ...resto });
       } else if (!paginaVacia(pagina)) {
-        const suyos = codigos.filter((c) => c.pagina === numero).map((c) => ({ id: c.valor.id, ejecutable: c.valor.ejecutable, codigo: c.valor.codigo }));
+        const suyos = codigos.filter((c) => c.pagina === numero).map((c) => ({ id: c.valor.id, ejecutable: c.valor.ejecutable, codigo: c.valor.codigo, ...(Object.keys(c.valor.dependencias ?? {}).length ? { dependencias: c.valor.dependencias } : {}) }));
         bloques.push({ tipo: 'teoria', pagina: numero, alternativa: alternativas[indice] ?? '', ...(suyos.length ? { codigos: suyos } : {}) });
       }
     });

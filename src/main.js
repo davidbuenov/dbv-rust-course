@@ -55,6 +55,19 @@
     }
     return acepta;
   }
+
+  // REQ-23: antes de descargar crates de crates.io se avisa, se nombran y se explica el riesgo. Nunca se descarga sin aceptar.
+  async function avisarCrates(dependencias) {
+    const respuesta = await aiConfirm({
+      title: t("practica.crates.titulo"),
+      text: t("practica.crates.texto", { crates: dependencias.map((d) => `${d.name} ${d.version}`).join(", ") }),
+      choices: [
+        { key: "cancel", label: t("practica.cancelar") },
+        { key: "ok", label: t("practica.crates.aceptar"), tone: "primary" },
+      ],
+    });
+    return respuesta === "ok";
+  }
   let currentWindow;
 
   let isDirty = false;
@@ -326,7 +339,12 @@
   function setUpPractica() {
     progreso = window.DBVProgreso.create({ alCambiar: () => visor?.actualizarProgreso() });
     tutor = window.DBVTutor.create({ t, estadoPractica: () => practica?.estado() ?? null });
-    ejecutorLocal = window.DBVEjecutores.local({ invoke, t });
+    ejecutorLocal = window.DBVEjecutores.local({
+      invoke,
+      t,
+      listen: (evento, alRecibir) => window.__TAURI__?.event?.listen(evento, alRecibir),
+      avisarCrates,
+    });
     ejecutorPlayground = window.DBVEjecutores.playground({ fetch: (...args) => fetch(...args), avisar: avisarEnvio, t });
     ejecutorLocal.detectar().then(() => practica.actualizarDonde());
     practica = window.DBVPractica.create({
@@ -335,6 +353,11 @@
       ejecutar: (peticion) => ejecutorActual().ejecutar(peticion),
       detener: () => ejecutorActual().detener(),
       donde,
+      entrada: {
+        soportada: () => donde() === "local",
+        enviar: (texto) => ejecutorLocal.enviar(texto),
+        cerrar: () => ejecutorLocal.cerrarEntrada(),
+      },
       alternativas: () => (ejecutorLocal.disponible() ? ["local", "playground"] : ["playground"]),
       cambiar: (elegido) => localStorage.setItem(CLAVE_EJECUTOR, elegido),
       confirmar: aiConfirm,
@@ -433,6 +456,7 @@
 
     for (const radio of document.querySelectorAll("[data-ejecutor]")) radio.addEventListener("click", () => elegirEjecutor(radio.dataset.ejecutor));
     document.querySelector("#mi-asistente").addEventListener("click", toggleAssistant);
+    document.querySelector("#mi-instalar-rust").addEventListener("click", () => mostrarGuiaRust());
     document.querySelector("#mi-conectar").addEventListener("click", () => loadAi().then((app) => app.openConnect()).catch(() => {}));
     document.querySelector("#mi-contexto").addEventListener("click", () => {
       practica.mostrar();
@@ -458,6 +482,23 @@
     aboutVersionEl.textContent = t("about.version", { version });
     window.DBVFuentes.pintar(document.querySelector("#about-fuentes"), { t, abrir: (url) => openExternal(url) });
     aboutModalEl.classList.remove("hidden");
+  }
+
+  // REQ-24: guía de instalación de Rust. No descarga ni ejecuta nada: enseña los pasos y, si el alumno lo pide, abre la página oficial.
+  async function mostrarGuiaRust() {
+    const { guia, plataforma, URL_OFICIAL } = window.DBVGuiaRust;
+    await ejecutorLocal.detectar();
+    const g = guia({ plataforma: plataforma(navigator.userAgent), version: ejecutorLocal.version(), cargo: ejecutorLocal.tieneCargo() }, t);
+    const respuesta = await aiConfirm({
+      title: g.titulo,
+      text: g.texto,
+      choices: [
+        { key: "cancel", label: t("guia.cerrar") },
+        { key: "abrir", label: t("guia.abrir"), tone: "primary" },
+      ],
+    });
+    if (respuesta === "abrir") openExternal(URL_OFICIAL);
+    practica?.actualizarDonde();
   }
 
   function openExternal(url) {

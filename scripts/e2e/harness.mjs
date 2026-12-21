@@ -188,6 +188,14 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
       await send('Page.reload');
       await sleep(2000);
     },
+    /** Abre el primer capítulo del índice (la app arranca en la portada) y espera a que se pinte. */
+    async abrirCapitulo() {
+      await api.eval(`document.querySelector('#indice button')?.click()`);
+      for (let i = 0; i < 40; i++) {
+        if (await api.eval(`return document.querySelectorAll('#capitulo .bloque').length > 0`)) break;
+        await sleep(100);
+      }
+    },
     /** Cambia el tamaño de la página sin el mínimo que impone la ventana. */
     async viewport(width, height) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });

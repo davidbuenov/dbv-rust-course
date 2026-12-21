@@ -21,6 +21,8 @@
   let retos;
   let tutor;
   let progreso;
+  let paneles;
+  let themeDialog;
   let ejecutorPlayground;
   const CLAVE_EJECUTOR = "dbv-ejecutor";
   const CLAVE_AVISO_ENVIO = "dbv-aviso-playground";
@@ -364,15 +366,17 @@
       progreso,
       tarjeta: (bloque) => retos.tarjeta(bloque),
       alAbrirCodigo: (code) => practica.abrir(code).catch(() => showToast(t("ai.loadFailed"), "error")),
+      conPortada: true,
       t,
     });
+    document.querySelector("#btn-inicio").addEventListener("click", () => visor.abrirPortada());
     visor.observar();
     document.addEventListener("dbv-lang-changed", () => visor.cargarIndice());
   }
 
   // Menú «Temas y colores» (src/theme/): en tu app puedes abrirlo también desde un menú «Preferencias».
   function setUpThemes() {
-    const themeDialog = window.DBVThemeDialog.create({ getLang: getLanguage, quickHost: document.querySelector("#theme-quick") });
+    themeDialog = window.DBVThemeDialog.create({ getLang: getLanguage, quickHost: document.querySelector("#theme-quick") });
     document.querySelector("#btn-themes").addEventListener("click", themeDialog.open);
     document.querySelector("#btn-progreso").addEventListener("click", async () => {
       const eleccion = await aiConfirm({
@@ -393,11 +397,54 @@
 
   function setAlwaysOnTopButtonState(active) {
     const key = active ? "toolbar.alwaysOnTopActive" : "toolbar.alwaysOnTop";
-    btnAlwaysOnTop.classList.toggle("active", active);
     btnAlwaysOnTop.setAttribute("data-i18n-title", key);
     btnAlwaysOnTop.title = t(key);
-    btnAlwaysOnTop.setAttribute("aria-label", t(key));
-    btnAlwaysOnTop.setAttribute("aria-pressed", String(Boolean(active)));
+    btnAlwaysOnTop.setAttribute("aria-checked", String(Boolean(active)));
+  }
+
+  /** Paneles (índice, contenido, editor, IA) y menús de la cabecera: src/ui/. */
+  function setUpPaneles() {
+    paneles = window.DBVPaneles.create({
+      layout: document.querySelector("#layout"),
+      selector: document.querySelector("#mode-switcher"),
+      t,
+      alternar: {
+        practica: () => (practica.visible() ? practica.cerrar() : practica.mostrar()),
+        ia: toggleAssistant,
+      },
+    });
+
+    const elegirEjecutor = (donde) => {
+      localStorage.setItem(CLAVE_EJECUTOR, donde);
+      practica.actualizarDonde();
+      refrescarMenus();
+    };
+    const refrescarMenus = () => {
+      const actual = donde();
+      for (const radio of document.querySelectorAll("[data-ejecutor]")) {
+        radio.setAttribute("aria-checked", String(radio.dataset.ejecutor === actual));
+        radio.disabled = radio.dataset.ejecutor === "local" && !ejecutorLocal.disponible();
+      }
+      const hayCodigo = Boolean(practica.estado());
+      document.querySelector("#mi-contexto").disabled = !hayCodigo;
+      document.querySelector("#mi-copiar-contexto").disabled = !hayCodigo;
+    };
+    window.DBVMenus.init(document.querySelector(".topbar"), { alAbrir: refrescarMenus });
+
+    for (const radio of document.querySelectorAll("[data-ejecutor]")) radio.addEventListener("click", () => elegirEjecutor(radio.dataset.ejecutor));
+    document.querySelector("#mi-asistente").addEventListener("click", toggleAssistant);
+    document.querySelector("#mi-conectar").addEventListener("click", () => loadAi().then((app) => app.openConnect()).catch(() => {}));
+    document.querySelector("#mi-contexto").addEventListener("click", () => {
+      practica.mostrar();
+      practica.alternarContexto();
+    });
+    document.querySelector("#mi-copiar-contexto").addEventListener("click", () => {
+      const programa = practica.contexto();
+      if (programa) copyCode(programa);
+      else showToast(t("menu.sinCodigo"));
+    });
+    document.querySelector("#pref-temas").addEventListener("click", () => themeDialog.open());
+    document.querySelector("#pref-restablecer").addEventListener("click", () => paneles.restablecer());
   }
 
   async function toggleAlwaysOnTop() {
@@ -472,7 +519,6 @@
     });
 
     btnAlwaysOnTop.addEventListener("click", toggleAlwaysOnTop);
-    btnAi.addEventListener("click", toggleAssistant);
     document.querySelector("#btn-about").addEventListener("click", openAboutModal);
     document.querySelector("#about-close").addEventListener("click", closeAboutModal);
     document.querySelector("#ai-connect-close").addEventListener("click", closeConnectModal);
@@ -502,6 +548,7 @@
     applyTranslations();
     setUpPractica();
     setUpVisor();
+    setUpPaneles();
     setAlwaysOnTopButtonState(await currentWindow.isAlwaysOnTop());
     workspaceRoot = await invoke("exercise_workspace").catch(() => null);
     await visor.cargarIndice();

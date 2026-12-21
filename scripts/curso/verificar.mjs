@@ -12,6 +12,7 @@
 //   - ejercicio y reto «arreglar»: la solución pasa los tests y el código inicial no (REQ-12).
 //   - predecir: ¿compila? / ¿qué imprime? coinciden con el compilador (REQ-13).
 //   - señalar: el código no compila y el primer error cae en la línea indicada (REQ-13).
+//   - bloques de código `ejecutable` de la teoría: compilan y terminan bien (si se ofrece «Ejecutar», tiene que funcionar).
 // Solo usa `std` (los ejercicios no necesitan `cargo`). Cada idioma se verifica por separado.
 //
 // @spec REQ-12, REQ-13
@@ -90,6 +91,20 @@ export function verificarBloque(bin, bloque) {
   return problemas;
 }
 
+/**
+ * Problemas de un bloque de código de la teoría marcado como ejecutable (lista vacía si compila y termina bien).
+ * @spec REQ-04
+ */
+export function verificarCodigo(bin, codigo) {
+  const problemas = [];
+  if (codigo.ejecutable) {
+    const r = probar(bin, codigo.codigo);
+    if (!r.compila) problemas.push(`${codigo.id}: el código ejecutable no compila\n${r.stderr.slice(0, 500)}`);
+    else if (!r.exito) problemas.push(`${codigo.id}: el código ejecutable termina con error\n${r.stderr.slice(0, 400)}`);
+  }
+  return problemas;
+}
+
 /** Verifica todos los manifiestos de `salida`. Devuelve los problemas y cuántos bloques se comprobaron. */
 export function verificar({ salida, bin = 'rustc' }) {
   let result = err(`no existe ${join(salida, 'indice.json')}: ejecuta antes «npm run curso»`);
@@ -104,6 +119,13 @@ export function verificar({ salida, bin = 'rustc' }) {
           const suyos = verificarBloque(bin, bloque);
           if (!['explicar'].includes(bloque.modalidad)) comprobados += 1;
           problemas.push(...suyos.map((p) => `[${idioma}/${c.id}] ${p}`));
+        }
+        for (const bloque of manifiesto.bloques.filter((b) => b.tipo === 'teoria')) {
+          for (const codigo of bloque.codigos ?? []) {
+            const suyos = verificarCodigo(bin, codigo);
+            if (codigo.ejecutable) comprobados += 1;
+            problemas.push(...suyos.map((p) => `[${idioma}/${c.id}] ${p}`));
+          }
         }
       }
     }

@@ -271,3 +271,33 @@ describe('estado para el tutor (REQ-16)', () => {
     expect(pedir).toHaveBeenCalled();
   });
 });
+
+describe('programa completo', () => {
+  it('con tests, separa lo del alumno de lo que añade el curso, y es lo mismo que se compila', async () => {
+    await practica.abrir({ id: 'e1', titulo: 'Uno', codigo: 'fn doble(x: i32) -> i32 { x }', tests: '#[cfg(test)]\nmod t {}\nfn main() {}' });
+    expect(practica.alternarContexto()).toBe(true);
+    const partes = [...panel.querySelectorAll('.practica-programa__parte')];
+    expect(partes.map((p) => p.className.replace('practica-programa__parte ', ''))).toEqual(['es-tuyo', 'es-curso']);
+    expect(partes[0].querySelector('code').textContent).toBe('fn doble(x: i32) -> i32 { x }');
+    expect(partes[1].querySelector('code').textContent).toContain('fn main() {}');
+    await practica.ejecutar();
+    expect(ejecutor.mock.calls[0][0].codigo).toBe(practica.contexto());
+    expect(practica.alternarContexto()).toBe(false);
+  });
+
+  it('sin tests es el código tal cual, y se pone al día mientras se escribe', async () => {
+    await practica.abrir({ id: 'c1', titulo: 'Dos', codigo: 'fn main() {}' });
+    practica.alternarContexto();
+    expect(panel.querySelectorAll('.practica-programa__parte')).toHaveLength(1);
+    expect(practica.contexto()).toBe('fn main() {}');
+    expect(boton('practica.verContexto').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('mostrar() sin código abierto enseña cómo abrir uno', () => {
+    practica.mostrar();
+    expect(panel.classList.contains('hidden')).toBe(false);
+    expect(panel.querySelector('.practica-vacio').classList.contains('hidden')).toBe(false);
+    expect(panel.querySelector('.practica-contenido').classList.contains('hidden')).toBe(true);
+    expect(practica.contexto()).toBeNull();
+  });
+});

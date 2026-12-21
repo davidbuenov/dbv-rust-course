@@ -32,6 +32,7 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? '  ok ' : '  FAL
 const h = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraInvoke: JSON.stringify({ exercise_workspace: 'C:/ejercicios' }), width: 1280, height: 800 });
 try {
   await h.sleep(1200);
+  await h.abrirCapitulo();
   // Cualquier intento de salir a la red falla, como sin conexión.
   await h.eval(`window.__fuera = []; const real = window.fetch.bind(window); window.fetch = async (url, init) => { if (!String(url).startsWith(location.origin) && !String(url).startsWith('curso/') && !String(url).startsWith('/')) { window.__fuera.push(String(url)); throw new TypeError('Failed to fetch'); } return real(url, init); }`);
 
@@ -44,6 +45,8 @@ try {
   ok('un reto de respuesta cerrada y el diagrama por pasos funcionan', /Correcto/.test(respondido.resultado) && /2/.test(respondido.paso), JSON.stringify(respondido));
 
   await h.reload();
+
+  await h.abrirCapitulo();
   ok('el progreso sigue ahí tras reabrir', (await h.eval(`return /Resuelto/.test(document.querySelector('.bloque-reto .reto-estado').textContent)`)) === true);
 
   // Ejecutar sin Rust y sin red: se explica qué hacer, y el curso sigue usable.

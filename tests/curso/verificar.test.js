@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hayRustc, primeraLineaConError, verificar, verificarBloque } from '../../scripts/curso/verificar.mjs';
+import { hayRustc, primeraLineaConError, verificar, verificarBloque, verificarCodigo } from '../../scripts/curso/verificar.mjs';
 
 const conRustc = hayRustc() ? it : it.skip;
 const tests = '#[cfg(test)]\nmod t {\n    use super::*;\n    #[test]\n    fn a() { assert_eq!(doble(2), 4); }\n}\n';
@@ -50,6 +50,15 @@ describe('verificarBloque con rustc', () => {
     expect(verificarBloque('rustc', { ...base, respuesta: { linea: 4 } })).toEqual([]);
     expect(verificarBloque('rustc', { ...base, respuesta: { linea: 3 } }).join('')).toContain('señala la línea 4');
     expect(verificarBloque('rustc', { ...base, codigo: 'fn main() {}', respuesta: { linea: 1 } }).join('')).toContain('compila');
+  }, 120_000);
+});
+
+describe('verificarCodigo con rustc', () => {
+  conRustc('un código ejecutable tiene que compilar y terminar bien; los demás no se comprueban', () => {
+    expect(verificarCodigo('rustc', { id: 'c1', ejecutable: true, codigo: 'fn main() { println!("hola"); }' })).toEqual([]);
+    expect(verificarCodigo('rustc', { id: 'c2', ejecutable: true, codigo: 'fn main() { let x: i32 = "a"; }' }).join('')).toContain('no compila');
+    expect(verificarCodigo('rustc', { id: 'c3', ejecutable: true, codigo: 'fn main() { panic!("x"); }' }).join('')).toContain('termina con error');
+    expect(verificarCodigo('rustc', { id: 'c4', ejecutable: false, codigo: 'esto no es Rust' })).toEqual([]);
   }, 120_000);
 });
 

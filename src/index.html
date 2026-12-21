@@ -15,6 +15,8 @@
     <script src="theme/themeStrings.js" defer></script>
     <script src="theme/themeDialog.js" defer></script>
     <script src="a11y/dialogFocus.js" defer></script>
+    <script src="ui/paneles.js" defer></script>
+    <script src="ui/menus.js" defer></script>
     <script src="visor/visor.js" defer></script>
     <script src="practica/ejecutores.js" defer></script>
     <script src="fuentes/fuentes.js" defer></script>
@@ -27,60 +29,111 @@
 
   <body>
     <header class="topbar">
-      <h1 data-i18n="app.title">Curso de Rust</h1>
-      <div class="toolbar-actions">
-        <!-- Menú «Temas y colores», común a las apps DBV: lo pinta src/theme/themeDialog.js -->
-        <div id="theme-quick"></div>
-        <button id="btn-themes" class="btn-icon" data-i18n-title="toolbar.themes" title="Temas y colores">🎨</button>
+      <div class="topbar__marca">
+        <span class="logo" aria-hidden="true">R</span>
+        <h1 data-i18n="app.title">Curso de Rust</h1>
+      </div>
+
+      <!-- Paneles: se muestran u ocultan (misma idea que P · E · V del editor Typst). Lo gestiona src/ui/paneles.js -->
+      <div class="mode-switcher" id="mode-switcher" role="group" data-i18n-label="panel.grupo" aria-label="Paneles">
+        <button type="button" class="mode-switcher__button" data-panel="indice" aria-pressed="true" data-i18n="panel.indice" data-i18n-title="panel.indiceTitulo">Índice</button>
+        <button type="button" class="mode-switcher__button" data-panel="contenido" aria-pressed="true" data-i18n="panel.contenido" data-i18n-title="panel.contenidoTitulo">Contenido</button>
+        <button type="button" class="mode-switcher__button" data-panel="practica" aria-pressed="false" data-i18n="panel.editor" data-i18n-title="panel.editorTitulo">Editor</button>
         <!-- IA opcional (docs/IA.md): sin ninguna IA conectada, pulsarlo abre «Conectar una IA» y no se carga nada antes -->
-        <button
-          id="btn-ai"
-          class="btn-icon"
-          data-i18n-title="ai.button"
-          title="Asistente de IA (Ctrl+Mayús+I)"
-        >
-          ✨
-        </button>
-        <button
-          id="btn-always-on-top"
-          class="btn-icon"
-          data-i18n-title="toolbar.alwaysOnTop"
-          title="Mantener siempre visible"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <path
-              d="M12 2a1 1 0 0 1 1 1v3.17l3.29 3.3a1 1 0 0 1 .29.7V13a1 1 0 0 1-1 1h-3v6l-1.5 2-1.5-2v-6H6a1 1 0 0 1-1-1v-2.83a1 1 0 0 1 .29-.7L8.58 6.17V3a1 1 0 0 1 1-1z"
-            />
-          </svg>
-        </button>
-        <button id="btn-progreso" class="btn-icon" data-i18n-title="toolbar.borrarProgreso" title="Borrar mi progreso">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <path d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z" />
-          </svg>
-        </button>
-        <button id="btn-about" class="btn-icon" data-i18n-title="toolbar.about" title="Acerca de">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <path
-              d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"
-            />
-          </svg>
-        </button>
+        <button id="btn-ai" type="button" class="mode-switcher__button" data-panel="ia" aria-pressed="false" data-i18n="panel.ia" data-i18n-title="ai.button" title="Asistente de IA (Ctrl+Mayús+I)">IA</button>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="header-menu">
+          <button id="btn-tools-menu" class="menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tools-menu">
+            <span data-i18n="menu.herramientas">Herramientas</span><span class="header-menu__caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="tools-menu" class="floating-panel hidden" role="menu" data-i18n-label="menu.herramientas" aria-label="Herramientas">
+            <button id="mi-asistente" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2.5l1.6 4.1 4.1 1.6-4.1 1.6L10 14l-1.6-4.2L4.3 8.2l4.1-1.6z"/><path d="M15.5 13l.6 1.5 1.4.6-1.4.6-.6 1.5-.6-1.5-1.4-.6 1.4-.6z"/></svg><span data-i18n="menu.asistente">Asistente de IA</span><span class="menu-item__keys">Ctrl+Mayús+I</span></button>
+            <button id="mi-conectar" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 12.5l5-5"/><path d="M8.6 5.6l1-1a3 3 0 0 1 4.2 4.2l-1 1"/><path d="M11.4 14.4l-1 1a3 3 0 0 1-4.2-4.2l1-1"/></svg><span data-i18n="menu.conectar">Conectar una IA…</span></button>
+            <div class="menu-separator" role="separator"></div>
+            <button id="mi-contexto" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 6L3.5 10 7 14"/><path d="M13 6l3.5 4L13 14"/><path d="M11 4.5l-2 11"/></svg><span data-i18n="menu.contexto">Ver el contexto completo del ejemplo</span></button>
+            <button id="mi-copiar-contexto" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="7" width="9" height="9.5" rx="1.5"/><path d="M13 7V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v6.5A1.5 1.5 0 0 0 5 13h2"/></svg><span data-i18n="menu.copiarContexto">Copiar el programa completo</span></button>
+            <div class="menu-separator" role="separator"></div>
+            <button id="btn-progreso" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h12"/><path d="M8 6V4h4v2"/><path d="M5.5 6l.7 10h7.6l.7-10"/></svg><span data-i18n="toolbar.borrarProgreso">Borrar mi progreso…</span></button>
+          </div>
+        </div>
+
+        <div class="header-menu">
+          <button id="btn-prefs-menu" class="menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="prefs-menu">
+            <span data-i18n="menu.preferencias">Preferencias</span><span class="header-menu__caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="prefs-menu" class="floating-panel hidden" role="menu" data-i18n-label="menu.preferencias" aria-label="Preferencias">
+            <button id="pref-temas" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7"/><circle cx="7" cy="8.5" r="1" fill="currentColor"/><circle cx="10.5" cy="6.5" r="1" fill="currentColor"/><circle cx="13" cy="9.5" r="1" fill="currentColor"/></svg><span data-i18n="toolbar.themes">Temas y colores</span></button>
+            <div class="menu-separator" role="separator"></div>
+            <div class="menu-heading" role="presentation" data-i18n="menu.ejecutarEn">Ejecutar el código en</div>
+            <button id="pref-ejecutar-local" class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-ejecutor="local"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="practica.donde.local">tu equipo (rustc)</span></button>
+            <button id="pref-ejecutar-playground" class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-ejecutor="playground"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.playground">el Rust Playground</span></button>
+            <div class="menu-separator" role="separator"></div>
+            <button id="btn-always-on-top" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="toolbar.alwaysOnTop">Mantener siempre visible</span></button>
+            <button id="pref-restablecer" class="menu-item" type="button" role="menuitem"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.restablecer">Restablecer paneles y zoom</span></button>
+          </div>
+        </div>
+
         <label class="lang-picker" data-i18n-title="lang.label">
           <select id="lang-select" data-i18n-label="lang.label" aria-label="Idioma">
             <option value="es">ES</option>
             <option value="en">EN</option>
           </select>
         </label>
+        <!-- Botones rápidos de tema: los pinta src/theme/themeDialog.js -->
+        <div id="theme-quick"></div>
+        <button id="btn-themes" class="btn-icon" type="button" data-i18n-title="toolbar.themes" title="Temas y colores">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8a7.2 7.2 0 1 0 0 14.4c1.1 0 1.6-.8 1.3-1.7-.3-.9.2-1.8 1.2-1.8H14a3.2 3.2 0 0 0 3.2-3.2C17.2 6 14 2.8 10 2.8z"/><circle cx="6.6" cy="9" r=".9" fill="currentColor"/><circle cx="9.4" cy="6.2" r=".9" fill="currentColor"/><circle cx="13" cy="7.2" r=".9" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-about" class="btn-icon" type="button" data-i18n-title="toolbar.about" title="Acerca de">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.2"/><path d="M10 9v4.5"/><circle cx="10" cy="6.5" r=".6" fill="currentColor"/></svg>
+        </button>
       </div>
     </header>
 
-    <div class="layout">
-      <nav id="indice" class="indice" data-i18n-label="visor.indice" aria-label="Capítulos"></nav>
-      <main id="contenido" class="contenido" tabindex="-1">
-        <p id="anuncio" class="solo-lectores" role="status"></p>
-        <article id="capitulo" class="capitulo"></article>
+    <div class="layout" id="layout">
+      <aside class="panel" data-panel="indice" data-i18n-label="panel.indice" aria-label="Índice">
+        <div class="panel-barra">
+          <button id="btn-inicio" class="btn-icon" type="button" data-i18n-title="visor.inicio" title="Inicio">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5L10 4l6.5 5.5"/><path d="M5 8.5V16h3.5v-4h3v4H15V8.5"/></svg>
+          </button>
+          <span class="panel-titulo" data-i18n="visor.indice">Capítulos</span>
+          <div class="zoom" data-zoom="indice"></div>
+        </div>
+        <nav id="indice" class="panel-cuerpo indice" data-i18n-label="visor.indice" aria-label="Capítulos"></nav>
+        <div class="splitter" data-lado="antes" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-label="panel.separador" aria-label="Ajustar el ancho del panel"></div>
+      </aside>
+
+      <main class="panel" data-panel="contenido">
+        <div class="panel-barra">
+          <span class="panel-titulo" data-i18n="panel.contenido">Contenido</span>
+          <div class="zoom" data-zoom="contenido"></div>
+        </div>
+        <div id="contenido" class="panel-cuerpo contenido" tabindex="-1">
+          <p id="anuncio" class="solo-lectores" role="status"></p>
+          <article id="capitulo" class="capitulo"></article>
+        </div>
       </main>
-      <aside id="practica" class="practica hidden" role="complementary"></aside>
+
+      <aside class="panel" data-panel="practica" data-i18n-label="panel.editor" aria-label="Editor">
+        <div class="splitter" data-lado="despues" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-label="panel.separador" aria-label="Ajustar el ancho del panel"></div>
+        <div class="panel-barra">
+          <span class="panel-titulo" data-i18n="panel.editor">Editor</span>
+          <div class="zoom" data-zoom="practica"></div>
+        </div>
+        <div id="practica" class="panel-cuerpo practica hidden"></div>
+      </aside>
+
+      <!-- Asistente de IA: lo rellena `src/ai/` al cargarse, no antes -->
+      <aside class="panel" data-panel="ia" data-i18n-label="panel.ia" aria-label="IA">
+        <div class="splitter" data-lado="despues" role="separator" aria-orientation="vertical" tabindex="0" data-i18n-label="panel.separador" aria-label="Ajustar el ancho del panel"></div>
+        <div class="panel-barra">
+          <span class="panel-titulo" data-i18n="panel.ia">IA</span>
+          <div class="zoom" data-zoom="ia"></div>
+        </div>
+        <div id="ai-panel-container" class="panel-cuerpo ai-sidebar ai-panel hidden"></div>
+      </aside>
     </div>
 
     <!-- El foco de los `.modal-overlay` lo gestiona src/a11y/dialogFocus.js -->
@@ -121,9 +174,6 @@
         </div>
       </div>
     </div>
-    <!-- Asistente de IA: lo rellena `src/ai/` al cargarse, no antes -->
-    <aside id="ai-panel-container" class="ai-sidebar ai-panel hidden"></aside>
-
     <!-- «Conectar una IA»: el contenido lo pinta la IA al cargarse -->
     <div id="ai-connect-modal" class="modal-overlay hidden">
       <div id="ai-connect-backdrop" class="modal-backdrop"></div>

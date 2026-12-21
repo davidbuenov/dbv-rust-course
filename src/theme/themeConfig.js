@@ -15,4 +15,8 @@
 //   strings                          textos en otros idiomas (claves en `themeStrings.js`).
 globalThis.DBV_THEME_CONFIG = {
   storageKey: 'dbv-rust-course:theme',
+  // El óxido de Rust, para detalles decorativos (logo, reglas, barras de tarjeta). Nunca para texto.
+  extraTokens: function (tokens, isDark) {
+    return { '--marca': isDark ? '#e0703c' : '#b7410e' };
+  },
 };

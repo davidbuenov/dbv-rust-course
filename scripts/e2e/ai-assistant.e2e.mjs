@@ -71,6 +71,7 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
   const h = await launch({ appDir, docPath: 'C:/demo/notas.md', docContent: note, extraInvoke: extra([]), customInvoke });
   try {
     await h.sleep(800);
+    await h.abrirCapitulo();
     const boot = await h.eval(`return { ai: ${aiRequests}, bloques: document.querySelectorAll('#capitulo .bloque').length, svg: document.querySelectorAll('#capitulo .bloque-svg svg').length }`);
     ok('al arrancar NO se pide ningún fichero de src/ai/ (zero-footprint)', boot.ai.length === 0, JSON.stringify(boot.ai));
     ok('el capítulo de prueba se pinta (teoría en SVG y tarjetas)', boot.bloques === 7 && boot.svg === 5, JSON.stringify(boot));
@@ -91,6 +92,7 @@ const aiRequests = `performance.getEntriesByType('resource').map((r) => r.name).
   const h = await launch({ appDir, docPath: 'C:/demo/notas.md', docContent: note, extraInvoke: extra([connection]), customInvoke });
   try {
     await h.sleep(800);
+    await h.abrirCapitulo();
     await h.eval(`document.getElementById('btn-ai').click()`);
     await h.sleep(1500);
     const panel = await h.eval(`return { open: !document.getElementById('ai-panel-container').classList.contains('hidden'), modal: !document.getElementById('ai-connect-modal').classList.contains('hidden'), title: document.querySelector('.ai-panel__title')?.textContent }`);

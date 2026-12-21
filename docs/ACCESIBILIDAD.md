@@ -1,6 +1,6 @@
 # Accesibilidad (WCAG 2.2 AA)
 
-Estado a **2026-12-20**, versión sin publicar. Método y criterios: [ACCESSIBILITY.md](../dbv-specs-ops/docs/ACCESSIBILITY.md) de dbv-specs-ops.
+Estado a **2026-12-21**, versión sin publicar. Método y criterios: [ACCESSIBILITY.md](../dbv-specs-ops/docs/ACCESSIBILITY.md) de dbv-specs-ops.
 Lo que no ha probado una persona está marcado **sin comprobar**; no se da por bueno.
 
 ## Qué se puede decir hoy
@@ -15,7 +15,8 @@ No se afirma que el curso «cumpla» WCAG 2.2 AA hasta completar la lista manual
 | Qué | Dónde |
 | --- | --- |
 | axe-core con `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` y `target-size`, en 10 temas (claro, oscuro, alto contraste…) | `scripts/e2e/a11y.e2e.mjs` |
-| Pantallas: ventana principal con el capítulo (teoría, retos, ejercicio, diagrama), «Acerca de» (con las fuentes), «¿Cerrar sin guardar?», editor de práctica, capítulo con retos respondidos, pistas y solución abiertas, aviso de envío al Playground, «Temas y colores», asistente de IA con conversación, «Conectar una IA» y su guía | ídem |
+| Pantallas: portada, ventana principal con el capítulo (teoría, retos, ejercicio, diagrama), «Acerca de» (con las fuentes), «¿Cerrar sin guardar?», editor de práctica, capítulo con retos respondidos, pistas y solución abiertas, aviso de envío al Playground, «Temas y colores», asistente de IA con conversación, «Conectar una IA» y su guía | ídem |
+| Menús de la cabecera (Esc, flechas, foco que vuelve al botón), separadores de panel con flechas (`role="separator"` con `aria-valuenow`) y botones de zoom con nombre propio por panel | `tests/ui/`, `paneles.e2e.mjs` |
 | Foco con pulsaciones reales: entra en el diálogo, no sale con Tab y vuelve al control que lo abrió con Escape | ídem |
 | 320 px de ancho (una ventana de 1280 al 400 %, criterio 1.4.10): nada se sale por la derecha | ídem y `visor.e2e.mjs` |
 | La teoría en SVG está oculta a los lectores de pantalla y su alternativa textual (generada del mismo `.typ`) está presente; el texto se amplía con una variante propia (16 pt, columna estrecha) sin desplazamiento horizontal | `visor.e2e.mjs`, `tests/visor/` |

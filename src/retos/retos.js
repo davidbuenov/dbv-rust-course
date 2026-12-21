@@ -58,10 +58,17 @@
       if (texto !== undefined) nodo.textContent = texto;
       return nodo;
     };
-    const boton = (clave, vars) => {
-      const b = el('button', '', o.t(clave, vars));
+    const boton = (clave, vars, clase) => {
+      const b = el('button', clase ?? '', o.t(clave, vars));
       b.type = 'button';
       return b;
+    };
+    /** Texto con `código` entre comillas inversas: el código se pinta como tal (sin innerHTML). */
+    const conCodigo = (nodo, texto) => {
+      texto.split('`').forEach((trozo, i) => {
+        if (trozo) nodo.append(i % 2 ? el('code', 'reto-enlinea', trozo) : document.createTextNode(trozo));
+      });
+      return nodo;
     };
     let contador = 0;
     const nuevoId = (base) => `${base}-${(contador += 1)}`;
@@ -115,7 +122,7 @@
 
     function conCodigoYSolucion(bloque, tarjeta) {
       const acciones = el('div', 'reto-acciones');
-      const abrir = boton('retos.abrirEjercicio');
+      const abrir = boton('retos.abrirEjercicio', undefined, 'btn-primario');
       abrir.addEventListener('click', () => o.abrirEjercicio({ id: bloque.id, titulo: bloque.titulo || bloque.enunciado, codigo: bloque.inicial, tests: bloque.tests }));
       acciones.append(abrir);
       const ver = boton('retos.verSolucion');
@@ -169,7 +176,7 @@
       }
       tarjeta.append(campo);
       const acciones = el('div', 'reto-acciones');
-      const comprobarBtn = boton('retos.comprobar');
+      const comprobarBtn = boton('retos.comprobar', undefined, 'btn-primario');
       const ver = boton('retos.verRespuesta');
       acciones.append(comprobarBtn, ver);
       const resultado = el('p', 'reto-resultado');
@@ -200,7 +207,7 @@
       etiqueta.htmlFor = id;
       area.value = o.progreso?.dato(bloque.id)?.texto ?? '';
       const acciones = el('div', 'reto-acciones');
-      const guardar = boton('retos.guardar');
+      const guardar = boton('retos.guardar', undefined, 'btn-primario');
       const estado = el('p', 'reto-resultado');
       estado.setAttribute('role', 'status');
       guardar.addEventListener('click', () => {
@@ -228,7 +235,7 @@
       seccion.append(titulo);
       const esRespuesta = ['predecir', 'senalar'].includes(bloque.modalidad) && bloque.respuesta;
       // En predecir/compila el enunciado es la leyenda del grupo de opciones; en los demás, un párrafo.
-      if (bloque.enunciado && !(esRespuesta && 'compila' in bloque.respuesta)) seccion.append(el('p', '', bloque.enunciado));
+      if (bloque.enunciado && !(esRespuesta && 'compila' in bloque.respuesta)) seccion.append(conCodigo(el('p'), bloque.enunciado));
       if (bloque.codigo) seccion.append(codigoConLineas(bloque.codigo));
       estadoResuelto(seccion, bloque.id);
       if (bloque.tipo === 'ejercicio' || (bloque.modalidad === 'arreglar' && bloque.tests)) conCodigoYSolucion(bloque, seccion);

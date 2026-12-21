@@ -64,7 +64,8 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? '  ok ' : '  FAL
 
 /** Cada pantalla: cómo se abre y cómo se cierra. */
 const SCREENS = [
-  { name: 'ventana principal', open: '', close: '' },
+  { name: 'portada del curso', open: '', close: '' },
+  { name: 'ventana principal con un capítulo abierto', open: `document.querySelector('#indice button').click(); await wait(1500)`, close: '', expect: `document.querySelector('#capitulo .bloque-reto')` },
   { name: '«Acerca de»', open: `document.getElementById('btn-about').click()`, close: `document.getElementById('about-close').click()` },
   { name: '«¿Cerrar sin guardar?»', open: `document.getElementById('discard-modal').classList.remove('hidden')`, close: `document.getElementById('discard-modal').classList.add('hidden')` },
   {

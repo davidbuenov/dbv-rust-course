@@ -1,0 +1,223 @@
+#import "/comun/bloques.typ": *
+#show: base
+
+#capitulo("juego-adivinanza", "Un juego de adivinanza", numero: 2)
+
+Vas a escribir un programa completo: el ordenador piensa un número del 1 al 100 y tú intentas acertarlo, con una pista tras cada intento. En el camino aparecen, de golpe, muchas piezas de Rust: variables, entrada de datos, `match`, bucles y gestión de errores. Aquí solo hace falta reconocerlas; el capítulo 3 las explica con calma.
+
+#atribucion("rust-book", "capítulo 2, «Programming a Guessing Game»")
+
+*Una limitación de la aplicación, dicha desde el principio.* El juego real lee del teclado y usa una biblioteca externa para el número aleatorio. El ejecutor de este curso no tiene teclado (la entrada estándar está cerrada) ni descarga bibliotecas. Por eso los ejemplos ejecutables _simulan_ las jugadas con una lista fija, y el programa final, con `stdin` y `rand`, es para que lo pruebes con `cargo` en tu equipo.
+
+== Leer lo que escribe el jugador
+
+Esto es todo lo que hace falta para leer una línea:
+
+#codigo("ja-c1", ```rust
+use std::io;
+
+fn main() {
+    println!("Adivina el número.");
+
+    let mut adivinanza = String::new();
+    io::stdin()
+        .read_line(&mut adivinanza)
+        .expect("No se pudo leer la línea");
+
+    println!("Has escrito: {adivinanza}");
+}
+```)
+
+Cuatro ideas, de las que solo la primera es sencilla:
+
+- Las variables son *inmutables por defecto*. `let mut` pide poder modificarla; `read_line` necesita escribir en ella, así que la declaramos `mut`.
+- `String::new()` crea una cadena vacía y creciente, guardada en el montón.
+- `&mut adivinanza` presta la variable para que otra función la modifique, sin entregársela. Las referencias son el tema del capítulo 4.
+- `read_line` devuelve un `Result`: o `Ok` con el número de bytes leídos o `Err` con el motivo. `expect` detiene el programa con ese mensaje si fue un error. Es cómodo para empezar; más adelante lo sustituiremos por algo que no se caiga.
+
+== Comparar con `match`
+
+Para comparar el intento con el número secreto, `cmp` devuelve un valor de tipo `Ordering`, que puede ser `Less`, `Greater` o `Equal`. Se examina con `match`: cada _brazo_ tiene un patrón y lo que se ejecuta si encaja.
+
+#codigo("ja-c2", ejecutable: true, ```rust
+use std::cmp::Ordering;
+
+fn main() {
+    let secreto = 42;
+    let adivinanza = 50;
+
+    match adivinanza.cmp(&secreto) {
+        Ordering::Less => println!("Demasiado pequeño"),
+        Ordering::Greater => println!("Demasiado grande"),
+        Ordering::Equal => println!("¡Has ganado!"),
+    }
+}
+```)
+
+`match` es una expresión y el compilador exige cubrir _todos_ los casos: si quitas el brazo `Equal`, el programa no compila. Es una de las comprobaciones que más errores evitan.
+
+#reto("ja-r1", "predecir", "¿Qué imprime este programa?",
+  codigo: ```rust
+use std::cmp::Ordering;
+
+fn main() {
+    let secreto = 7;
+    let intento = 3;
+    match intento.cmp(&secreto) {
+        Ordering::Less => println!("pequeño"),
+        Ordering::Greater => println!("grande"),
+        Ordering::Equal => println!("igual"),
+    }
+}
+```,
+  respuesta: (imprime: "pequeño"),
+  explicacion: "`3.cmp(&7)` responde «menor» (`Less`): el valor de la izquierda es el que se compara con el de la derecha.",
+  pistas: ("Piensa en la comparación como «3 frente a 7».",))
+
+#reto("ja-r2", "predecir", "¿Compila este programa?",
+  codigo: ```rust
+use std::cmp::Ordering;
+
+fn main() {
+    let a = 1;
+    let b = 2;
+    match a.cmp(&b) {
+        Ordering::Less => println!("menor"),
+        Ordering::Greater => println!("mayor"),
+    }
+}
+```,
+  respuesta: (compila: false),
+  explicacion: "Falta el brazo `Ordering::Equal`. Un `match` tiene que cubrir todos los valores posibles (es _exhaustivo_), y el compilador lo comprueba. Si de verdad no importa el resto, se escribe un brazo `_ => ...`.",
+  pistas: ("Cuenta cuántos valores puede tener un `Ordering`.",))
+
+== Texto a número, y no fiarse del jugador
+
+`read_line` entrega texto, incluido el salto de línea final, y `cmp` necesita números. Hay que recortar con `trim` y convertir con `parse`. Como el jugador puede escribir cualquier cosa, `parse` también devuelve un `Result`, y aquí en lugar de `expect` usamos `match` para seguir jugando si no era un número:
+
+#codigo("ja-c3", ejecutable: true, ```rust
+fn main() {
+    let entradas = ["42", "abc", " 7 \n"];
+
+    for texto in entradas {
+        let numero: u32 = match texto.trim().parse() {
+            Ok(n) => n,
+            Err(_) => {
+                println!("«{}» no es un número", texto.trim());
+                continue;
+            }
+        };
+        println!("Número: {numero}");
+    }
+}
+```)
+
+Fíjate en dos detalles. `let numero: u32` fija el tipo al que se convierte: sin él, `parse` no sabría qué producir. Y `continue` salta a la siguiente vuelta del bucle, que es justo lo que queremos tras un error.
+
+#reto("ja-r3", "senalar", "Este programa no compila. ¿En qué línea está el error? Escribe solo el número.",
+  codigo: ```rust
+use std::io;
+
+fn main() {
+    let adivinanza = String::new();
+    io::stdin().read_line(&mut adivinanza).expect("error");
+    println!("{adivinanza}");
+}
+```,
+  respuesta: (linea: 5),
+  explicacion: "`adivinanza` se declaró sin `mut`, pero `read_line` necesita modificarla. El error (E0596, «cannot borrow as mutable») se señala donde pides el préstamo mutable.",
+  pistas: ("`read_line` escribe en la cadena que le pasas.",))
+
+#reto("ja-r4", "predecir", "¿Qué imprime este programa?",
+  codigo: ```rust
+fn main() {
+    let texto = " 15 ";
+    let n: u32 = texto.trim().parse().unwrap();
+    println!("{}", n + 1);
+}
+```,
+  respuesta: (imprime: "16"),
+  explicacion: "`trim` quita los espacios de los extremos, `parse` convierte «15» en el número 15 y le sumamos 1. (`unwrap` es como `expect` sin mensaje: aquí no falla.)",
+  pistas: ("Sin los espacios, es el texto «15».",))
+
+== El juego completo, con un bucle
+
+Un `loop` repite hasta que un `break` lo corta. Juntando todo, y con la lista de jugadas simulada, el juego queda así:
+
+#codigo("ja-c4", ejecutable: true, ```rust
+use std::cmp::Ordering;
+
+fn main() {
+    let secreto: u32 = 42;
+    let jugadas = ["50", "abc", "30", "42"];
+
+    for texto in jugadas {
+        let adivinanza: u32 = match texto.trim().parse() {
+            Ok(n) => n,
+            Err(_) => {
+                println!("No es un número.");
+                continue;
+            }
+        };
+
+        match adivinanza.cmp(&secreto) {
+            Ordering::Less => println!("{adivinanza}: demasiado pequeño"),
+            Ordering::Greater => println!("{adivinanza}: demasiado grande"),
+            Ordering::Equal => {
+                println!("{adivinanza}: ¡has ganado!");
+                break;
+            }
+        }
+    }
+}
+```)
+
+Y esta es la versión real, para `cargo`. Añade la dependencia con `cargo add rand` (lo que escribe `rand = "0.10"` en `Cargo.toml`) y sustituye `jugadas` por la lectura del teclado:
+
+```rust
+use std::cmp::Ordering;
+use std::io;
+
+fn main() {
+    let secreto: u32 = rand::random_range(1..=100);
+
+    loop {
+        println!("Adivina el número (1-100):");
+        let mut texto = String::new();
+        io::stdin().read_line(&mut texto).expect("No se pudo leer");
+
+        let adivinanza: u32 = match texto.trim().parse() {
+            Ok(n) => n,
+            Err(_) => continue,
+        };
+
+        match adivinanza.cmp(&secreto) {
+            Ordering::Less => println!("Demasiado pequeño"),
+            Ordering::Greater => println!("Demasiado grande"),
+            Ordering::Equal => {
+                println!("¡Has ganado!");
+                break;
+            }
+        }
+    }
+}
+```
+
+#reto("ja-r5", "arreglar", "Las pistas están al revés: este programa compila, pero los tests fallan. Arréglalo.")
+
+#ejercicio("ja-e1", "Una pista para el jugador",
+  enunciado: "Completa `pista` para que compare el intento con el secreto y devuelva `\"mayor\"` si el intento es más grande, `\"menor\"` si es más pequeño y `\"acierto\"` si son iguales.",
+  pistas: ("Usa `intento.cmp(&secreto)` y un `match` con los tres brazos.", "Cada brazo devuelve un `&'static str`; no hace falta `println!`."))
+
+#ejercicio("ja-e2", "Leer un número",
+  enunciado: "Completa `leer_numero` para que convierta un texto en número (ignorando espacios y saltos de línea) y devuelva `Some(n)` si era un `u32` válido o `None` si no.",
+  pistas: ("`trim()` y luego `parse::<u32>()`.", "`parse` devuelve un `Result`; su método `ok()` lo convierte en `Option`."))
+
+#ejercicio("ja-e3", "Cuántos intentos hacen falta",
+  enunciado: "Completa `intentos_hasta_acertar`: recibe el número secreto y una lista de jugadas (textos). Devuelve `Some(n)`, siendo `n` el número de jugadas _válidas_ hasta acertar (la que acierta cuenta), o `None` si nunca acierta. Una jugada que no sea un número no cuenta.",
+  pistas: ("Recorre las jugadas con `for` y lleva un contador.", "Convierte cada texto con `parse::<u32>()`; si falla, `continue`. Al acertar, `return Some(contador)`."))
+
+#reto("ja-r6", "explicar", "Explica por qué el juego usa `match` sobre el resultado de `parse` en lugar de `expect`, y qué ganaría o perdería el jugador con cada opción.",
+  explicacion: "Con `expect`, cualquier texto que no sea un número detiene el programa con un error: el jugador pierde la partida por un error al teclear. Con `match` se decide qué hacer en el caso `Err` (aquí, ignorar la jugada y volver a preguntar). La regla general: `expect` para fallos que son un error del programador, `match` para fallos que son de esperar en el mundo real.")
+
+Con este programa ya has visto la forma de casi todo Rust. En el capítulo 3 se estudia, pieza a pieza, lo que aquí se usó casi sin explicar.

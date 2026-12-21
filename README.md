@@ -58,6 +58,7 @@ El curso adapta y resume material de otros autores, que conserva su licencia:
 | [The Rust Programming Language](https://doc.rust-lang.org/book/) | Steve Klabnik, Carol Nichols, Chris Krycho y la comunidad Rust | MIT / Apache-2.0 |
 | [Edición experimental de Brown University](https://rust-book.cs.brown.edu/) | Cognitive Engineering Lab | MIT / Apache-2.0 |
 | [Aquascope](https://github.com/cognitive-engineering-lab/aquascope) | Cognitive Engineering Lab | MIT |
+| [Inter](https://rsms.me/inter/) (tipografía de los títulos de la teoría, en `curso/comun/fuentes/`) | Rasmus Andersson | SIL OFL 1.1 |
 | [CodeMirror 6](https://codemirror.net/) y [Lezer](https://lezer.codemirror.net/) (editor de código, en `src/vendor/editor.js`) | Marijn Haverbeke y colaboradores | MIT |
 
 El detalle de lo tomado de cada una está en `curso_inicial/capitulos/referencias.typ`.

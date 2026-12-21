@@ -64,6 +64,7 @@
    * @param {(texto: string) => void} [o.alCopiar]  copia un código al portapapeles
    * @param {(codigo: {id: string, titulo: string, codigo: string}) => void} [o.alAbrirCodigo]  lo abre en el editor
    * @param {{visitar: Function, visitado: Function, resumen: Function}} [o.progreso]  progreso local (REQ-14)
+   * @param {boolean} [o.conPortada]  si es `true`, al arrancar (sin capítulo abierto) se muestra la portada del curso
    * @param {(clave: string, vars?: object) => string} o.t  traducción
    */
   function create(o) {
@@ -73,6 +74,7 @@
     let manifiesto = null;
     let variante = null;
     let observadores = [];
+    let enPortada = false;
 
     const leerCacheado = (ruta) => {
       if (!cache.has(ruta)) cache.set(ruta, o.leer(ruta).catch((error) => { cache.delete(ruta); throw error; }));
@@ -133,16 +135,17 @@
       grupo.className = 'bloque-codigos';
       codigos.forEach((c, i) => {
         const vars = { n: i + 1, total: codigos.length };
-        const boton = (clave, accion) => {
+        const boton = (clave, accion, clase) => {
           const b = document.createElement('button');
           b.type = 'button';
+          b.className = `btn-chip ${clase ?? ''}`.trim();
           b.textContent = o.t(clave, vars);
           b.dataset.codigo = c.id;
           b.addEventListener('click', accion);
           grupo.append(b);
         };
         boton('visor.copiar', () => o.alCopiar?.(c.codigo));
-        if (c.ejecutable) boton('visor.abrirEditor', () => o.alAbrirCodigo?.({ id: c.id, titulo: manifiesto?.titulo ?? '', codigo: c.codigo }));
+        if (c.ejecutable) boton('visor.abrirEditor', () => o.alAbrirCodigo?.({ id: c.id, titulo: manifiesto?.titulo ?? '', codigo: c.codigo }), 'btn-chip--primario');
       });
       return grupo;
     }
@@ -251,6 +254,98 @@
     function actualizarProgreso() {
       pintarIndice(manifiesto?.id ?? null);
       textoResumen();
+      if (enPortada) o.articulo.replaceChildren(portada());
+    }
+
+
+    /** Iconos de la portada: trazo fino, color del texto. */
+    const RASGOS = [
+      ['teoria', '<path d="M5 3.5h8.5A1.5 1.5 0 0 1 15 5v11.5H6.5A1.5 1.5 0 0 1 5 15z"/><path d="M5 15a1.5 1.5 0 0 0 1.5 1.5"/><path d="M8 7.5h4M8 10.5h4"/>'],
+      ['retos', '<path d="M7 6L3.5 10 7 14"/><path d="M13 6l3.5 4L13 14"/><path d="M11 4.5l-2 11"/>'],
+      ['ejecuta', '<rect x="3" y="4" width="14" height="10" rx="1.6"/><path d="M7 17h6M10 14v3"/><path d="M8.5 7.5l3 1.5-3 1.5z" fill="currentColor"/>'],
+      ['tutor', '<path d="M10 2.8l1.7 4.4 4.5 1.7-4.5 1.7L10 15l-1.7-4.4L3.8 8.9l4.5-1.7z"/>'],
+    ];
+
+    function iconoSvg(trazos) {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 20 20');
+      svg.setAttribute('width', '22');
+      svg.setAttribute('height', '22');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.5');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = trazos; // constante de este fichero, nunca texto del contenido
+      return svg;
+    }
+
+    /** Portada: lo primero que ve el alumno. Poco texto, una acción clara y el mapa del curso. */
+    function portada() {
+      const capitulos = datos.idiomas[idiomaContenido] ?? [];
+      const el = (etiqueta, clase, texto) => {
+        const nodo = document.createElement(etiqueta);
+        if (clase) nodo.className = clase;
+        if (texto !== undefined) nodo.textContent = texto;
+        return nodo;
+      };
+      const boton = (clase, texto, id) => {
+        const b = el('button', clase, texto);
+        b.type = 'button';
+        b.addEventListener('click', () => abrir(id));
+        return b;
+      };
+      const raiz = el('section', 'portada');
+      raiz.setAttribute('aria-labelledby', 'portada-titulo');
+      const titulo = el('h2', 'portada__titulo', o.t('portada.titulo'));
+      titulo.id = 'portada-titulo';
+      raiz.append(el('p', 'portada__eyebrow', o.t('portada.eyebrow')), titulo, el('div', 'portada__regla'), el('p', 'portada__lead', o.t('portada.lead')));
+
+      if (capitulos.length) {
+        const cta = el('div', 'portada__cta');
+        const siguiente = capitulos.find((c) => !o.progreso?.visitado(c.id));
+        const hay = capitulos.some((c) => o.progreso?.visitado(c.id));
+        if (hay && siguiente) {
+          cta.append(boton('btn-primario', o.t('portada.continuar', { titulo: siguiente.titulo }), siguiente.id), boton('btn-secundario', o.t('portada.desdeElPrincipio'), capitulos[0].id));
+        } else cta.append(boton('btn-primario', o.t('portada.empezar'), capitulos[0].id));
+        raiz.append(cta);
+      }
+
+      const rasgos = el('ul', 'portada__rasgos');
+      for (const [clave, trazos] of RASGOS) {
+        const li = el('li', 'portada__rasgo');
+        const icono = el('span', 'portada__icono');
+        icono.append(iconoSvg(trazos));
+        li.append(icono, el('h3', '', o.t(`portada.rasgo.${clave}.titulo`)), el('p', '', o.t(`portada.rasgo.${clave}.texto`)));
+        rasgos.append(li);
+      }
+      raiz.append(rasgos);
+
+      if (capitulos.length) {
+        raiz.append(el('h3', 'portada__sub', o.t('portada.capitulos')));
+        const lista = el('ol', 'portada__capitulos');
+        capitulos.forEach((c, i) => {
+          const li = el('li');
+          const b = boton('portada__capitulo', '', c.id);
+          const visitado = o.progreso?.visitado(c.id);
+          b.append(el('span', 'portada__num', String(i).padStart(2, '0')), el('span', 'portada__nombre', c.titulo));
+          if (visitado) b.append(el('span', 'portada__marca', o.t('visor.visitado')));
+          li.append(b);
+          lista.append(li);
+        });
+        raiz.append(lista);
+      }
+      return raiz;
+    }
+
+    /** Muestra la portada en lugar de un capítulo. */
+    function abrirPortada() {
+      manifiesto = null;
+      enPortada = true;
+      o.articulo.replaceChildren(portada());
+      pintarIndice(null);
+      o.anuncio.textContent = o.t('portada.abierta');
     }
 
     async function abrir(id) {
@@ -258,6 +353,7 @@
       try {
         const nuevo = JSON.parse(await leerCacheado(`curso/${idiomaContenido}/${id}/manifest.json`));
         manifiesto = nuevo;
+        enPortada = false;
         await pintar();
         o.progreso?.visitar(id);
         pintarIndice(id);
@@ -290,7 +386,8 @@
         console.error('[visor]', error);
       }
       pintarIndice(null);
-      if (capitulos.length) await abrir(capitulos.some((c) => c.id === abierto) ? abierto : capitulos[0].id);
+      if (capitulos.length && o.conPortada && !abierto) abrirPortada();
+      else if (capitulos.length) await abrir(capitulos.some((c) => c.id === abierto) ? abierto : capitulos[0].id);
       else mensaje('visor.sinContenido', 'status');
       return capitulos.length;
     }
@@ -325,7 +422,7 @@
       observadores = [];
     }
 
-    return { cargarIndice, abrir, refrescar, observar, contexto, destruir, actualizarProgreso };
+    return { cargarIndice, abrir, abrirPortada, refrescar, observar, contexto, destruir, actualizarProgreso };
   }
 
   window.DBVVisor = { create, sanitizar, varianteDe };

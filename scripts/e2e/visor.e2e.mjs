@@ -31,6 +31,7 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? '  ok ' : '  FAL
 const h = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraInvoke: JSON.stringify({ exercise_workspace: 'C:/ejercicios' }), width: 1280, height: 800 });
 try {
   await h.sleep(1200);
+  await h.abrirCapitulo();
   const base = await h.eval(`return {
     indice: [...document.querySelectorAll('#indice button')].map((b) => b.textContent),
     actual: document.querySelector('#indice [aria-current="page"]')?.textContent,

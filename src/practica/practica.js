@@ -30,6 +30,16 @@
    * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
    * @param {(clave: string, vars?: object) => string} o.t
    */
+  /** Iconos de los botones (trazo, heredan el color del texto). */
+  const ICONOS = {
+    play: '<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M6 4.2v11.6a.6.6 0 0 0 .9.5l9-5.8a.6.6 0 0 0 0-1L6.9 3.7a.6.6 0 0 0-.9.5z"/></svg>',
+    stop: '<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg>',
+    undo: '<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8a4 4 0 0 1 0 8H8"/><path d="M7 5L4 8l3 3"/></svg>',
+    swap: '<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3"/><path d="M16 13H5l3 3"/></svg>',
+    code: '<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6L3 10l4 4"/><path d="M13 6l4 4-4 4"/></svg>',
+    spark: '<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5l1.7 4.3 4.3 1.7-4.3 1.7L10 14.5l-1.7-4.3L4 8.5l4.3-1.7z"/></svg>',
+  };
+
   function create(o) {
     let editor = null;
     let actual = null; // { id, titulo, inicial, tests }
@@ -58,24 +68,33 @@
 
       const acciones = document.createElement('div');
       acciones.className = 'practica-acciones';
-      const boton = (clave, clase) => {
+      const boton = (clave, clase, icono) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = o.t(clave);
         if (clase) b.className = clase;
+        if (icono) b.insertAdjacentHTML('afterbegin', ICONOS[icono]);
+        const texto = document.createElement('span');
+        texto.textContent = o.t(clave);
+        b.append(texto);
         return b;
       };
-      const ejecutar = boton('practica.ejecutar', 'practica-ejecutar');
-      const detener = boton('practica.detener');
+      const ejecutar = boton('practica.ejecutar', 'practica-ejecutar', 'play');
+      const detener = boton('practica.detener', 'practica-detener', 'stop');
       detener.classList.add('hidden');
-      const reiniciar = boton('practica.reiniciar');
-      const cambiar = boton('practica.cambiarA', 'practica-cambiar');
-      acciones.append(ejecutar, detener, reiniciar, cambiar);
+      const reiniciar = boton('practica.reiniciar', '', 'undo');
+      const cambiar = boton('practica.cambiarA', 'practica-cambiar', 'swap');
+      const contexto = boton('practica.verContexto', 'practica-contexto-btn', 'code');
+      contexto.setAttribute('aria-expanded', 'false');
+      acciones.append(ejecutar, detener, reiniciar, contexto, cambiar);
       if (o.pedirAyuda) {
-        const ayuda = boton('practica.pedirAyuda');
+        const ayuda = boton('practica.pedirAyuda', '', 'spark');
         ayuda.addEventListener('click', () => o.pedirAyuda());
         acciones.append(ayuda);
       }
+      const programa = document.createElement('div');
+      programa.className = 'practica-programa hidden';
+      programa.id = 'practica-programa';
+      contexto.setAttribute('aria-controls', programa.id);
 
       const estado = document.createElement('p');
       estado.className = 'practica-estado';
@@ -86,8 +105,15 @@
       consola.setAttribute('aria-label', o.t('practica.consola'));
       consola.tabIndex = 0; // se puede recorrer con el teclado: tiene su propio desplazamiento
 
-      o.panel.replaceChildren(cabecera, donde, host, acciones, estado, consola);
-      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, cambiar, estado, consola };
+      const vacio = document.createElement('p');
+      vacio.className = 'practica-vacio';
+      vacio.textContent = o.t('practica.vacio');
+      const contenido = document.createElement('div');
+      contenido.className = 'practica-contenido';
+      contenido.append(donde, host, acciones, programa, estado, consola);
+      o.panel.replaceChildren(cabecera, vacio, contenido);
+      refs = { titulo, cerrar, donde, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola };
+      contexto.addEventListener('click', () => alternarContexto());
       cerrar.addEventListener('click', cerrarPanel);
       ejecutar.addEventListener('click', lanzar);
       detener.addEventListener('click', parar);
@@ -107,7 +133,7 @@
       refs.ejecutar.disabled = !donde || ejecucion !== 0;
       const otro = (o.alternativas?.() ?? []).find((d) => d !== donde);
       refs.cambiar.classList.toggle('hidden', !otro);
-      if (otro) refs.cambiar.textContent = o.t('practica.cambiarA', { donde: o.t(`practica.donde.${otro}`) });
+      if (otro) refs.cambiar.querySelector('span').textContent = o.t('practica.cambiarA', { donde: o.t(`practica.donde.${otro}`) });
     }
 
     function ocupado(si) {
@@ -115,6 +141,53 @@
       refs.detener.classList.toggle('hidden', !si);
       refs.reiniciar.disabled = si;
       refs.cambiar.disabled = si;
+    }
+
+    /** Lo que se compila de verdad: el código del editor y, si es un ejercicio, los tests que añade el curso. */
+    function partes() {
+      return { tuyo: editor ? editor.obtener() : '', curso: actual?.tests || '' };
+    }
+
+    function componer() {
+      const { tuyo, curso } = partes();
+      return curso ? `${tuyo}\n\n${curso}` : tuyo;
+    }
+
+    /** Pinta el programa completo, separando lo del alumno de lo que añade el curso. */
+    function pintarContexto() {
+      const { tuyo, curso } = partes();
+      const bloque = (clase, titulo, texto) => {
+        const caja = document.createElement('div');
+        caja.className = `practica-programa__parte ${clase}`;
+        const cab = document.createElement('p');
+        cab.className = 'practica-programa__titulo';
+        cab.textContent = titulo;
+        const pre = document.createElement('pre');
+        pre.tabIndex = 0;
+        pre.setAttribute('aria-label', titulo);
+        const code = document.createElement('code');
+        code.textContent = texto.replace(/\s+$/, '');
+        pre.append(code);
+        caja.append(cab, pre);
+        return caja;
+      };
+      const nota = document.createElement('p');
+      nota.className = 'practica-programa__nota';
+      nota.textContent = o.t(curso ? 'practica.contextoTests' : 'practica.contextoTal');
+      const hijos = [nota, bloque('es-tuyo', o.t('practica.contextoTuyo'), tuyo)];
+      if (curso) hijos.push(bloque('es-curso', o.t('practica.contextoCurso'), curso));
+      refs.programa.replaceChildren(...hijos);
+    }
+
+    function alternarContexto(forzar) {
+      let abierto = false;
+      if (refs && actual) {
+        abierto = forzar ?? refs.programa.classList.contains('hidden');
+        if (abierto) pintarContexto();
+        refs.programa.classList.toggle('hidden', !abierto);
+        refs.contexto.setAttribute('aria-expanded', String(abierto));
+      }
+      return abierto;
     }
 
     function escribir(texto) {
@@ -138,8 +211,7 @@
         refs.estado.textContent = o.t('practica.ejecutando');
         let respuesta;
         try {
-          const tests = actual.tests || '';
-          respuesta = await o.ejecutar({ codigo: tests ? `${editor.obtener()}\n\n${tests}` : editor.obtener(), tests: Boolean(tests) });
+          respuesta = await o.ejecutar({ codigo: componer(), tests: Boolean(actual.tests) });
         } catch (error) {
           respuesta = { ok: false, error: String(error?.message ?? error) };
         }
@@ -201,7 +273,8 @@
       if (!refs) montarDom();
       o.panel.classList.remove('hidden');
       refs.titulo.textContent = titulo;
-      o.panel.setAttribute('aria-labelledby', 'practica-titulo');
+      refs.vacio.classList.add('hidden');
+      refs.contenido.classList.remove('hidden');
       if (!actual || actual.id !== id) {
         await parar();
         actual = { id, titulo, inicial: codigo, tests };
@@ -209,14 +282,29 @@
         const empezar = o.codigoGuardado?.(id) ?? codigo;
         escribir('');
         refs.estado.textContent = '';
-        const alCambiar = (texto) => { if (actual === mio && texto !== mio.inicial) o.guardarCodigo?.(mio.id, texto); };
+        const alCambiar = (texto) => {
+          if (actual === mio && texto !== mio.inicial) o.guardarCodigo?.(mio.id, texto);
+          if (actual === mio && !refs.programa.classList.contains('hidden')) pintarContexto();
+        };
         if (editor) editor.poner(empezar);
         else editor = await o.crearEditor(refs.host, { doc: empezar, etiqueta: o.t('practica.etiquetaEditor'), alCambiar: (texto) => alCambiarActual?.(texto) });
         alCambiarActual = alCambiar;
       }
       mostrarDonde();
+      if (!refs.programa.classList.contains('hidden')) pintarContexto();
       editor.enfocar();
       return actual.id;
+    }
+
+    /** Muestra el panel aunque no haya ningún código abierto: entonces explica cómo abrir uno. */
+    function mostrar() {
+      if (!refs) montarDom();
+      if (!actual) {
+        refs.titulo.textContent = o.t('panel.editor');
+        refs.vacio.classList.remove('hidden');
+        refs.contenido.classList.add('hidden');
+      }
+      o.panel.classList.remove('hidden');
     }
 
     /** Lo que sabe el tutor del código abierto (sin solución): el texto del editor y lo que haya en la consola. */
@@ -224,7 +312,7 @@
       return actual && editor ? { id: actual.id, titulo: actual.titulo, codigo: editor.obtener(), consola: refs?.consola.textContent ?? '', tests: Boolean(actual.tests) } : null;
     }
 
-    return { estado, abrir, ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
+    return { estado, abrir, mostrar, alternarContexto, contexto: () => (actual ? componer() : null), visible: () => !o.panel.classList.contains('hidden'), ejecutar: lanzar, detener: parar, reiniciar: reiniciarCodigo, cerrar: cerrarPanel, actualizarDonde: () => refs && mostrarDonde(), codigo: () => editor?.obtener() ?? null };
   }
 
   window.DBVPractica = { create };

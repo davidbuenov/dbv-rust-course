@@ -55,7 +55,7 @@ export function comprobarVersion(bin) {
 /** Elementos del capítulo (`#capitulo`, `#reto`, `#ejercicio`) con la página en que quedan. */
 export function leerElementos(bin, raiz, entrada) {
   const consulta = 'query(<bloque>).map(it => (valor: it.value, pagina: it.location().page()))';
-  const salida = typst(bin, ['eval', consulta, '--in', entrada, '--root', raiz]);
+  const salida = typst(bin, ['eval', consulta, '--in', entrada, '--root', raiz, '--ignore-system-fonts', '--font-path', join(raiz, 'comun', 'fuentes')]);
   let result = salida;
   if (salida.ok) result = ok(JSON.parse(salida.value));
   return result;
@@ -65,7 +65,7 @@ export function leerElementos(bin, raiz, entrada) {
 export function compilarSvg(bin, raiz, entrada, tema, escala) {
   const carpeta = mkdtempSync(join(tmpdir(), 'curso-svg-'));
   const salida = typst(bin, [
-    'compile', entrada, join(carpeta, 'p{p}.svg'), '--root', raiz, '--ignore-system-fonts',
+    'compile', entrada, join(carpeta, 'p{p}.svg'), '--root', raiz, '--ignore-system-fonts', '--font-path', join(raiz, 'comun', 'fuentes'),
     '--input', `tema=${tema}`, '--input', `escala=${escala}`,
   ]);
   let result = salida;
@@ -187,7 +187,7 @@ export function construirCapitulo({ bin, raiz, idioma, carpetaCapitulo, salida }
   const elementos = leerElementos(bin, raiz, entrada);
   let result = elementos;
   if (elementos.ok) {
-    const html = typst(bin, ['compile', entrada, '-', '--root', raiz, '--features', 'html', '--format', 'html']);
+    const html = typst(bin, ['compile', entrada, '-', '--root', raiz, '--features', 'html', '--format', 'html', '--input', 'salida=html']);
     if (!html.ok) result = html;
     else {
       const variantes = {};

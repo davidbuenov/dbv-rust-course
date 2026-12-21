@@ -58,7 +58,7 @@ const t = (clave, vars = {}) => Object.entries(vars).reduce((texto, [k, v]) => t
 let copiado;
 let abierto;
 
-function montar(ficheros = FICHEROS, progreso) {
+function montar(ficheros = FICHEROS, progreso, extra = {}) {
   copiado = [];
   abierto = [];
   document.body.innerHTML = '<nav id="indice"></nav><p id="anuncio"></p><article id="capitulo"></article>';
@@ -75,6 +75,7 @@ function montar(ficheros = FICHEROS, progreso) {
     alCopiar: (texto) => copiado.push(texto),
     alAbrirCodigo: (codigo) => abierto.push(codigo),
     progreso,
+    ...extra,
     t,
   });
 }
@@ -262,5 +263,35 @@ describe('cambio de idioma (REQ-07)', () => {
     idioma = 'fr';
     await visor.cargarIndice();
     expect(visor.contexto()?.id ?? 'ej').toBe('ej'); // no hay contenido en francés: se usa el español
+  });
+});
+
+describe('portada', () => {
+  it('con `conPortada` se arranca en ella, con una acción para empezar y la lista de capítulos', async () => {
+    montar(FICHEROS, undefined, { conPortada: true });
+    await visor.cargarIndice();
+    expect(document.querySelector('.portada__titulo').textContent).toBe('portada.titulo');
+    expect(document.querySelector('#capitulo .bloque')).toBeNull();
+    expect([...document.querySelectorAll('.portada__capitulo')].map((b) => b.textContent)).toEqual(['00Ejemplo', '01Dos']);
+    document.querySelector('.portada__cta .btn-primario').click();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.querySelector('#indice [aria-current="page"]').textContent).toBe('Ejemplo');
+  });
+
+  it('con progreso ofrece continuar por el primer capítulo sin ver', async () => {
+    const visitados = new Set(['ej']);
+    montar(FICHEROS, { visitar: () => {}, visitado: (id) => visitados.has(id), resumen: () => ({ hechos: 0, total: 0 }) }, { conPortada: true });
+    await visor.cargarIndice();
+    const botones = [...document.querySelectorAll('.portada__cta button')].map((b) => b.textContent);
+    expect(botones).toEqual(['portada.continuar', 'portada.desdeElPrincipio']);
+  });
+
+  it('abrirPortada() vuelve a ella desde un capítulo', async () => {
+    montar(FICHEROS, undefined, { conPortada: true });
+    await visor.cargarIndice();
+    await visor.abrir('ej');
+    visor.abrirPortada();
+    expect(document.querySelector('.portada')).not.toBeNull();
+    expect(visor.contexto()).toBeNull();
   });
 });

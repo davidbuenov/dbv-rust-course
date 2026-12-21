@@ -4,7 +4,7 @@
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
 * **Estado actual**: arranque terminado; la app todavía es la demo de la plantilla
 * **Última decisión técnica**: ver `memory.md`
-* **Próximo paso**: aprobar `implementation_plan.md` y empezar la Fase 0 (T01)
+* **Próximo paso**: el autor revisa y completa los borradores de los capítulos 0 a 4 (T22 a T25, con su `#nota-profe`); después, pruebas con Tauri real, MSIX y release con tag de prueba
 
 ## Checklist de Tareas
 
@@ -31,6 +31,9 @@
 - El visor no se ha probado dentro de la ventana real de Tauri (`npm run tauri dev`), solo en Chromium con Tauri simulado.
 - Los workflows de release (Typst, `npm run curso`, `npm run verificar`) no se han ejecutado en GitHub Actions: comprobarlos con un tag de prueba antes de publicar. La CSP está probada en Chromium, no en WebView2/WKWebView/WebKitGTK (en la app real Tauri puede añadir sus propios nonces).
 
+- Interfaz probada en Chromium con Tauri simulado: los paneles usan `:has()` y `overflow: clip` (WebView2, WKWebView 16+ y WebKitGTK 2.40+); comprobarlo en las tres ventanas reales.
+- El zoom del contenido ensancha la página (se desplaza en horizontal si no cabe) y escala las tarjetas con la propiedad `zoom` de CSS; el del editor, el índice y la IA, con `font-size`/`zoom`. Sin comprobar con lector de pantalla.
+- Typst resalta el código con su tema claro también en la variante oscura: los colores de la sintaxis se leen peor ahí.
 - `TAURI_TUTORIAL.md`, las imágenes de `docs/assets/` y la sección propia de `docs/IA.md` e `IA.en.md` describen la plantilla: revisarlos al quitar la demo.
 - `sync-dbv-specs-ops.yml` está sin programar: usa `git subtree` y este repositorio no tiene ese historial. Decidir si se elimina.
 

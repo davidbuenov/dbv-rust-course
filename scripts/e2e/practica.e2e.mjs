@@ -31,6 +31,7 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? '  ok ' : '  FAL
 const h = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraInvoke: JSON.stringify({ exercise_workspace: 'C:/ejercicios' }), width: 1280, height: 800 });
 try {
   await h.sleep(1200);
+  await h.abrirCapitulo();
   const antes = await h.eval(`return { editorCargado: [...document.scripts].some((s) => s.src.includes('vendor/editor.js')), oculto: document.getElementById('practica').classList.contains('hidden') }`);
   ok('el editor no se descarga hasta que se abre un código', !antes.editorCargado && antes.oculto);
 
@@ -108,6 +109,7 @@ const g = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraI
 }), width: 1280, height: 800 });
 try {
   await g.sleep(1200);
+  await g.abrirCapitulo();
   await g.eval(`[...document.querySelectorAll('.bloque-codigos button')].find((b) => /editor/i.test(b.textContent)).click()`);
   await g.sleep(1200);
   const listo = await g.eval(`return { desactivado: document.querySelector('.practica-ejecutar')?.disabled, donde: document.querySelector('.practica-donde')?.textContent }`);
@@ -139,6 +141,7 @@ try {
   await g.eval(`document.querySelector('#practica .cm-content').focus(); document.execCommand('insertText', false, '// mi cambio\\n')`);
   await g.sleep(300);
   await g.reload();
+  await g.abrirCapitulo();
   const tras = await g.eval(`return { resuelto: document.querySelector('.bloque-reto .reto-estado')?.textContent, visitado: document.querySelector('#indice button')?.textContent, resumen: document.querySelector('.visor-progreso')?.textContent }`);
   ok('tras recargar, el reto resuelto y el capítulo visitado se recuerdan', /Resuelto|Solved/.test(tras.resuelto) && /visitado|visited/.test(tras.visitado) && /1 de|1 of/.test(tras.resumen), JSON.stringify(tras));
   await g.eval(`[...document.querySelectorAll('.bloque-ejercicio button')].find((b) => /editor/i.test(b.textContent)).click()`);

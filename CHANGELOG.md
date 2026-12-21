@@ -4,8 +4,21 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+### Añadido
+
+- Borradores de la introducción y de los capítulos 1 a 4 (`curso/es/`): «Primeros pasos», «Un juego de adivinanza», «Conceptos comunes» y «Entender el ownership», con 3 a 5 ejercicios y 5 a 8 retos cada uno, tres diagramas de memoria y de permisos R / W / O en el 4. Todo se comprueba con `rustc`. Pendientes de revisión del autor; sin `#nota-profe` de su mano.
+- Portada del curso (`DBVVisor.abrirPortada`): título, una acción («Empezar» o «Continuar»), cuatro rasgos y el mapa de capítulos con lo visitado. La app arranca en ella; 🏠 en la barra del índice vuelve a ella.
+- Paneles (`src/ui/paneles.js`): índice, contenido, editor e IA se muestran u ocultan desde la cabecera (como P · E · V del editor Typst), se ensanchan arrastrando su separador (o con las flechas; doble clic restablece) y cada uno tiene su propio zoom (− / + / ↔ y Ctrl + rueda). Ancho, zoom y visibilidad se recuerdan. El asistente de IA deja de flotar sobre la ventana y es un panel más.
+- Menús «Herramientas» y «Preferencias» en la cabecera (`src/ui/menus.js`), con teclado completo. Preferencias recoge Temas y colores, dónde se ejecuta el código, «Siempre visible» y «Restablecer paneles y zoom».
+- Editor: botón «Programa completo» (y «Ver el contexto completo del ejemplo» en Herramientas) que enseña lo que se compila de verdad, separando tu código de lo que añade el curso (tests y `main`), y «Copiar el programa completo».
+- `npm run verificar` comprueba también que los bloques de código `ejecutable` de la teoría compilan y terminan bien.
+- Banco e2e `paneles.e2e.mjs` y tests de paneles, menús, portada y programa completo.
+
 ### Cambiado
 
+- Aspecto de la aplicación: cabecera fija (cada panel se desplaza por su cuenta), botones con relieve y un solo botón principal por zona, tarjetas de retos con tipografía de lectura, índice numerado y logo propio.
+- Aspecto de la teoría compilada con Typst: filete de color bajo el título, rótulo «CAPÍTULO N», secciones numeradas «N.1», tipografía Inter para títulos (OFL, `curso/comun/fuentes/`) sobre Libertinus Serif, código con barra de color y etiqueta de lenguaje. La compilación usa solo las fuentes de `curso/comun/fuentes/` y las que lleva Typst, para que salga igual en cualquier equipo.
+- `#diagrama(...)` admite `columnas:` y `vacios:` para rotular de otro modo las dos zonas (variables y permisos, por ejemplo).
 - El comando de Rust de la demo (`get_greeting_name`, `demo_workspace`) se sustituye por `exercise_workspace`, la carpeta de ejercicios del alumno.
 
 ### Añadido

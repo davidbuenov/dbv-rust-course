@@ -17,7 +17,7 @@ Lo que no se ha podido comprobar desde macOS va marcado como **pendiente** y no 
 ## 2. Microsoft Store (MSIX)
 
 **Único canal de Windows** (decisión del autor, 2026-12-22): GitHub Releases no lleva instaladores de Windows y no hay workflow
-que los genere. Tauri no genera MSIX: se empaqueta con `makeappx.exe` del SDK de
+que los genere ni que genere el MSIX. Tauri no genera MSIX: se empaqueta con `makeappx.exe` del SDK de
 Windows (herramienta oficial de Microsoft, sin terceros). **Se genera en local**, con el mismo comando, carpeta y nombres que
 las aplicaciones hermanas (dbv-unreal-ai, dbv-typst-editor):
 
@@ -31,8 +31,7 @@ Compila el curso (`curso:publicacion`: **solo entran los capítulos que no son b
 - `dbv-rust-course_X.Y.Z.0.msixbundle`: **el que se sube** a Partner Center.
 - `dbv-rust-course_X.Y.Z.0_x64.msix`: el que va dentro.
 
-La identidad está en `packaging/msix/identidad.json`. El workflow manual `release-windows-msix.yml` queda solo como alternativa
-(usa las variables `MSIX_*` del repositorio).
+La identidad está en `packaging/msix/identidad.json`.
 **Estado: empaquetado comprobado y app probada con identidad de paquete; el `.msixbundle` firmado, SIN COMPROBAR.** El 2026-12-22, en Windows 11 con el SDK 10.0.26100, la
 0.1.0 se compiló con `npx tauri build --no-bundle`, `npm run msix` preparó la carpeta con una identidad de prueba y
 `makeappx pack` creó el paquete sin errores (manifiesto válido, versión `0.1.0.0`, unos 32 MB). El mismo día se generó
@@ -40,10 +39,8 @@ La identidad está en `packaging/msix/identidad.json`. El workflow manual `relea
 paquete (hace falta firmarlo o subirlo a la Store) ni pasado la certificación.
 
 1. [x] Reservar el nombre en la consola de la Store: «DBV Rust desde Cero» (2026-12-22). Identidad de Partner Center:
-   `MSIX_IDENTITY_NAME=davidbuenov.DBVRustdesdeCero`, `MSIX_PUBLISHER=CN=13EE2A5D-F49E-48C9-8873-941069B15D63`,
-   `MSIX_PUBLISHER_DISPLAY_NAME=davidbuenov`. El `DisplayName` del manifiesto sale de `productName` y coincide con el
+   la de `packaging/msix/identidad.json`. El `DisplayName` del manifiesto sale de `productName` y coincide con el
    nombre reservado (guía §7); identificador de Tauri `com.davidbuenov.dbv-rust-course`.
-   [x] Copiados a las variables del repositorio en GitHub (2026-12-22).
 2. [ ] Iconos: `node scripts/publicar/comprobar-iconos.mjs` (falla si alguno es de un solo color) **y** abrir cada icono
    de `src-tauri/icons/` con los ojos (guía §3). Desde 0.1.0 son la cara de Baby Rust (REQ-41), generados
    con `npx tauri icon src-tauri/icons/fuente/baby-cara.png` (ver [PERSONAJES.md](./PERSONAJES.md)).

@@ -6,7 +6,7 @@ Cambios relevantes de **DBV Rust desde Cero** (hasta la 0.1.0, «Curso de Rust»
 
 ### Eliminado
 
-- Workflow `release-windows.yml`: Windows se distribuye solo por la Microsoft Store; las Releases de GitHub llevan macOS y Linux.
+- Workflows `release-windows.yml` y `release-windows-msix.yml`: el MSIX se genera en local y Windows se distribuye solo por la Microsoft Store; las Releases de GitHub llevan macOS y Linux.
 
 ## [0.1.1] - 2026-12-22
 

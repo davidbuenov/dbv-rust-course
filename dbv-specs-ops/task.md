@@ -14,7 +14,12 @@
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
 - [ ] **Homebrew:** generar el cask con el .dmg real (`npm run cask`) y subirlo a un repositorio `homebrew-<nombre>`.
 - [ ] **Windows:** MSIX, Microsoft Store y la 0.1.0.
-- [ ] **`/spec` de la 0.1.0** (`SPECIFICATIONS.md` §10, REQ-32 a REQ-41 y RNF-06): validado el 2026-12-22; siguiente fase `/plan`. Sin push hasta cerrar la 0.1.0.
+- [ ] **`/spec` de la 0.1.0** (`SPECIFICATIONS.md` §10, REQ-32 a REQ-41 y RNF-06): validado el 2026-12-22.
+- [ ] **`/plan` de la 0.1.0** (`implementation_plan.md`), pendiente de aprobación del autor:
+  - [ ] Ola 1 · Personajes (REQ-39, REQ-41, RNF-06): T40 preparar GLB · T41 empaquetar three · T42 módulo de personajes · T43 bocadillo · T44 preferencias · T45 poses fijas · T46 logo · T47 créditos
+  - [ ] Ola 2 · Práctica: T48 errores pulsables (REQ-32) · T49 clippy (REQ-33) · T50 comparar solución (REQ-34) · T51 repaso y progreso v2 (REQ-36) · T52 exportar/importar (REQ-35) · T53 `proponer_ejercicio` (REQ-37) · T54 tutor Profesor Rust (REQ-42)
+  - [ ] Ola 3 · Bloques: T55 `#comparacion` · T56 pestañas y «Vengo de…» · T57 verificación por lenguaje (REQ-38) · T58 `#dialogo` (REQ-40)
+  - [ ] Ola 4 · Contenido por tandas con revisión del autor: T59 capítulos 0-5 · T60-T64 resto · T65 inglés Sin push hasta cerrar la 0.1.0.
 
 ## 📚 Ciclos cerrados
 *Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/ship`.*

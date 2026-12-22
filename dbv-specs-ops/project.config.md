@@ -8,7 +8,7 @@
 ## Project Identity
 
 - **Name:** dbv-rust-course
-- **Description:** Curso interactivo de Rust en español, como app de escritorio (nombre visible: «Curso de Rust»)
+- **Description:** Curso interactivo de Rust en español, como app de escritorio (nombre en las tiendas: «DBV Rust desde Cero»; dentro de la app: «Rust desde Cero» / «Rust from Scratch»)
 - **Author / Company:** David Bueno Vallejo · https://github.com/davidbuenov
 - **License:** MIT
 - **Languages:** Rust, JavaScript, HTML, CSS

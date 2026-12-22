@@ -6,12 +6,19 @@
 
 ---
 
+## Product name
+
+**DBV Rust desde Cero**: the name reserved in Partner Center and the only one in the package, so the Store shows it in every
+language. Inside the app, in English, it reads "Rust from Scratch".
+
+---
+
 ## Description *
 
 *(required, up to 10,000 characters of plain text)*
 
 ```text
-Rust Course is a complete, free course on the Rust language as a desktop app. You read the theory, solve challenges and exercises against the real compiler output, and Professor Rust and his son Baby Rust keep you company in every topic. The course was written in Spanish; the English version is an AI translation and is labelled as such.
+Rust from Scratch is a complete, free course on the Rust language as a desktop app. You read the theory, solve challenges and exercises against the real compiler output, and Professor Rust and his son Baby Rust keep you company in every topic. The course was written in Spanish; the English version is an AI translation and is labelled as such.
 
 Rust has a reputation for being hard. Often the problem is learning it alone: a book won't tell you when you get something wrong, and an AI chat hands you the whole answer before you've had a chance to think. This course sits in between: it lets you make mistakes, explains the error in the compiler's own words and gives you a hint, not the answer.
 
@@ -109,7 +116,7 @@ connect. The exercise code keeps its original Spanish names. Regenerate them wit
 
 *(up to 50 characters; optional)*
 
-Rust Course
+DBV Rust from Scratch
 
 ### Short description
 
@@ -150,3 +157,56 @@ David Bueno Vallejo
 - **Website:** https://davidbuenov.github.io/dbv-rust-course/en/
 - **Support contact:** https://github.com/davidbuenov/dbv-rust-course/issues
 - **Privacy policy:** https://davidbuenov.github.io/dbv-rust-course/privacy.html
+
+---
+
+## Notes for certification
+
+*(Partner Center: **Submission options → Additional Testing Info → Description**, up to 6,000 characters. Only the
+certification team sees it. Leave the **Credentials** table empty. There is one field for the whole submission: paste this
+English version.)*
+
+```text
+Rust from Scratch (published as "DBV Rust desde Cero") is an interactive course on the Rust programming language: theory, challenges, and exercises that are compiled and tested.
+
+The source code is available at: https://github.com/davidbuenov/dbv-rust-course
+
+NO CREDENTIALS REQUIRED
+No account, sign-in or payment. Every feature is available from the first launch.
+
+RUST DOES NOT NEED TO BE INSTALLED
+- If Rust is not installed, the code in the editor is sent to the official Rust Playground (play.rust-lang.org) only when the user presses "Run", and after asking for permission the first time. This needs an internet connection.
+- If Rust is installed, the app uses it and everything is compiled and run on the computer.
+- Reading the course and solving the "Predict" and "Point out" challenges works offline.
+
+QUICK 2-MINUTE TEST
+1. Launch the app. The language follows the system (English or Spanish) and can be changed in the top bar.
+2. On the home page press "Start the course".
+3. In the chapter list on the left, open "First steps".
+4. Scroll to the exercise "A greeting with formatting" and press "Open in the editor".
+5. In the editor, replace todo!() with: format!("Hola, {nombre}!")
+6. Press "Run". Without Rust, a dialog asks "Send the code to the Rust Playground?": press "Send and run".
+7. The output shows the tests, and the message "Solved! All the tests pass." appears.
+8. Optional: in "Preferences", change where the code runs, the "I come from..." language, or show the two 3D characters animated, still or hidden.
+
+AI IS OPTIONAL AND OFF BY DEFAULT
+- The whole course works without AI. Nothing is contacted until the user connects one from "Preferences" > "Connect an AI...".
+- The user can connect local models (Ollama, LM Studio, llama.cpp), cloud models with their own API key (kept in Windows Credential Manager), or command-line agents they installed and signed in to themselves (Claude Code, Codex, Gemini CLI, Copilot, Antigravity).
+- The app includes a local MCP server for those agents. It uses a named pipe, never a network port, and cannot run code: only the user can, by pressing "Run".
+
+WHY THE APP NEEDS runFullTrust
+It is a Win32 desktop app (Tauri). It starts the Rust compiler installed by the user (rustc and cargo), runs the student's own programs, and starts the AI agent the user chooses. These are the core features of a programming course. Each program runs with a time limit and can be stopped with "Stop".
+
+FILES AND NETWORK
+- Progress and settings stay in the app's data folder. Programs are compiled in temporary folders.
+- If an exercise uses external crates, cargo downloads them from crates.io only after the user accepts a notice.
+- No telemetry, no ads, no tracking.
+```
+
+### Justification for `runFullTrust`
+
+*(Partner Center asks for it separately, under **Submission options**, because it is a restricted capability.)*
+
+```text
+The app is a Rust programming course packaged as a Win32 desktop app (Tauri). It needs runFullTrust to start the Rust compiler installed by the user (rustc and cargo), to run the programs the student writes, each with a time limit, and to start the AI agent the user chooses to connect (optional). Everything starts from a user action.
+```

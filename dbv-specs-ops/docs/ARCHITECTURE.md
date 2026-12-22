@@ -1,4 +1,4 @@
-# 🏗 Arquitectura Técnica: Curso de Rust
+# 🏗 Arquitectura Técnica: DBV Rust desde Cero
 
 > **Fase:** propuesta de `/spec`; se detalla en `/plan`
 > **Estado:** Borrador (depende de las pruebas previas P1 a P4)

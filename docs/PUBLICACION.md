@@ -67,7 +67,10 @@ paquete (hace falta firmarlo o subirlo a la Store) ni pasado la certificación.
 6. [ ] Política de privacidad: escrita en `docs/privacidad.html` y `docs/privacy.html`. Falta **publicarla** (activar GitHub
    Pages en `master`, carpeta `docs/`, tras el push) para que https://davidbuenov.github.io/dbv-rust-course/privacidad.html
    responda, y enlazarla en Propiedades → Información de soporte.
-7. [ ] Si se rechaza, leer la política citada literalmente y repetir la comprobación de iconos (guía §3).
+7. [ ] **Información de pruebas adicional** (*Notes for certification*) y justificación de `runFullTrust`: pegar en **Opciones de
+   envío** los dos textos en inglés del final de [store/ficha.en.md](../store/ficha.en.md). Credenciales, vacías. En cada versión,
+   repasar que los pasos de la prueba sigan siendo ciertos.
+8. [ ] Si se rechaza, leer la política citada literalmente y repetir la comprobación de iconos (guía §3).
 
 ## 3. GitHub Releases, macOS (Homebrew) y Linux
 
@@ -93,7 +96,7 @@ un repositorio propio `homebrew-<nombre>` (un *tap*) con el cask dentro de `Cask
 
 ## 4. Política de privacidad (borrador para la ficha)
 
-**Curso de Rust** no usa cuentas, no tiene telemetría y no envía estadísticas de uso.
+**DBV Rust desde Cero** no usa cuentas, no tiene telemetría y no envía estadísticas de uso.
 
 - **Tu progreso** (capítulos visitados, retos resueltos, tus explicaciones y el último código que escribiste) se guarda
   solo en tu equipo, en el almacenamiento local de la aplicación. Puedes borrarlo entero con «Borrar mi progreso».

@@ -1,4 +1,4 @@
-# 🎨 Sistema de Diseño: Curso de Rust
+# 🎨 Sistema de Diseño: DBV Rust desde Cero
 
 > **Fase:** `/spec` · **Estado:** Borrador · **Última Revisión:** 2026-12-20
 

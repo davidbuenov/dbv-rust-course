@@ -1,8 +1,8 @@
-# 🤖 Using an AI with Curso de Rust
+# 🤖 Using an AI with Rust desde Cero
 
 > 🌐 [Español](./IA.md) · **English** · [← Back to the README](../README.en.md)
 
-The AI assistant in **Curso de Rust** is **optional**. With nothing configured, the application works exactly the same, locally. This guide explains **what you need on your computer** depending on the AI you want to use.
+The AI assistant in **Rust desde Cero** is **optional**. With nothing configured, the application works exactly the same, locally. This guide explains **what you need on your computer** depending on the AI you want to use.
 
 ## The essentials in one table
 
@@ -14,7 +14,7 @@ The AI assistant in **Curso de Rust** is **optional**. With nothing configured, 
 
 > ⚠️ **A subscription is not an API key.** Paying for Claude Pro, ChatGPT Plus or Gemini does not give you an API key (those are bought separately). With a subscription, the route is the **installed agent** (third row).
 
-Everything is set up on the **Connect an AI** screen, which opens from the application's AI button. When it opens, Curso de Rust **detects what you already have** (Ollama, LM Studio and the agents) and marks it with ✓; anything it does not find appears with a **How to install** button. This detection only happens when you open that screen, never when the application starts.
+Everything is set up on the **Connect an AI** screen, which opens from the application's AI button. When it opens, Rust desde Cero **detects what you already have** (Ollama, LM Studio and the agents) and marks it with ✓; anything it does not find appears with a **How to install** button. This detection only happens when you open that screen, never when the application starts.
 
 The screen has three blocks, one per row of the table: **Local AIs (100% Offline)**, **Subscription AIs (CLI Agents)** and **Cloud AIs with API Key**.
 
@@ -166,7 +166,7 @@ To use a provider's model with an **API key**:
 
 ## 3. With your subscription: installed agents
 
-If you pay for **Claude Pro/Max, ChatGPT Plus, Gemini / Google One or GitHub Copilot**, you do not need an API key: Curso de Rust can talk to that service's **command-line agent**, which uses your account. The application **never sees or stores your credentials**: the agent itself does the sign-in. The connection uses the open [ACP (Agent Client Protocol)](https://agentclientprotocol.com).
+If you pay for **Claude Pro/Max, ChatGPT Plus, Gemini / Google One or GitHub Copilot**, you do not need an API key: Rust desde Cero can talk to that service's **command-line agent**, which uses your account. The application **never sees or stores your credentials**: the agent itself does the sign-in. The connection uses the open [ACP (Agent Client Protocol)](https://agentclientprotocol.com).
 
 | Agent | What must be installed | How the application launches it |
 | --- | --- | --- |

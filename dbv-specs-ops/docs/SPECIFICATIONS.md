@@ -1,4 +1,4 @@
-# 📋 Especificaciones: Curso de Rust
+# 📋 Especificaciones: DBV Rust desde Cero
 
 > **Fase:** `/spec` (Especificación)
 > **Estado:** Validado

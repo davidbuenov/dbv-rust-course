@@ -8,7 +8,7 @@
 //
 // Uso: node store/contar.mjs
 // Lee store/ficha.es.md y store/ficha.en.md y comprueba los límites de Partner Center: descripción 10.000, novedades
-// 1.500, hasta 20 características de 200, descripción corta 270 visibles, título corto 50 y pies de captura 200. Sale con
+// 1.500, hasta 20 características de 200, descripción corta 270 visibles, título corto 50, pies de captura 200 y notas para la certificación 6.000. Sale con
 // código 1 si alguno se pasa.
 
 import { readFileSync } from 'node:fs';
@@ -36,10 +36,13 @@ for (const idioma of ['es', 'en']) {
   const s = bloques(md);
   const conTexto = s.filter((b) => b.texto !== null);
   console.log(`Ficha ${idioma}:`);
-  const [descripcion, novedades, corta] = [conTexto[0], conTexto[1], conTexto[conTexto.length - 1]];
+  const [descripcion, novedades] = conTexto;
+  const corta = s.find((b) => /Descripción corta|Short description/.test(b.titulo));
+  const notas = s.find((b) => /Notas para la certificación|Notes for certification/.test(b.titulo));
   comprobar('descripción', largo(descripcion.texto), 10000);
   comprobar('novedades', largo(novedades.texto), 1500);
   comprobar('descripción corta (visible)', largo(corta.texto), 270);
+  comprobar('notas para la certificación', largo(notas.texto), 6000);
   const caracteristicas = s.find((b) => /Características del producto|Product features/.test(b.titulo)).cuerpo.split('\n').filter((l) => /^\d+\. /.test(l)).map((l) => l.replace(/^\d+\. /, ''));
   comprobar('número de características', caracteristicas.length, 20);
   comprobar('característica más larga', Math.max(...caracteristicas.map(largo)), 200);

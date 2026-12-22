@@ -1,4 +1,4 @@
-# Backlog - Curso de Rust
+# Backlog - DBV Rust desde Cero
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
@@ -6,7 +6,7 @@
 * **Última decisión técnica**: ver `memory.md`
 * **v2**: olas A, B y C hechas; ola D (REQ-27, certificados) en pausa. REQ-30 (sandbox real) y REQ-31 (temas nuevos) aplazados.
 * **Nombre**: «DBV Rust desde Cero» en la Store y en `productName`; dentro de la app, «Rust desde Cero» / «Rust from Scratch»
-* **Próximo paso**: subir a la Store el paquete local de las 23:11 y enviarlo; página en davidbuenov.com
+* **Próximo paso**: subir a la Store el paquete local de las 23:29 y enviarlo; página en davidbuenov.com
 
 ## Checklist de Tareas
 
@@ -49,6 +49,6 @@
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
 > **Last update / Última actualización:** 2026-12-22 (Windows): P2 superada (la app registrada como paquete compila con `rustc`); corregida la letra gigante del contenido con zoom reducido o panel estrecho
-> **Exact point / Punto exacto:** `src-tauri/target/msix/dbv-rust-course_0.1.0.0.msixbundle` de las 23:11 lleva la corrección de la letra; los anteriores, subidos o no, no la llevan
-> **Pending / Pendiente:** sustituir el paquete en Partner Center, WACK, prueba desde la Store y sin Rust; si la app se cierra a la fuerza (pasó al desinstalarla), el agente de IA y su proceso `dbv-rust-course.exe --mcp` siguen vivos y bloquean el `.exe`; decidir si el empaquetado local va a dbv-tauri-starter (le faltan recursos, sidecars, asociaciones y alias); cambiar «Curso de Rust» por el nombre nuevo en la web de GitHub Pages, README y guía de IA; revisar el contraste de `src/index.html:175`; página en davidbuenov.com
+> **Exact point / Punto exacto:** `src-tauri/target/msix/dbv-rust-course_0.1.0.0.msixbundle` de las 23:29 lleva la corrección de la letra y el nombre nuevo en la guía de IA; es el que se envía
+> **Pending / Pendiente:** sustituir el paquete en Partner Center, WACK, prueba desde la Store y sin Rust; si la app se cierra a la fuerza (pasó al desinstalarla), el agente de IA y su proceso `dbv-rust-course.exe --mcp` siguen vivos y bloquean el `.exe`; decidir si el empaquetado local va a dbv-tauri-starter (le faltan recursos, sidecars, asociaciones y alias); pegar en Opciones de envío las notas para la certificación y la justificación de `runFullTrust` (`store/ficha.en.md`); revisar el contraste de `src/index.html:175`; página en davidbuenov.com
 > **Next step / Próximo paso:** sustituir el paquete en el envío de Partner Center y enviarlo a certificación

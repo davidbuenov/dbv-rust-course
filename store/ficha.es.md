@@ -6,12 +6,18 @@
 
 ---
 
+## Nombre del producto
+
+**DBV Rust desde Cero**, el reservado en Partner Center y el que lleva el paquete. Dentro de la app se lee «Rust desde Cero».
+
+---
+
 ## Descripción *
 
 *(obligatoria, hasta 10.000 caracteres de texto plano)*
 
 ```text
-Curso de Rust es un curso completo y gratuito del lenguaje Rust, como aplicación de escritorio y en español. Lees la teoría, resuelves retos y ejercicios con la salida real del compilador, y el Profesor Rust y su hijo Baby Rust te acompañan en cada tema.
+Rust desde Cero es un curso completo y gratuito del lenguaje Rust, como aplicación de escritorio y en español. Lees la teoría, resuelves retos y ejercicios con la salida real del compilador, y el Profesor Rust y su hijo Baby Rust te acompañan en cada tema.
 
 Rust tiene fama de difícil. Muchas veces el problema es aprenderlo solo: un libro no te avisa cuando te equivocas, y un chat de IA te da la solución entera antes de que hayas pensado. Este curso está en medio: te deja equivocarte, te explica el error con las palabras del propio compilador y te da una pista, no la respuesta.
 
@@ -109,7 +115,7 @@ de la IA conectada. Se regeneran con `npm run capturas`.
 
 *(hasta 50 caracteres; opcional)*
 
-Curso de Rust
+DBV Rust desde Cero
 
 ### Descripción corta
 
@@ -156,3 +162,56 @@ David Bueno Vallejo
 - **Clasificación por edades (IARC):** el cuestionario pregunta por interacción entre usuarios y contenido generado. No hay
   chat entre personas; la IA opcional genera texto que el usuario decide conectar. Responderlo el autor.
 - **Precio:** gratis.
+
+---
+
+## Notas para la certificación
+
+*(En Partner Center: **Opciones de envío → Información de pruebas adicional → Descripción**, hasta 6.000 caracteres. Solo las
+ve el equipo de certificación. La tabla **Credenciales** se deja vacía. Es un campo único para todo el envío: se recomienda
+pegar la versión en inglés de [ficha.en.md](./ficha.en.md); esta es su traducción.)*
+
+```text
+Rust desde Cero (publicada como «DBV Rust desde Cero») es un curso interactivo del lenguaje de programación Rust: teoría, retos y ejercicios que se compilan y se comprueban con tests.
+
+El código fuente está disponible en: https://github.com/davidbuenov/dbv-rust-course
+
+NO HACEN FALTA CREDENCIALES
+Sin cuenta, inicio de sesión ni pagos. Todas las funciones están disponibles desde el primer arranque.
+
+NO HACE FALTA TENER RUST INSTALADO
+- Sin Rust instalado, el código del editor se envía al Playground oficial de Rust (play.rust-lang.org) solo cuando el usuario pulsa «Ejecutar», y después de pedirle permiso la primera vez. Necesita conexión a internet.
+- Con Rust instalado, la app lo usa y todo se compila y se ejecuta en el equipo.
+- Leer el curso y resolver los retos de «Predecir» y «Señalar» funciona sin conexión.
+
+PRUEBA RÁPIDA DE 2 MINUTOS
+1. Abrir la app. El idioma sigue al del sistema (español o inglés) y se cambia en la barra superior.
+2. En la portada, pulsar «Empezar el curso».
+3. En la lista de capítulos de la izquierda, abrir «Primeros pasos».
+4. Bajar hasta el ejercicio «Un saludo con formato» y pulsar «Abrir en el editor».
+5. En el editor, cambiar todo!() por: format!("Hola, {nombre}!")
+6. Pulsar «Ejecutar». Sin Rust, un aviso pregunta «¿Enviar el código al Rust Playground?»: pulsar «Enviar y ejecutar».
+7. La salida muestra los tests y aparece el mensaje «¡Resuelto! Pasan todos los tests.».
+8. Opcional: en «Preferencias», cambiar dónde se ejecuta el código, el lenguaje de «Vengo de…» o mostrar los dos personajes en 3D animados, fijos u ocultos.
+
+LA IA ES OPCIONAL Y VIENE DESACTIVADA
+- Todo el curso funciona sin IA. No se contacta con nadie hasta que el usuario conecta una desde «Preferencias» > «Conectar una IA…».
+- El usuario puede conectar modelos locales (Ollama, LM Studio, llama.cpp), modelos en la nube con su propia clave de API (guardada en el Administrador de credenciales de Windows) o agentes de línea de comandos que ha instalado y en los que ha iniciado sesión por su cuenta (Claude Code, Codex, Gemini CLI, Copilot, Antigravity).
+- La app incluye un servidor MCP local para esos agentes. Usa una tubería con nombre, nunca un puerto de red, y no puede ejecutar código: solo puede el usuario, al pulsar «Ejecutar».
+
+POR QUÉ NECESITA runFullTrust
+Es una app de escritorio Win32 (Tauri). Lanza el compilador de Rust que ha instalado el usuario (rustc y cargo), ejecuta los programas que escribe el alumno y arranca el agente de IA que elija el usuario. Son las funciones centrales de un curso de programación. Cada programa tiene un límite de tiempo y se puede parar con «Detener».
+
+FICHEROS Y RED
+- El progreso y los ajustes se quedan en la carpeta de datos de la app. Los programas se compilan en carpetas temporales.
+- Si un ejercicio usa crates externos, cargo los descarga de crates.io solo después de que el usuario acepte un aviso.
+- Sin telemetría, sin publicidad y sin rastreo.
+```
+
+### Justificación de `runFullTrust`
+
+*(Partner Center la pide aparte, en **Opciones de envío**, porque es una capacidad restringida. También en inglés.)*
+
+```text
+La app es un curso de programación en Rust empaquetado como aplicación de escritorio Win32 (Tauri). Necesita runFullTrust para lanzar el compilador de Rust instalado por el usuario (rustc y cargo), ejecutar los programas que escribe el alumno, cada uno con un límite de tiempo, y arrancar el agente de IA que el usuario decida conectar (opcional). Todo parte de una acción del usuario.
+```

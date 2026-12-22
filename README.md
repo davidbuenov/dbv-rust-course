@@ -1,8 +1,8 @@
-# Curso de Rust
+# DBV Rust desde Cero
 
 **Español** · [English](./README.en.md)
 
-> Curso interactivo de Rust en español, como aplicación de escritorio.
+> Curso interactivo de Rust en español e inglés, como aplicación de escritorio. Dentro de la app se llama «Rust desde Cero».
 
 **Web del proyecto:** [davidbuenov.github.io/dbv-rust-course](https://davidbuenov.github.io/dbv-rust-course/), con capturas de todo lo que hace el tutor.
 
@@ -18,13 +18,16 @@ El curso tiene 28 capítulos (del 0 al 27), en español y en inglés (la traducc
 - **Profesor Rust y Baby Rust**, dos personajes en 3D que reaccionan a lo que haces y charlan en cada tema; **«Vengo de…»**, tu lenguaje al lado de Rust con la salida real; **repaso espaciado** de los retos fallados; errores del compilador que se pulsan y **clippy** al resolver un ejercicio.
 - **Tutor de IA opcional** que da pistas sin regalar la solución (y te explica el código cuando ya funciona), y un **servidor MCP** propio con el que un agente de IA (Claude Code, Gemini…) puede abrir capítulos, mostrar un programa en el editor o comprobarlo con `rustc` y `clippy`, **sin ejecutar nada**: solo el alumno pulsa «Ejecutar». Ver [docs/IA.md](./docs/IA.md).
 
-**Lo que aún no está comprobado:** el autor ha usado la app en Windows con `npm run tauri dev`, pero no instalada desde el paquete MSIX; tampoco la distribución por Homebrew y por la Microsoft Store, el servidor MCP con un agente real, el uso con lector de pantalla y los motores de ventana distintos de Chromium (WKWebView, WebView2, WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
+**Comprobado en Windows 11:** la app registrada como paquete MSIX, con Rust instalado: compila, ejecuta y detiene programas, pasa los tests, conserva el progreso y habla con un agente de IA real (Antigravity) por MCP.
+
+**Lo que aún no está comprobado:** la instalación desde la Microsoft Store y por Homebrew, el paquete en un equipo sin Rust, el uso con lector de pantalla y los motores de ventana de macOS y Linux (WKWebView, WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
 
 El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos (ver «Fuentes» más abajo). El punto de partida está en [analisis.md](./analisis.md).
 
 ## Instalar
 
-- **Windows, macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest).
+- **Windows, macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest). Los de la 0.1.0 todavía llevan el nombre anterior, «Curso de Rust».
+- **Microsoft Store:** en preparación, como «DBV Rust desde Cero».
 - **macOS con Homebrew:**
 
   ```bash
@@ -57,6 +60,7 @@ npm run tauri dev
 | `npm run test:e2e` | Recorrido de la interfaz en Edge o Chromium (necesita Typst 0.15 para construir el capítulo de prueba) |
 | `npm run capturas` | Regenera las capturas de la web y de la Microsoft Store en `docs/screenshots/` (1920×1080, español e inglés; `-- --solo 05` para una, `-- --idioma en` para un idioma). Necesita `npm run curso` antes, Edge o Chromium y Rust con clippy |
 | `npm run tauri build` | Genera los instaladores en `src-tauri/target/release/bundle/` |
+| `npm run tauri:windows:build` | Genera el paquete de la Microsoft Store (`.msixbundle`) en `src-tauri/target/msix/`, con la versión en el nombre. Necesita Windows con su SDK; ver [docs/PUBLICACION.md](./docs/PUBLICACION.md) |
 | `typst compile curso_inicial/curso-rust.typ curso-rust.pdf` | Genera el PDF del prototipo |
 
 ## Estructura
@@ -70,6 +74,7 @@ npm run tauri dev
 | `docs/index.html` | Web del proyecto (GitHub Pages), en español; `docs/en/` en inglés, con su política de privacidad y las capturas |
 | `docs/ACCESIBILIDAD.md` | Qué se ha comprobado de accesibilidad y qué no |
 | `docs/PUBLICACION.md` | Lista de comprobación para publicar en GitHub y en la Microsoft Store |
+| `store/` | Ficha de la Microsoft Store y notas para la certificación, en español e inglés |
 | `dbv-specs-ops/` | Especificaciones, arquitectura, tareas y memoria del proyecto |
 
 ## Fuentes

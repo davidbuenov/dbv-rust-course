@@ -10,6 +10,7 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ### Cambiado
 
+- Ficha de la Store: notas para la certificación (prueba de 2 minutos, sin Rust instalado) y justificación de `runFullTrust`, en español e inglés. El nombre nuevo llega a la ficha, las 20 capturas, la web, la política de privacidad, los README y la guía de IA.
 - **Nuevo nombre: «DBV Rust desde Cero».** Es el nombre reservado en la Microsoft Store y el `productName` de Tauri, así que coincide con el `DisplayName` del MSIX. Dentro de la app se lee «Rust desde Cero» (en inglés, «Rust from Scratch»), también en el título de la portada, que antes decía «Aprende Rust». El identificador no cambia, así que el progreso guardado se conserva.
 
 ### Corregido

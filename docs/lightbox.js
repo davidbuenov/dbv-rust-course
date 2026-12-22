@@ -1,4 +1,4 @@
-// Curso de Rust — Visor de capturas de la web del proyecto (GitHub Pages)
+// DBV Rust desde Cero — Visor de capturas de la web del proyecto (GitHub Pages)
 // Copyright (c) 2026 David Bueno Vallejo · MIT License
 // Abre en grande cualquier captura de la galería o del hero; se cierra con la ×, un clic fuera o Escape, y devuelve
 // el foco a la imagen que lo abrió.

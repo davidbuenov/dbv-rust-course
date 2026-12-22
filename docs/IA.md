@@ -1,8 +1,8 @@
-# 🤖 Usar una IA con Curso de Rust
+# 🤖 Usar una IA con Rust desde Cero
 
 > 🌐 **Español** · [English](./IA.en.md) · [← Volver al README](../README.md)
 
-El asistente de IA de **Curso de Rust** es **opcional**. Sin configurar nada, la aplicación funciona exactamente igual, de forma local. Esta guía explica **qué necesitas tener en tu ordenador** según la IA que quieras usar.
+El asistente de IA de **Rust desde Cero** es **opcional**. Sin configurar nada, la aplicación funciona exactamente igual, de forma local. Esta guía explica **qué necesitas tener en tu ordenador** según la IA que quieras usar.
 
 ## Lo esencial en una tabla
 
@@ -14,7 +14,7 @@ El asistente de IA de **Curso de Rust** es **opcional**. Sin configurar nada, la
 
 > ⚠️ **Una suscripción no es una clave de API.** Pagar Claude Pro, ChatGPT Plus o Gemini no te da una clave de API (se contratan por separado). Con una suscripción, la vía es el **agente instalado** (tercera fila).
 
-Todo se configura en la pantalla **Conectar una IA**, que se abre con el botón de IA de la aplicación. Al abrirla, Curso de Rust **detecta lo que ya tienes** (Ollama, LM Studio y los agentes) y lo marca con ✓; lo que no encuentra aparece con un botón **Cómo instalarlo**. Esta detección solo ocurre al abrir esa pantalla, nunca al arrancar la aplicación.
+Todo se configura en la pantalla **Conectar una IA**, que se abre con el botón de IA de la aplicación. Al abrirla, Rust desde Cero **detecta lo que ya tienes** (Ollama, LM Studio y los agentes) y lo marca con ✓; lo que no encuentra aparece con un botón **Cómo instalarlo**. Esta detección solo ocurre al abrir esa pantalla, nunca al arrancar la aplicación.
 
 La pantalla tiene tres bloques, uno por cada fila de la tabla: **IAs Locales**, **IAs por Suscripción (Agentes CLI)** e **IAs en la nube con clave de API**.
 
@@ -166,7 +166,7 @@ Para usar un modelo de un proveedor con **clave de API**:
 
 ## 3. Con tu suscripción: agentes instalados
 
-Si pagas **Claude Pro/Max, ChatGPT Plus, Gemini / Google One o GitHub Copilot**, no necesitas clave de API: Curso de Rust puede hablar con el **agente de línea de comandos** de ese servicio, que usa tu cuenta. La aplicación **no ve ni guarda tus credenciales**: el inicio de sesión lo hace el propio agente. La conexión usa el protocolo abierto [ACP (Agent Client Protocol)](https://agentclientprotocol.com).
+Si pagas **Claude Pro/Max, ChatGPT Plus, Gemini / Google One o GitHub Copilot**, no necesitas clave de API: Rust desde Cero puede hablar con el **agente de línea de comandos** de ese servicio, que usa tu cuenta. La aplicación **no ve ni guarda tus credenciales**: el inicio de sesión lo hace el propio agente. La conexión usa el protocolo abierto [ACP (Agent Client Protocol)](https://agentclientprotocol.com).
 
 | Agente | Qué debe estar instalado | Cómo lo lanza la aplicación |
 | --- | --- | --- |

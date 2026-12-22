@@ -53,4 +53,4 @@
 > **Last update / Última actualización:** 2026-12-22 (Windows): ola 1 de la 0.1.0 (personajes, logo, créditos) hecha y en commit local, sin push
 > **Exact point / Punto exacto:** `/build` de la 0.1.0, ola 2 (práctica)
 > **Pending / Pendiente:** olas 2, 3 y 4; push al cerrar la 0.1.0; antes, CI de los tres sistemas, Release, Homebrew
-> **Next step / Próximo paso:** /test y /code-simplify de la 0.1.0; después, revisión del autor de los diálogos y comparaciones
+> **Next step / Próximo paso:** /test y /code-simplify hechos (2026-12-22: 0 Críticos; Importantes en CHANGELOG). Falta: revisión del autor de diálogos y comparaciones, REQ-37 «defectuoso», texto de «Borrar mi progreso», y después /ship (sin push hasta cerrar la 0.1.0).

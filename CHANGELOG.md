@@ -33,6 +33,13 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 - Aviso nuevo de clippy (`needless_borrows_for_generic_args`) en `ai/check.rs`.
 - **Ejercicios con crates en Windows:** `cargo build` fallaba con «linker `link.exe` not found» porque el ejecutor le quitaba las variables con las que rustc encuentra Visual Studio (`ProgramData`, `ProgramFiles(x86)`…). Ahora se le pasan; el programa del alumno sigue sin recibir ninguna.
 - **Typst instalado con winget en Windows:** `npm run curso`, los tests del curso y el banco e2e fallaban con «spawnSync typst ENOENT» porque winget deja Typst como enlace simbólico en `WinGet\Links` y Node no lo lanza al buscarlo en el PATH. Ahora se localiza el ejecutable real (`resolverBinario` en `scripts/curso/construir.mjs`).
+- Revisión de la 0.1.0 (Cumplimiento): REQ-43 estaba mal escrito como elemento de lista en `SPECIFICATIONS.md` y la trazabilidad no lo veía; el test de tono del tutor no llevaba `@spec REQ-42`; una decisión repetía «REQ-37» como si fuera otro requisito.
+
+### Importante (registrado, sin resolver)
+
+- **REQ-37:** si la solución de un ejercicio de la IA no pasa sus tests al ejecutarla, todavía no se marca como «defectuoso» (la spec lo pide).
+- «Borrar mi progreso» borra también la lista de repaso (REQ-36), pero el texto de confirmación no lo dice.
+- Diálogos y comparaciones de los capítulos 00–27: borradores de la IA, compilados y ejecutados con `verificar --comparaciones`, pendientes de la revisión del autor.
 
 ## [0.0.1] - 2026-12-21
 

@@ -307,7 +307,7 @@
       refs.consola.textContent = texto;
       if (!texto) {
         refs.explicacion?.ocultar();
-        ofrecerClippy(false);
+        ofrecerTrasResolver(false);
       }
     }
 
@@ -315,7 +315,7 @@
      * Lo que se ofrece con un ejercicio resuelto: clippy (REQ-33) y comparar con la solución (REQ-34). Borra lo anterior.
      * @spec REQ-33, REQ-34
      */
-    function ofrecerClippy(si) {
+    function ofrecerTrasResolver(si) {
       const conClippy = Boolean(si && o.clippy);
       const conComparar = Boolean(si && o.diferencias && actual?.solucion);
       refs.clippy.classList.toggle('hidden', !(conClippy || conComparar));
@@ -456,7 +456,7 @@
             const resuelto = Boolean(respuesta.value.exito && actual.tests);
             refs.estado.textContent = o.t(resuelto ? 'practica.resuelto' : respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
             if (resuelto) o.alResolver?.(actual.id);
-            ofrecerClippy(resuelto);
+            ofrecerTrasResolver(resuelto);
             o.alEvento?.(eventoDe(respuesta.value, resuelto));
           } else {
             escribir(respuesta.error);
@@ -532,7 +532,7 @@
         if (editor) editor.poner(empezar);
         else editor = await o.crearEditor(refs.host, { doc: empezar, etiqueta: o.t('practica.etiquetaEditor'), alCambiar: (texto) => alCambiarActual?.(texto) });
         alCambiarActual = alCambiar;
-        ofrecerClippy(Boolean(o.yaResuelto?.(id))); // un ejercicio resuelto en otra sesión también se puede revisar
+        ofrecerTrasResolver(Boolean(o.yaResuelto?.(id))); // un ejercicio resuelto en otra sesión también se puede revisar
       }
       mostrarDonde();
       if (!refs.programa.classList.contains('hidden')) pintarContexto();

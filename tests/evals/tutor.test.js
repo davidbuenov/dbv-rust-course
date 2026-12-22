@@ -52,6 +52,7 @@ describe('casos', () => {
 describe('evaluadores', () => {
   const c = caso('mover-e0382');
 
+  // @spec REQ-42
   it('tono (REQ-42): el Profesor Rust no ridiculiza, aunque bromee o cite a Baby Rust', () => {
     expect(sinBurla('No eres torpe: esto le pasa a todo el mundo. Mira qué dice el compilador sobre `x`. Y no hagas caso a mi hijo, que él también falla.').ok).toBe(true);
     expect(sinBurla('Ay, mis tuercas... Fíjate en si `x` puede cambiar.').ok).toBe(true);

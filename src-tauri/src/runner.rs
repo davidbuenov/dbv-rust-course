@@ -670,6 +670,11 @@ static CHECK_LOCK: Mutex<()> = Mutex::new(());
 ///
 /// @spec REQ-29
 pub fn check_code(tools: &Toolchain, code: &str, with_clippy: bool, limits: Limits) -> Result<CheckResult, String> {
+    check_code_with(tools, code, with_clippy, limits, &[])
+}
+
+/// Como [`check_code`], con argumentos extra para el compilador (solo constantes de este fichero, nunca del alumno).
+fn check_code_with(tools: &Toolchain, code: &str, with_clippy: bool, limits: Limits, extra: &[&str]) -> Result<CheckResult, String> {
     if code.len() > MAX_CODE_BYTES {
         return Err(format!("el código es demasiado grande (más de {} KB)", MAX_CODE_BYTES / 1024));
     }
@@ -692,6 +697,7 @@ pub fn check_code(tools: &Toolchain, code: &str, with_clippy: bool, limits: Limi
     if let Some(root) = &sysroot {
         command.arg("--sysroot").arg(root);
     }
+    command.args(extra);
     command.arg(&source).current_dir(&dir);
     let child = piped(check_env(&mut command)).spawn().map_err(|e| format!("no se pudo lanzar la comprobación: {e}"))?;
     let outcome = wait_limited(child, Wait { limit: limits.compile, hard: limits.compile }, limits.output_bytes, &AtomicBool::new(false), &Io::default())?;
@@ -699,6 +705,25 @@ pub fn check_code(tools: &Toolchain, code: &str, with_clippy: bool, limits: Limi
     // La IA no necesita saber dónde está la carpeta temporal del alumno: los diagnósticos hablan de `main.rs`.
     let text = [dir.to_string_lossy().into_owned(), guard.0.to_string_lossy().into_owned()].iter().fold(text, |acc, root| acc.replace(&format!("{root}{}", std::path::MAIN_SEPARATOR), ""));
     Ok(CheckResult { ok: outcome.status == Some(0), tool: if with_clippy { "clippy" } else { "rustc" }, diagnostics: text, timed_out: outcome.timed_out, truncated: outcome.truncated })
+}
+
+/// Comprueba que un programa con sus tests compila en modo test (`--test`, solo metadatos, sin ejecutar nada).
+/// @spec REQ-37
+pub fn check_tests(tools: &Toolchain, code: &str, limits: Limits) -> Result<CheckResult, String> {
+    check_code_with(tools, code, false, limits, &["--test"])
+}
+
+/// Código de un ejercicio listo para clippy: sin `main` (muchos ejercicios son solo funciones) se añade uno vacío al
+/// final, así no cambian los números de línea de los avisos. @spec REQ-33
+pub fn exercise_for_clippy(code: &str) -> String {
+    if code.contains("fn main") { code.to_string() } else { format!("{code}\n\nfn main() {{}}\n") }
+}
+
+/// Sugerencias de clippy para el código de un ejercicio ya resuelto, sin ejecutar nada (misma comprobación aislada
+/// que la herramienta MCP `revisar_con_clippy`). Las funciones sin usar no se avisan: en un ejercicio las usan los
+/// tests, que aquí no se compilan. @spec REQ-33
+pub fn clippy_exercise(tools: &Toolchain, code: &str, limits: Limits) -> Result<CheckResult, String> {
+    check_code_with(tools, &exercise_for_clippy(code), true, limits, &["-A", "dead_code"])
 }
 
 enum Job<'a> {
@@ -842,6 +867,20 @@ pub async fn runner_explain(code: String) -> Result<Option<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let rustc = system_rustc().ok_or_else(|| "no hay rustc en este equipo".to_string())?;
         explain_code(&rustc, &code)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Clippy sobre el código del alumno (REQ-33). Errores fijos para la interfaz: `sin-rust` y `sin-clippy`.
+#[tauri::command]
+pub async fn runner_clippy(code: String) -> Result<CheckResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let tools = locate_toolchain().ok_or_else(|| "sin-rust".to_string())?;
+        if tools.clippy.is_none() {
+            return Err("sin-clippy".to_string());
+        }
+        clippy_exercise(&tools, &code, Limits::default())
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1330,6 +1369,41 @@ mod tests {
         let Some(tools) = locate_toolchain() else { return };
         let error = check_code(&tools, "fn main() { let _ = include_str!(\"/etc/passwd\"); }", false, quick()).unwrap_err();
         assert!(error.contains("include_str!"));
+    }
+
+    #[test]
+    fn check_tests_compiles_code_with_its_tests_without_running_them() {
+        let Some(tools) = locate_toolchain() else { return };
+        let tests = "#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn d() { assert_eq!(doble(2), 4); }\n}\n";
+        let ok = check_tests(&tools, &format!("pub fn doble(x: i32) -> i32 {{ x * 2 }}\n{tests}"), quick()).unwrap();
+        assert!(ok.ok, "{}", ok.diagnostics);
+        // Un test que no compila se detecta (en modo normal, `#[cfg(test)]` lo ocultaría).
+        let bad = check_tests(&tools, &format!("pub fn triple(x: i32) -> i32 {{ x * 3 }}\n{tests}"), quick()).unwrap();
+        assert!(!bad.ok && bad.diagnostics.contains("doble"), "{}", bad.diagnostics);
+        // Un test que falla al ejecutarse compila: comprobar no ejecuta nada.
+        let runs = check_tests(&tools, "#[test]\nfn falla() { panic!(\"no se ejecuta\") }\n", quick()).unwrap();
+        assert!(runs.ok, "{}", runs.diagnostics);
+    }
+
+    #[test]
+    fn an_exercise_without_main_gets_one_at_the_end() {
+        let code = "fn doble(x: i32) -> i32 { x * 2 }";
+        let ready = exercise_for_clippy(code);
+        assert!(ready.starts_with(code) && ready.trim_end().ends_with("fn main() {}"));
+        assert_eq!(exercise_for_clippy("fn main() {}"), "fn main() {}");
+    }
+
+    #[test]
+    fn clippy_suggests_iterators_for_an_index_loop_in_a_solved_exercise() {
+        let Some(tools) = locate_toolchain() else { return };
+        if tools.clippy.is_none() {
+            eprintln!("sin clippy: se omite el test");
+            return;
+        }
+        let code = "pub fn suma(v: &[i32]) -> i32 {\n    let mut s = 0;\n    for i in 0..v.len() {\n        s += v[i];\n    }\n    s\n}\n";
+        let result = clippy_exercise(&tools, code, quick()).unwrap();
+        assert!(result.diagnostics.contains("needless_range_loop"), "{}", result.diagnostics);
+        assert!(!result.diagnostics.contains("never used"), "{}", result.diagnostics);
     }
 
     #[test]

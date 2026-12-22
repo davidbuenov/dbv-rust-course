@@ -20,7 +20,7 @@ use tauri::{AppHandle, Emitter, State};
 
 use crate::mcp::{app_data_dir, server_spec};
 use crate::mcp_bridge::{listen, new_endpoint, read_discovery, remove_discovery, write_discovery, AskFuture, Bridge, Discovery, Hooks};
-use crate::runner::{check_code, locate_toolchain, Limits};
+use crate::runner::{check_code, check_tests, locate_toolchain, Limits, Toolchain};
 
 /// Lo que la aplicación guarda del servidor MCP mientras está abierta.
 pub struct McpState {
@@ -39,6 +39,22 @@ fn ask_window(app: AppHandle, bridge: Arc<Bridge>) -> Box<dyn Fn(String, Value) 
     })
 }
 
+/// Comprueba un ejercicio propuesto (REQ-37): la solución y el código inicial deben compilar con los tests, sin ejecutar
+/// nada. Devuelve `{ok, parte, diagnostics}` con `parte` = `solucion` o `inicial` (la primera que falla) o `null`.
+pub fn check_proposal(tools: &Toolchain, args: &Value) -> Result<Value, String> {
+    let field = |name: &str| args.get(name).and_then(Value::as_str).unwrap_or_default().to_string();
+    let tests = field("tests");
+    let mut answer = json!({ "ok": true, "parte": null, "diagnostics": "" });
+    for part in ["solucion", "inicial"] {
+        let result = check_tests(tools, &format!("{}\n\n{tests}", field(part)), Limits::default())?;
+        if !result.ok {
+            answer = json!({ "ok": false, "parte": part, "diagnostics": result.diagnostics });
+            break;
+        }
+    }
+    Ok(answer)
+}
+
 fn check_in_rust() -> Box<dyn Fn(String, Value) -> AskFuture + Send + Sync> {
     Box::new(|tool, args| {
         Box::pin(async move {
@@ -48,6 +64,9 @@ fn check_in_rust() -> Box<dyn Fn(String, Value) -> AskFuture + Send + Sync> {
                 let Some(tools) = locate_toolchain() else {
                     return Err("No hay Rust instalado en este equipo: no se puede comprobar el código.".to_string());
                 };
+                if tool == "proponer_ejercicio" {
+                    return check_proposal(&tools, &args);
+                }
                 check_code(&tools, &code, with_clippy, Limits::default()).and_then(|result| serde_json::to_value(result).map_err(|e| e.to_string()))
             })
             .await

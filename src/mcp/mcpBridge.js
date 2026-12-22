@@ -18,7 +18,7 @@
 //
 // IIFE y script clásico (NATIVE_DESKTOP_APPS.md §3). Expone `window.DBVMcp`.
 //
-// @spec REQ-29
+// @spec REQ-29, REQ-37
 
 (function () {
   'use strict';
@@ -34,6 +34,7 @@
    * @param {{capitulos: Function, capituloAbierto: Function, abrir: Function, buscarEnCurso: Function, bloquePorId: Function, buscarGlosario: Function}} o.visor
    * @param {{estado: Function, hayCambios: Function, abrir: Function, mostrar: Function, enfocarEjecutar?: Function}} o.practica
    * @param {{instantanea: Function}} o.progreso
+   * @param {{guardar: Function}} [o.ejerciciosIA]  lista propia de los ejercicios que propone la IA (REQ-37)
    * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
    * @param {(id: string) => void} o.mostrarPanel  hace visible un panel (`indice`, `contenido`, `practica`)
    * @param {(texto: string) => void} o.aviso
@@ -121,6 +122,21 @@
         return resultado;
       },
 
+      /**
+       * Rust ya comprobó que la solución y el código inicial compilan con los tests (si no, esta petición no llega).
+       * Se abre con el código inicial; los tests corren solo cuando el alumno pulsa «Ejecutar». @spec REQ-37
+       */
+      async proponer_ejercicio({ titulo, enunciado, inicial, solucion, tests }) {
+        let resultado = { abierto: false, motivo: 'El alumno prefirió conservar su código actual.' };
+        if (await permitirSustituir(o.practica.hayCambios(), titulo)) {
+          const id = o.ejerciciosIA?.guardar({ titulo, enunciado, inicial, solucion, tests }) ?? `ia-ej-${Date.now().toString(36)}`;
+          await o.practica.abrir({ id, titulo, codigo: inicial, tests, solucion, enunciado, origen: 'ia' });
+          o.mostrarPanel('practica');
+          o.aviso(o.t('mcp.ejercicioRecibido', { titulo }));
+          resultado = { abierto: true, id, ejecutado: false, nota: 'Compila con sus tests (comprobado sin ejecutar). Está en el editor del alumno marcado «propuesto por la IA»; los tests solo corren cuando el alumno pulsa «Ejecutar». No cuenta en el progreso del curso.' };
+        }
+        return resultado;
+      },
       mostrar_en_editor: ({ titulo, codigo }) => mostrarCodigo(titulo, codigo, false),
       preparar_ejecucion: ({ titulo, codigo }) => mostrarCodigo(titulo, codigo, true),
 

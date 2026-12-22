@@ -19,7 +19,7 @@
 // Las herramientas de la interfaz (`Kind::Ui`) se contestan preguntando a la ventana (evento `mcp-request` y comando
 // `mcp_reply`); las de comprobación (`Kind::Check`) las resuelve Rust sin pasar por la ventana.
 //
-// @spec REQ-29
+// @spec REQ-29, REQ-37
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -178,6 +178,20 @@ async fn decide(line: &str, bridge: &Arc<Bridge>, hooks: &Hooks) -> String {
     let (wait, pending) = match tool.kind {
         Kind::Ui => (UI_TIMEOUT, (hooks.ask)(tool.name.to_string(), args)),
         Kind::Check => (CHECK_TIMEOUT, (hooks.check)(tool.name.to_string(), args)),
+        // REQ-37: lo que no compila no llega a la ventana; el agente recibe el motivo y los diagnósticos.
+        Kind::CheckThenUi => {
+            let checked = match tokio::time::timeout(CHECK_TIMEOUT, (hooks.check)(tool.name.to_string(), args.clone())).await {
+                Ok(Ok(value)) => value,
+                Ok(Err(message)) => return refuse(&format!("failed: {message}")),
+                Err(_) => return refuse("timeout"),
+            };
+            if checked.get("ok").and_then(Value::as_bool) != Some(true) {
+                let mut answer = checked;
+                answer["abierto"] = Value::Bool(false);
+                return reply(true, "result", answer);
+            }
+            (UI_TIMEOUT, (hooks.ask)(tool.name.to_string(), args))
+        }
     };
     let answer = match tokio::time::timeout(wait, pending).await {
         Ok(Ok(value)) => reply(true, "result", value),
@@ -386,6 +400,30 @@ mod tests {
         assert_eq!(ui["result"], json!({ "via": "ventana", "tool": "abrir_capitulo", "args": { "id": "ownership" } }));
         let check = talk(&bridge(), &hooks(), r#"{"token":"secreto","tool":"compilar","args":{"codigo":"fn main(){}"}}"#).await;
         assert_eq!(check["result"]["via"], "rust");
+    }
+
+    #[tokio::test]
+    async fn a_proposed_exercise_reaches_the_window_only_if_it_compiles() {
+        let line = r#"{"token":"secreto","tool":"proponer_ejercicio","args":{"titulo":"Doble","enunciado":"Escribe doble.","inicial":"fn doble() {}","solucion":"fn doble() {}","tests":"mod tests {}"}}"#;
+        let compiles = Hooks { check: Box::new(|_, _| Box::pin(async { Ok(json!({ "ok": true, "parte": null, "diagnostics": "" })) })), ..hooks() };
+        let opened = talk(&bridge(), &compiles, line).await;
+        assert_eq!(opened["result"]["via"], "ventana");
+        assert_eq!(opened["result"]["args"]["titulo"], "Doble");
+        let window_asked = Arc::new(AtomicBool::new(false));
+        let flag = window_asked.clone();
+        let broken = Hooks {
+            check: Box::new(|_, _| Box::pin(async { Ok(json!({ "ok": false, "parte": "solucion", "diagnostics": "error[E0308]: mismatched types" })) })),
+            ask: Box::new(move |_, _| {
+                flag.store(true, Ordering::SeqCst);
+                Box::pin(async { Ok(json!({})) })
+            }),
+            ..hooks()
+        };
+        let refused = talk(&bridge(), &broken, line).await;
+        assert_eq!(refused["result"]["abierto"], false);
+        assert_eq!(refused["result"]["parte"], "solucion");
+        assert!(refused["result"]["diagnostics"].as_str().unwrap().contains("E0308"));
+        assert!(!window_asked.load(Ordering::SeqCst), "lo que no compila no llega al alumno");
     }
 
     #[tokio::test]

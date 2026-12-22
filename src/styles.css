@@ -576,3 +576,29 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .practica-explicacion__curso { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .practica-explicacion__texto { max-height: 16em; overflow: auto; margin: 0; padding: 8px; white-space: pre-wrap; font-size: 0.85em; background: var(--bg-primary); border-radius: 6px; }
 .practica-explicacion__enlace { margin-top: 8px; }
+
+/* Clippy al resolver (REQ-33) */
+.practica-clippy { margin: 6px 0; }
+.practica-clippy.hidden { display: none; }
+.practica-clippy__resultado { margin-top: 6px; font-size: 0.9em; }
+.practica-clippy__texto { max-height: 14em; overflow: auto; margin: 6px 0 0; padding: 8px; white-space: pre-wrap; font-size: 0.85em; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; }
+
+/* Comparar con la solución (REQ-34): marca con símbolo y texto, no solo color */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.practica-comparar { margin-top: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+.practica-comparar.hidden, .practica-clippy .hidden { display: none; }
+.practica-comparar__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.practica-comparar__cabecera h3 { margin: 0; font-size: 0.95em; }
+.practica-comparar__cuerpo { max-height: 22em; overflow: auto; }
+.comparar { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--font-mono, monospace); font-size: 0.82em; }
+.comparar th { text-align: left; padding: 4px 6px; font-family: var(--font-ui, inherit); color: var(--text-secondary); border-bottom: 1px solid var(--border); }
+.comparar__celda { padding: 0 6px; vertical-align: top; white-space: pre-wrap; word-break: break-word; }
+.comparar__celda code { font: inherit; background: none; }
+.comparar__marca { display: inline-block; width: 1.2em; font-weight: 700; }
+.comparar__quitada { background: color-mix(in srgb, var(--status-error, #cf222e) 16%, transparent); }
+.comparar__puesta { background: color-mix(in srgb, var(--status-success, #1a7f37) 16%, transparent); }
+.comparar__vacia { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--border) 4px 5px); opacity: 0.5; }
+
+/* Ejercicio propuesto por la IA (REQ-37) */
+.practica-enunciado { margin: 4px 0 8px; padding: 8px 10px; white-space: pre-wrap; background: var(--bg-secondary); border-left: 3px solid var(--accent); border-radius: 6px; }
+.practica-enunciado.hidden { display: none; }

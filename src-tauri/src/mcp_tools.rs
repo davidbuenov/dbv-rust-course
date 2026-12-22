@@ -15,7 +15,7 @@
 //   · Ninguna recibe rutas. Los argumentos son identificadores (`[a-z0-9_-]`), texto corto o código con tope de tamaño.
 //   · Lo que no está declarado se descarta: la llamada validada solo lleva los campos de la herramienta.
 //
-// @spec REQ-29
+// @spec REQ-29, REQ-37
 
 use serde_json::{Map, Value};
 
@@ -30,6 +30,8 @@ pub enum Kind {
     Ui,
     /// Rust, sin tocar la interfaz: compila o pasa clippy, sin ejecutar el programa.
     Check,
+    /// Primero Rust lo comprueba (sin ejecutar) y, solo si compila, la interfaz lo abre (REQ-37).
+    CheckThenUi,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +40,8 @@ pub enum Field {
     Id,
     /// Texto corto sin caracteres de control, hasta ese número de caracteres.
     Text(usize),
+    /// Texto de varias líneas (saltos de línea y tabuladores; ningún otro carácter de control), hasta ese número de caracteres.
+    Prose(usize),
     /// Código Rust.
     Code,
 }
@@ -64,6 +68,7 @@ pub const TOOLS: &[Tool] = &[
     Tool { name: "estado_editor", kind: Kind::Ui, fields: &[], description: "Solo lectura: el código que hay en el editor y la salida de la última ejecución." },
     Tool { name: "capitulo_abierto", kind: Kind::Ui, fields: &[], description: "Solo lectura: el capítulo que el alumno tiene abierto." },
     Tool { name: "mi_progreso", kind: Kind::Ui, fields: &[], description: "Solo lectura: capítulos visitados y retos resueltos por el alumno." },
+    Tool { name: "proponer_ejercicio", kind: Kind::CheckThenUi, fields: &[("titulo", Field::Text(120), "Título corto del ejercicio."), ("enunciado", Field::Prose(2000), "Qué tiene que hacer el alumno, en español, en pocas frases."), ("inicial", Field::Code, "Código con el que empieza el alumno (con `todo!()` donde tiene que escribir). Debe compilar junto con los tests."), ("solucion", Field::Code, "Una solución correcta: debe compilar junto con los tests y pasarlos."), ("tests", Field::Code, "Módulo `#[cfg(test)] mod tests { use super::*; ... }` con los tests que comprueban el ejercicio.")], description: "Propone un ejercicio extra al alumno. La app comprueba SIN ejecutar nada que la solución y el código inicial compilan con los tests; si no, devuelve los diagnósticos y el alumno no lo ve. Si compila, lo abre en el editor marcado «propuesto por la IA»: los tests solo corren cuando el alumno pulsa «Ejecutar». No cuenta en el progreso del curso." },
     Tool { name: "compilar", kind: Kind::Check, fields: &[("codigo", Field::Code, "Programa Rust completo.")], description: "Comprueba que un programa compila (tipos y préstamos) SIN ejecutarlo ni generar binario. Devuelve los diagnósticos de rustc. Úsala para verificar un ejemplo antes de enseñarlo." },
     Tool { name: "revisar_con_clippy", kind: Kind::Check, fields: &[("codigo", Field::Code, "Programa Rust completo.")], description: "Pasa clippy sobre un programa SIN ejecutarlo. Devuelve los avisos de estilo y de posibles errores." },
 ];
@@ -79,6 +84,10 @@ fn valid_id(text: &str) -> bool {
 fn valid_text(text: &str, max: usize) -> bool {
     let trimmed = text.trim();
     !trimmed.is_empty() && text.chars().count() <= max && !text.chars().any(char::is_control)
+}
+
+fn valid_prose(text: &str, max: usize) -> bool {
+    !text.trim().is_empty() && text.chars().count() <= max && !text.chars().any(|c| c.is_control() && c != '\n' && c != '\t' && c != '\r')
 }
 
 fn valid_code(text: &str) -> bool {
@@ -104,6 +113,7 @@ pub fn validate(name: &str, args: &Value) -> Result<(&'static Tool, Value), Stri
         let ok = match kind {
             Field::Id => valid_id(text),
             Field::Text(max) => valid_text(text, *max),
+            Field::Prose(max) => valid_prose(text, *max),
             Field::Code => valid_code(text),
         };
         if !ok {
@@ -151,6 +161,16 @@ mod tests {
         assert!(validate("compilar", &json!({ "codigo": "fn main() {}" })).is_ok());
         assert!(validate("compilar", &json!({ "codigo": "x".repeat(MAX_CODE_BYTES + 1) })).is_err());
         assert!(validate("compilar", &json!({ "codigo": "fn main(){}\0" })).is_err());
+    }
+
+    #[test]
+    fn a_proposed_exercise_takes_a_multiline_statement_but_no_other_control_characters() {
+        let call = |enunciado: &str| validate("proponer_ejercicio", &json!({ "titulo": "Doble", "enunciado": enunciado, "inicial": "fn doble(x: i32) -> i32 { todo!() }", "solucion": "fn doble(x: i32) -> i32 { x * 2 }", "tests": "#[cfg(test)] mod tests {}" }));
+        let (tool, clean) = call("Escribe `doble`.\nDevuelve el doble.").unwrap();
+        assert_eq!(tool.kind, Kind::CheckThenUi);
+        assert_eq!(clean.as_object().unwrap().len(), 5);
+        assert!(call("a\u{1b}[31mrojo").is_err());
+        assert!(call(&"x".repeat(2001)).is_err());
     }
 
     #[test]

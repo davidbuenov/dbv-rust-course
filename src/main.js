@@ -21,6 +21,7 @@
   let retos;
   let tutor;
   let progreso;
+  let ejerciciosIA = null; // ejercicios que propone la IA por MCP (REQ-37), aparte del progreso
   let personajes;
   let paneles;
   let themeDialog;
@@ -419,6 +420,7 @@
   // Panel de práctica (src/practica/practica.js). El ejecutor (local o Playground) llega en T10 y T11.
   function setUpPractica() {
     progreso = window.DBVProgreso.create({ alCambiar: () => visor?.actualizarProgreso() });
+    ejerciciosIA = window.DBVEjerciciosIA.create();
     tutor = window.DBVTutor.create({ t, estadoPractica: () => practica?.estado() ?? null });
     ejecutorLocal = window.DBVEjecutores.local({
       invoke,
@@ -433,6 +435,9 @@
       crearEditor: (host, options) => loadEditor().then((editor) => editor.crear(host, options)),
       ejecutar: (peticion) => ejecutorActual().ejecutar(peticion),
       explicarError,
+      clippy: (codigo) => invoke("runner_clippy", { code: codigo }),
+      diferencias: (base, nuevo) => import("./ai/diff.js").then((m) => m.diffRegions(base, nuevo)),
+      yaResuelto: (id) => progreso.resuelto(id),
       abrirCapitulo: (capitulo, reto) => (reto ? visor.abrirReto(capitulo, reto) : visor.abrir(capitulo)),
       abrirEnlace: (url) => openExternal(url),
       detener: () => ejecutorActual().detener(),
@@ -449,8 +454,12 @@
       guardarCodigo: (id, texto) => (texto === null ? progreso.olvidarCodigo(id) : progreso.guardarCodigo(id, texto)),
       pedirAyuda: () => askTutor(t("tutor.pedirPista")),
       alResolver: (id) => {
-        retos?.resuelto(id);
-        celebrarAvance();
+        // Un ejercicio de la IA no cuenta en el progreso del curso: se marca en su propia lista (REQ-37).
+        if (window.DBVEjerciciosIA.esDeIA(id)) ejerciciosIA.marcar(id, "resuelto");
+        else {
+          retos?.resuelto(id);
+          celebrarAvance();
+        }
       },
       alEvento: avisarCurso,
       t,
@@ -510,6 +519,25 @@
         showToast(t("progreso.borrado"), "success");
       }
     });
+  }
+
+  /** «Ejercicios de la IA…»: abre uno de los últimos o borra la lista (no toca el progreso del curso). @spec REQ-37 */
+  async function mostrarEjerciciosIA() {
+    const lista = ejerciciosIA.lista().slice(-5).reverse();
+    const eleccion = await aiConfirm({
+      title: t("ejerciciosIA.titulo"),
+      text: lista.length ? t("ejerciciosIA.texto", { n: ejerciciosIA.lista().length }) : t("ejerciciosIA.vacio"),
+      choices: [
+        { key: "cancel", label: t("guia.cerrar") },
+        ...lista.map((e) => ({ key: e.id, label: `${e.estado === "resuelto" ? "✓ " : ""}${e.titulo}` })),
+        ...(lista.length ? [{ key: "borrar", label: t("ejerciciosIA.borrar"), tone: "danger" }] : []),
+      ],
+    });
+    const elegido = lista.find((e) => e.id === eleccion);
+    if (elegido) {
+      await practica.abrir({ id: elegido.id, titulo: elegido.titulo, codigo: elegido.inicial, tests: elegido.tests, solucion: elegido.solucion, enunciado: elegido.enunciado, origen: "ia" });
+      practica.mostrar();
+    } else if (eleccion === "borrar" && ejerciciosIA.borrar()) showToast(t("ejerciciosIA.borrados"), "success");
   }
 
   /** Preferencias que viajan con el progreso al exportarlo (REQ-35): las de los personajes (y, desde la ola 3, «Vengo de…»). */
@@ -573,6 +601,7 @@
       visor,
       practica,
       progreso,
+      ejerciciosIA,
       confirmar: aiConfirm,
       mostrarPanel: (id) => (id === "practica" ? practica.mostrar() : paneles.mostrar(id, true)),
       aviso: showToast,
@@ -617,6 +646,7 @@
     for (const radio of document.querySelectorAll("[data-personajes]")) radio.addEventListener("click", () => personajes?.cambiarModo(radio.dataset.personajes));
     document.querySelector("#mi-asistente").addEventListener("click", toggleAssistant);
     document.querySelector("#mi-instalar-rust").addEventListener("click", () => mostrarGuiaRust());
+    document.querySelector("#mi-ejercicios-ia").addEventListener("click", () => mostrarEjerciciosIA());
     document.querySelector("#mi-conectar").addEventListener("click", () => loadAi().then((app) => app.openConnect()).catch(() => {}));
     document.querySelector("#mi-contexto").addEventListener("click", () => {
       practica.mostrar();

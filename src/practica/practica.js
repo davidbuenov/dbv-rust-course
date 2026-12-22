@@ -11,7 +11,7 @@
 //
 // IIFE y script clásico (NATIVE_DESKTOP_APPS.md §3). Expone `window.DBVPractica`.
 //
-// @spec REQ-09, REQ-22, RNF-05
+// @spec REQ-09, REQ-22, REQ-32, REQ-33, REQ-34, REQ-37, RNF-05
 
 (function () {
   /**
@@ -28,6 +28,9 @@
    * @param {(id: string, texto: string|null) => void} [o.guardarCodigo]  `null` para olvidarlo
    * @param {() => void} [o.pedirAyuda]  si existe, el panel ofrece «Pedir una pista al tutor»
    * @param {(id: string) => void} [o.alResolver]  se llama cuando pasan los tests de un ejercicio
+   * @param {(base: string, nuevo: string) => Promise<object[]>} [o.diferencias]  zonas de `diffRegions` (src/ai/diff.js): con ellas, un ejercicio resuelto se puede comparar con su solución (REQ-34)
+   * @param {(id: string) => boolean} [o.yaResuelto]  si el ejercicio ya estaba resuelto al abrirlo
+   * @param {(codigo: string) => Promise<{ok: boolean, diagnostics: string}>} [o.clippy]  si existe, al resolver se ofrece revisar el código con clippy (REQ-33); rechaza con `sin-clippy` o `sin-rust`
    * @param {(codigo: string) => Promise<{texto: string|null, sinRust: boolean, curso: object[]}>} [o.explicarError]  si existe, los códigos de error de la consola se pueden pulsar (REQ-32)
    * @param {(capitulo: string, reto: string|null) => void} [o.abrirCapitulo]
    * @param {(url: string) => void} [o.abrirEnlace]
@@ -146,13 +149,46 @@
       avisoIA.className = 'practica-aviso-ia hidden';
       avisoIA.setAttribute('role', 'note');
       avisoIA.textContent = o.t('practica.avisoIA');
+      // Ejercicio propuesto por la IA (REQ-37): su enunciado, encima del editor.
+      const enunciado = document.createElement('p');
+      enunciado.className = 'practica-enunciado hidden';
       // Errores pulsables (REQ-32): el panel de la explicación va justo debajo de la consola.
       const explicacion = o.explicarError && window.DBVErrores
         ? window.DBVErrores.panel({ t: o.t, explicar: o.explicarError, abrirCapitulo: (c, r) => o.abrirCapitulo?.(c, r), abrirEnlace: (url) => o.abrirEnlace?.(url) })
         : null;
-      contenido.append(donde, crates, avisoIA, host, acciones, programa, estado, consola, ...(explicacion ? [explicacion.nodo] : []), entrada);
+      // Clippy al resolver (REQ-33): una oferta opcional, no cambia el «resuelto».
+      const clippy = document.createElement('div');
+      clippy.className = 'practica-clippy hidden';
+      const clippyOferta = boton('practica.clippyOferta', 'btn-secundario');
+      const clippyResultado = document.createElement('div');
+      clippyResultado.className = 'practica-clippy__resultado';
+      clippyResultado.setAttribute('role', 'status');
+      // Comparar con la solución (REQ-34): vista en paralelo, el editor sigue ahí con el código del alumno.
+      const compararBtn = boton('practica.comparar', 'btn-secundario');
+      const comparar = document.createElement('section');
+      comparar.className = 'practica-comparar hidden';
+      comparar.setAttribute('aria-labelledby', 'practica-comparar-titulo');
+      const compararCab = document.createElement('div');
+      compararCab.className = 'practica-comparar__cabecera';
+      const compararTitulo = document.createElement('h3');
+      compararTitulo.id = 'practica-comparar-titulo';
+      compararTitulo.tabIndex = -1;
+      compararTitulo.textContent = o.t('practica.compararTitulo');
+      const volver = boton('practica.volverEditor', '');
+      compararCab.append(compararTitulo, volver);
+      const compararCuerpo = document.createElement('div');
+      compararCuerpo.className = 'practica-comparar__cuerpo';
+      comparar.append(compararCab, compararCuerpo);
+      clippy.append(clippyOferta, compararBtn, clippyResultado, comparar);
+      contenido.append(donde, crates, avisoIA, enunciado, host, acciones, programa, estado, clippy, consola, ...(explicacion ? [explicacion.nodo] : []), entrada);
       o.panel.replaceChildren(cabecera, vacio, contenido);
-      refs = { titulo, cerrar, donde, avisoIA, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates, explicacion };
+      refs = { titulo, cerrar, donde, avisoIA, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates, explicacion, enunciado, clippy, clippyOferta, clippyResultado, compararBtn, comparar, compararTitulo, compararCuerpo };
+      clippyOferta.addEventListener('click', revisarConClippy);
+      compararBtn.addEventListener('click', compararConSolucion);
+      volver.addEventListener('click', () => {
+        comparar.classList.add('hidden');
+        editor?.enfocar();
+      });
       entrada.addEventListener('submit', (e) => {
         e.preventDefault();
         enviarLinea();
@@ -269,7 +305,69 @@
 
     function escribir(texto) {
       refs.consola.textContent = texto;
-      if (!texto) refs.explicacion?.ocultar();
+      if (!texto) {
+        refs.explicacion?.ocultar();
+        ofrecerClippy(false);
+      }
+    }
+
+    /**
+     * Lo que se ofrece con un ejercicio resuelto: clippy (REQ-33) y comparar con la solución (REQ-34). Borra lo anterior.
+     * @spec REQ-33, REQ-34
+     */
+    function ofrecerClippy(si) {
+      const conClippy = Boolean(si && o.clippy);
+      const conComparar = Boolean(si && o.diferencias && actual?.solucion);
+      refs.clippy.classList.toggle('hidden', !(conClippy || conComparar));
+      refs.clippyOferta.classList.toggle('hidden', !conClippy);
+      refs.compararBtn.classList.toggle('hidden', !conComparar);
+      refs.clippyOferta.disabled = false;
+      refs.clippyResultado.replaceChildren();
+      refs.comparar.classList.add('hidden');
+    }
+
+    /** Vista en paralelo del código del alumno y la solución del curso. @spec REQ-34 */
+    async function compararConSolucion() {
+      const mio = actual;
+      let contenido;
+      try {
+        const zonas = await o.diferencias(editor.obtener(), mio.solucion);
+        contenido = window.DBVComparar.hayCambios(zonas)
+          ? window.DBVComparar.pintar(zonas, o.t)
+          : Object.assign(document.createElement('p'), { textContent: o.t('practica.compararIgual') });
+      } catch (error) {
+        contenido = Object.assign(document.createElement('p'), { textContent: o.t('practica.compararNoSePudo', { error: String(error?.message ?? error) }) });
+      }
+      if (actual === mio) {
+        refs.compararCuerpo.replaceChildren(contenido);
+        refs.comparar.classList.remove('hidden');
+        refs.compararTitulo.focus();
+      }
+    }
+
+    /** Pasa clippy al código del alumno (sin los tests ni ejecutar nada) y enseña sus sugerencias. @spec REQ-33 */
+    async function revisarConClippy() {
+      const mio = actual;
+      refs.clippyOferta.disabled = true;
+      refs.clippyResultado.textContent = o.t('practica.clippyRevisando');
+      let partes;
+      try {
+        const r = await o.clippy(editor.obtener());
+        const avisos = /^(warning|error)/m.test(r.diagnostics ?? '');
+        const pre = document.createElement('pre');
+        pre.className = 'practica-clippy__texto';
+        pre.tabIndex = 0;
+        pre.textContent = r.diagnostics;
+        partes = avisos ? [document.createTextNode(o.t('practica.clippyAvisos')), pre] : [document.createTextNode(o.t('practica.clippyLimpio'))];
+      } catch (error) {
+        const motivo = String(error?.message ?? error);
+        const clave = motivo === 'sin-clippy' ? 'practica.clippySin' : motivo === 'sin-rust' ? 'practica.clippySinRust' : null;
+        partes = [document.createTextNode(clave ? o.t(clave) : o.t('practica.clippyNoSePudo', { error: motivo }))];
+      }
+      if (actual === mio) {
+        refs.clippyResultado.replaceChildren(...partes);
+        refs.clippyOferta.disabled = false;
+      }
     }
 
     /** Convierte los `error[Exxxx]` de la consola en botones que abren su explicación. @spec REQ-32 */
@@ -358,6 +456,7 @@
             const resuelto = Boolean(respuesta.value.exito && actual.tests);
             refs.estado.textContent = o.t(resuelto ? 'practica.resuelto' : respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
             if (resuelto) o.alResolver?.(actual.id);
+            ofrecerClippy(resuelto);
             o.alEvento?.(eventoDe(respuesta.value, resuelto));
           } else {
             escribir(respuesta.error);
@@ -405,7 +504,7 @@
     }
 
     /** Abre un código. Si es el mismo que ya estaba, conserva lo que el alumno haya escrito. */
-    async function abrir({ id, titulo, codigo, tests = '', dependencias = [], origen = '' }) {
+    async function abrir({ id, titulo, codigo, tests = '', dependencias = [], origen = '', solucion = '', enunciado = '' }) {
       if (!refs) montarDom();
       o.panel.classList.remove('hidden');
       refs.titulo.textContent = titulo;
@@ -413,8 +512,11 @@
       refs.contenido.classList.remove('hidden');
       if (!actual || actual.id !== id) {
         await parar();
-        actual = { id, titulo, inicial: codigo, tests, dependencias, origenIA: origen === 'ia', avisado: false };
+        actual = { id, titulo, inicial: codigo, tests, dependencias, solucion, origenIA: origen === 'ia', avisado: false };
         refs.avisoIA.classList.toggle('hidden', !actual.origenIA);
+        refs.avisoIA.textContent = o.t(actual.origenIA && tests ? 'practica.avisoEjercicioIA' : 'practica.avisoIA');
+        refs.enunciado.textContent = enunciado;
+        refs.enunciado.classList.toggle('hidden', !enunciado);
         const lista = dependencias.map((d) => `${d.name} ${d.version}`).join(', ');
         refs.crates.textContent = lista ? o.t('practica.usaCrates', { crates: lista }) : '';
         refs.crates.classList.toggle('hidden', !lista);
@@ -430,6 +532,7 @@
         if (editor) editor.poner(empezar);
         else editor = await o.crearEditor(refs.host, { doc: empezar, etiqueta: o.t('practica.etiquetaEditor'), alCambiar: (texto) => alCambiarActual?.(texto) });
         alCambiarActual = alCambiar;
+        ofrecerClippy(Boolean(o.yaResuelto?.(id))); // un ejercicio resuelto en otra sesión también se puede revisar
       }
       mostrarDonde();
       if (!refs.programa.classList.contains('hidden')) pintarContexto();

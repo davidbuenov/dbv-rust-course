@@ -132,9 +132,9 @@ describe('predecir ¿qué imprime? y señalar', () => {
 describe('ejercicio y reto de arreglar', () => {
   const ejercicio = { tipo: 'ejercicio', id: 'e1', titulo: 'Arregla', enunciado: 'Hazlo.', inicial: 'fn f() {}', solucion: 'fn f() { 1 }', tests: 'mod t {}', pistas: ['Pista'] };
 
-  it('«Abrir en el editor» manda el código inicial con sus tests', () => {
+  it('«Abrir en el editor» manda el código inicial con sus tests y la solución', () => {
     clic(montar(ejercicio), 'retos.abrirEjercicio');
-    expect(o.abrirEjercicio).toHaveBeenCalledWith({ id: 'e1', titulo: 'Arregla', codigo: 'fn f() {}', tests: 'mod t {}' });
+    expect(o.abrirEjercicio).toHaveBeenCalledWith({ id: 'e1', titulo: 'Arregla', codigo: 'fn f() {}', tests: 'mod t {}', solucion: 'fn f() { 1 }' }); // la solución, para comparar al resolver (REQ-34)
   });
 
   it('la solución no se enseña sin confirmar y, si se cancela, tampoco', async () => {

@@ -38,7 +38,8 @@ const SERVER_NAME: &str = "dbv-rust-course";
 
 const INSTRUCTIONS: &str = "Herramientas de un curso interactivo de Rust. Actúan sobre la ventana del alumno: abrir capítulos, mostrar \
 programas en su editor y comprobarlos. Ninguna ejecuta código: el alumno pulsa «Ejecutar» después de revisarlo. Antes de mostrar un \
-programa, compruébalo con `compilar`. Si el alumno pide un tema, búscalo con `buscar_en_curso` y ábrelo con `abrir_capitulo`.";
+programa, compruébalo con `compilar`. Si el alumno pide un tema, búscalo con `buscar_en_curso` y ábrelo con `abrir_capitulo`. Si pide \
+más práctica («dame otro ejercicio como este»), usa `proponer_ejercicio`: si no compila, corrige lo que digan los diagnósticos y vuelve a proponerlo.";
 
 /// Carpeta de datos de la aplicación, igual que la de Tauri (`app_data_dir`): aquí no hay ventana que se la pregunte.
 pub fn app_data_dir() -> Option<PathBuf> {
@@ -112,6 +113,20 @@ pub struct ShowRequest {
     pub titulo: String,
     /// Programa Rust completo (hasta 64 KB).
     pub codigo: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct ProposeRequest {
+    /// Título corto del ejercicio (hasta 120 caracteres).
+    pub titulo: String,
+    /// Qué tiene que hacer el alumno, en pocas frases (hasta 2000 caracteres; puede tener saltos de línea).
+    pub enunciado: String,
+    /// Código con el que empieza el alumno, con `todo!()` donde tiene que escribir (hasta 64 KB). Debe compilar con los tests.
+    pub inicial: String,
+    /// Una solución correcta (hasta 64 KB). Debe compilar con los tests y pasarlos.
+    pub solucion: String,
+    /// `#[cfg(test)] mod tests { use super::*; ... }` con los tests del ejercicio (hasta 64 KB).
+    pub tests: String,
 }
 
 /// Cómo se llega a la aplicación: en producción, el canal local; en los tests, un simulacro.
@@ -199,6 +214,11 @@ impl CursoMcp {
     #[tool(description = "Solo lectura: capítulos visitados y retos resueltos por el alumno.")]
     async fn mi_progreso(&self) -> Result<CallToolResult, McpError> {
         self.forward("mi_progreso", Value::Null).await
+    }
+
+    #[tool(description = "Propone un ejercicio extra al alumno. La app comprueba SIN ejecutar nada que la solución y el código inicial compilan con los tests; si no, devuelve los diagnósticos y el alumno no lo ve. Si compila, lo abre en el editor marcado «propuesto por la IA»: los tests solo corren cuando el alumno pulsa «Ejecutar». No cuenta en el progreso del curso.")]
+    async fn proponer_ejercicio(&self, Parameters(request): Parameters<ProposeRequest>) -> Result<CallToolResult, McpError> {
+        self.forward("proponer_ejercicio", json!({ "titulo": request.titulo, "enunciado": request.enunciado, "inicial": request.inicial, "solucion": request.solucion, "tests": request.tests })).await
     }
 
     #[tool(description = "Comprueba que un programa compila (tipos y préstamos) SIN ejecutarlo ni generar binario. Devuelve los diagnósticos de rustc. Úsala para verificar un ejemplo antes de enseñarlo.")]

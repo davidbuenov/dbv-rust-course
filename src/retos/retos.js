@@ -126,7 +126,7 @@
     function conCodigoYSolucion(bloque, tarjeta) {
       const acciones = el('div', 'reto-acciones');
       const abrir = boton('retos.abrirEjercicio', undefined, 'btn-primario');
-      abrir.addEventListener('click', () => o.abrirEjercicio({ id: bloque.id, titulo: bloque.titulo || bloque.enunciado, codigo: bloque.inicial, tests: bloque.tests }));
+      abrir.addEventListener('click', () => o.abrirEjercicio({ id: bloque.id, titulo: bloque.titulo || bloque.enunciado, codigo: bloque.inicial, tests: bloque.tests, solucion: bloque.solucion ?? '' }));
       acciones.append(abrir);
       const ver = boton('retos.verSolucion');
       const solucion = el('div', 'reto-solucion');

@@ -67,6 +67,8 @@ pub fn run() {
             #[cfg(desktop)]
             runner::runner_explain,
             #[cfg(desktop)]
+            runner::runner_clippy,
+            #[cfg(desktop)]
             runner::runner_run,
             #[cfg(desktop)]
             runner::runner_cancel,

@@ -110,6 +110,22 @@ describe('editor', () => {
     expect(confirmar).not.toHaveBeenCalled();
   });
 
+  it('proponer_ejercicio (ya comprobado por Rust) abre el código inicial con sus tests y la solución, sin ejecutar (REQ-37)', async () => {
+    const r = await puente.atender('proponer_ejercicio', { titulo: 'Doble', enunciado: 'Escribe doble.', inicial: 'fn doble() { todo!() }', solucion: 'fn doble() {}', tests: 'mod tests {}' });
+    expect(r).toMatchObject({ abierto: true, ejecutado: false });
+    expect(practica.abrir).toHaveBeenCalledWith(expect.objectContaining({ titulo: 'Doble', codigo: 'fn doble() { todo!() }', tests: 'mod tests {}', solucion: 'fn doble() {}', enunciado: 'Escribe doble.', origen: 'ia' }));
+    expect(practica.abrir.mock.calls[0][0].id).toMatch(/^ia-ej-/);
+    expect(practica.ejecutar).not.toHaveBeenCalled();
+  });
+
+  it('proponer_ejercicio pregunta antes de sustituir el código del alumno', async () => {
+    practica.hayCambios.mockReturnValue(true);
+    confirmar.mockResolvedValue('cancel');
+    const r = await puente.atender('proponer_ejercicio', { titulo: 'Doble', enunciado: 'e', inicial: 'i', solucion: 's', tests: 't' });
+    expect(r.abierto).toBe(false);
+    expect(practica.abrir).not.toHaveBeenCalled();
+  });
+
   it('preparar_ejecucion deja el foco en «Ejecutar» pero sigue sin ejecutar', async () => {
     await puente.atender('preparar_ejecucion', { titulo: 'Primos', codigo: 'fn main() {}' });
     expect(practica.enfocarEjecutar).toHaveBeenCalled();

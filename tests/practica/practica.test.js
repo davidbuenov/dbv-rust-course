@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+new Function('window', 'document', readFileSync(resolve(process.cwd(), 'src/practica/comparar.js'), 'utf8'))(window, document);
 new Function('window', 'document', readFileSync(resolve(process.cwd(), 'src/practica/practica.js'), 'utf8'))(window, document);
 const { create } = window.DBVPractica;
 
@@ -194,6 +195,73 @@ describe('ejercicios con tests', () => {
     expect(ejecutor).toHaveBeenCalledWith({ codigo: 'fn f() {}\n\n#[cfg(test)] mod t {}', tests: true, dependencias: [], alSalida: expect.any(Function) });
     expect(estado()).toBe('Resuelto.');
     expect(alResolver).toHaveBeenCalledWith('e1');
+  });
+
+  describe('clippy al resolver (REQ-33)', () => {
+    const conClippy = (clippy) => create({ panel, alResolver, crearEditor, ejecutar: (p) => ejecutor(p), detener: vi.fn(async () => {}), donde: () => donde, confirmar: async () => eleccion, t, clippy });
+    const oferta = () => document.querySelector('.practica-clippy');
+
+    it('solo se ofrece al resolver y revisa el código del alumno, sin los tests', async () => {
+      const clippy = vi.fn(async () => ({ ok: true, diagnostics: 'warning: the loop variable `i` is only used to index `v`\n  = help: clippy::needless_range_loop' }));
+      const p = conClippy(clippy);
+      await p.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'fn f() {}', tests: '#[cfg(test)] mod t {}' });
+      expect(oferta().classList.contains('hidden')).toBe(true);
+      await p.ejecutar();
+      expect(oferta().classList.contains('hidden')).toBe(false);
+      oferta().querySelector('button').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(clippy).toHaveBeenCalledWith('fn f() {}');
+      expect(oferta().querySelector('pre').textContent).toContain('needless_range_loop');
+      expect(alResolver).toHaveBeenCalledTimes(1);
+    });
+
+    it('sin avisos lo celebra; sin clippy explica cómo instalarlo', async () => {
+      let respuesta = async () => ({ ok: true, diagnostics: '' });
+      const p = conClippy(() => respuesta());
+      await p.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'x', tests: 't' });
+      await p.ejecutar();
+      oferta().querySelector('button').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(oferta().textContent).toContain('practica.clippyLimpio');
+      respuesta = async () => { throw 'sin-clippy'; };
+      oferta().querySelector('button').click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(oferta().textContent).toContain('practica.clippySin');
+    });
+
+    it('con la solución se puede comparar en paralelo y volver al editor sin perder el código (REQ-34)', async () => {
+      const diferencias = vi.fn(async () => [{ type: 'change', id: 0, removed: ['mío'], added: ['suyo'], baseStart: 0 }]);
+      const p = create({ panel, alResolver, crearEditor, ejecutar: (q) => ejecutor(q), detener: vi.fn(async () => {}), donde: () => donde, confirmar: async () => eleccion, t, diferencias });
+      await p.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'mío', tests: 't', solucion: 'suyo' });
+      await p.ejecutar();
+      const boton = [...document.querySelectorAll('.practica-clippy button')].find((b) => b.textContent === 'practica.comparar');
+      expect(boton.classList.contains('hidden')).toBe(false);
+      boton.click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(diferencias).toHaveBeenCalledWith('mío', 'suyo');
+      const vista = document.querySelector('.practica-comparar');
+      expect(vista.classList.contains('hidden')).toBe(false);
+      expect(vista.querySelector('.comparar__puesta').textContent).toContain('suyo');
+      [...vista.querySelectorAll('button')].find((b) => b.textContent === 'practica.volverEditor').click();
+      expect(vista.classList.contains('hidden')).toBe(true);
+      expect(p.codigo()).toBe('mío');
+    });
+
+    it('un ejercicio ya resuelto ofrece revisarlo al abrirlo; sin solución no se ofrece comparar', async () => {
+      const p = create({ panel, alResolver, crearEditor, ejecutar: (q) => ejecutor(q), detener: vi.fn(async () => {}), donde: () => donde, confirmar: async () => eleccion, t, clippy: vi.fn(), diferencias: vi.fn(), yaResuelto: () => true });
+      await p.abrir({ id: 'e2', titulo: 'Ejercicio', codigo: 'x', tests: 't' });
+      expect(document.querySelector('.practica-clippy').classList.contains('hidden')).toBe(false);
+      const comparar = [...document.querySelectorAll('.practica-clippy button')].find((b) => b.textContent === 'practica.comparar');
+      expect(comparar.classList.contains('hidden')).toBe(true);
+    });
+
+    it('si los tests fallan no se ofrece', async () => {
+      ejecutor = vi.fn(async () => ({ ok: true, value: { exito: false, salida: '', error: 'FAILED', detalle: '' } }));
+      const p = conClippy(vi.fn());
+      await p.abrir({ id: 'e1', titulo: 'Ejercicio', codigo: 'x', tests: 't' });
+      await p.ejecutar();
+      expect(oferta().classList.contains('hidden')).toBe(true);
+    });
   });
 
   it('si los tests fallan no se marca como resuelto', async () => {

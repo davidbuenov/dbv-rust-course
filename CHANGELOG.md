@@ -4,6 +4,10 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+### Corregido
+
+- `verificar-curso` fallaba en Linux: los tests de `resolverBinario` (Typst instalado con winget) buscaban `typst.EXE` porque `PATHEXT` viene en mayúsculas, y el disco de Linux sí las distingue. Ahora se prueba también la extensión en minúsculas.
+
 ## [0.1.0] - 2026-12-22
 
 El curso con tutor: el Profesor Rust y Baby Rust en cada tema, «Vengo de…» Python, JavaScript/TypeScript, C#, Java o C++, errores del compilador que se pulsan, clippy y comparar con la solución, repaso espaciado y ejercicios extra de la IA comprobados con `rustc`. Primera versión preparada para la Microsoft Store, con su web y su política de privacidad.

@@ -43,7 +43,8 @@ export function resolverBinario(bin, { plataforma = process.platform, entorno = 
   if (plataforma !== 'win32' || /[\\/]/.test(bin)) return bin;
   const clave = (nombre) => Object.keys(entorno).find((k) => k.toUpperCase() === nombre);
   const carpetas = (entorno[clave('PATH')] ?? '').split(';').filter(Boolean);
-  const extensiones = extname(bin) ? [''] : (entorno[clave('PATHEXT')] ?? '.COM;.EXE').split(';').filter(Boolean);
+  // PATHEXT viene en mayúsculas; se prueba también en minúsculas para no depender de un disco que no las distinga.
+  const extensiones = extname(bin) ? [''] : (entorno[clave('PATHEXT')] ?? '.COM;.EXE').split(';').filter(Boolean).flatMap((e) => [...new Set([e, e.toLowerCase()])]);
   for (const carpeta of carpetas) {
     for (const ext of extensiones) {
       const candidato = join(carpeta, bin + ext);

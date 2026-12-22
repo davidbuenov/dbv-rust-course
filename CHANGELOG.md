@@ -4,6 +4,14 @@ Cambios relevantes de **DBV Rust desde Cero** (hasta la 0.1.0, «Curso de Rust»
 
 ## [Sin publicar]
 
+## [0.1.2] - 2026-12-23
+
+Menús de macOS en la barra del sistema. Se publica en GitHub y Homebrew; no se envía a la Microsoft Store (en Windows no cambia nada). Sin instalador de Windows.
+
+### Corregido
+
+- **macOS:** «Herramientas» y «Preferencias» estaban dentro de la ventana. Ahora van en la barra de menús del sistema, con «Acerca de», «Ajustes… ⌘,» y los menús Edición y Ventana (REQ-44).
+
 ### Eliminado
 
 - Workflows `release-windows.yml` y `release-windows-msix.yml`: el MSIX se genera en local y Windows se distribuye solo por la Microsoft Store; las Releases de GitHub llevan macOS y Linux.

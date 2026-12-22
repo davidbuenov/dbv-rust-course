@@ -685,6 +685,10 @@
     });
     document.querySelector("#pref-temas").addEventListener("click", () => themeDialog.open());
     document.querySelector("#pref-restablecer").addEventListener("click", () => paneles.restablecer());
+
+    // En macOS estos dos menús van en la barra del sistema (REQ-44).
+    const eventos = window.__TAURI__?.event;
+    if (eventos) window.DBVNativeMenu.create({ t, sincronizar: refrescarMenus, invocar: invoke, escuchar: eventos.listen });
   }
 
   async function toggleAlwaysOnTop() {

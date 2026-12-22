@@ -48,6 +48,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
+> **0.1.2 (2026-12-23):** menús de macOS en la barra del sistema (REQ-44). En local, con tests en verde; **sin probar en un Mac** y sin publicar.
 > **Last update / Última actualización:** 2026-12-23 (Windows): publicada la 0.1.1 (macOS y Linux) y actualizado el tap de Homebrew; Windows, solo por la Store (sin workflows ni instaladores de Windows en GitHub)
 > **Exact point / Punto exacto:** el autor envía a la Store `src-tauri/target/msix/dbv-rust-course_0.1.0.0.msixbundle` (23:29 del 22). La 0.1.1 NO se envía
 > **Pending / Pendiente:** resultado de la certificación y enlace de la Store en la web y los README; confirmar la 0.1.1 en un Mac; prueba en Windows sin Rust; si la app se cierra a la fuerza, el agente de IA y su `dbv-rust-course.exe --mcp` siguen vivos; decidir si el empaquetado local va a dbv-tauri-starter (le faltan recursos, sidecars, asociaciones y alias); revisar el contraste de `src/index.html:175`; página en davidbuenov.com

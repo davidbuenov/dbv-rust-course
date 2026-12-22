@@ -1,6 +1,6 @@
 [package]
 name = "dbv-rust-course"
-version = "0.1.1"
+version = "0.1.2"
 description = "Curso interactivo de Rust en español"
 authors = ["David Bueno Vallejo"]
 edition = "2021"
@@ -43,7 +43,13 @@ walkdir = "2.5"
 # Imágenes adjuntas a la conversación: los proveedores y ACP las piden en base64.
 base64 = "0.22"
 
+# Idioma del sistema para los menús «Edición» y «Ventana» de macOS (REQ-44).
+[target.'cfg(target_os = "macos")'.dependencies]
+sys-locale = "0.3"
+
 [dev-dependencies]
+# `macos_menu.rs` se compila también en los tests de las demás plataformas.
+sys-locale = "0.3"
 tempfile = "3"
 # Los tests de la sesión ACP construyen un runtime mínimo.
 tokio = { version = "1", features = ["rt", "macros"] }

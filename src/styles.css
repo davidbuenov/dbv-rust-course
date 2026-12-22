@@ -190,6 +190,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid transparent; bord
 
 /* Menús desplegables (Herramientas, Preferencias). */
 .header-menu { position: relative; }
+/* En macOS, «Herramientas» y «Preferencias» viven en la barra del sistema (src/ui/nativeMenu.js, REQ-44). */
+body.native-menus .topbar .header-menu { display: none; }
 .menu-button { min-height: 30px; padding: 0 10px; font-size: 12.5px; background: transparent; border-color: transparent; box-shadow: none; color: var(--text-primary); }
 .menu-button:hover:not(:disabled), .menu-button[aria-expanded='true'] { background: var(--bg-tertiary); border-color: transparent; box-shadow: none; }
 .header-menu__caret { font-size: 10px; color: var(--text-muted); }

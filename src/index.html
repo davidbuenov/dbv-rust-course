@@ -17,6 +17,7 @@
     <script src="a11y/dialogFocus.js" defer></script>
     <script src="ui/paneles.js" defer></script>
     <script src="ui/menus.js" defer></script>
+    <script src="ui/nativeMenu.js" defer></script>
     <script src="visor/visor.js" defer></script>
     <script src="practica/ejecutores.js" defer></script>
     <script src="practica/guiaRust.js" defer></script>
@@ -58,7 +59,7 @@
             <span data-i18n="menu.herramientas">Herramientas</span><span class="header-menu__caret" aria-hidden="true">▾</span>
           </button>
           <div id="tools-menu" class="floating-panel hidden" role="menu" data-i18n-label="menu.herramientas" aria-label="Herramientas">
-            <button id="mi-asistente" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2.5l1.6 4.1 4.1 1.6-4.1 1.6L10 14l-1.6-4.2L4.3 8.2l4.1-1.6z"/><path d="M15.5 13l.6 1.5 1.4.6-1.4.6-.6 1.5-.6-1.5-1.4-.6 1.4-.6z"/></svg><span data-i18n="menu.asistente">Asistente de IA</span><span class="menu-item__keys">Ctrl+Mayús+I</span></button>
+            <button id="mi-asistente" class="menu-item" type="button" role="menuitem" data-accel="CmdOrCtrl+Shift+I"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2.5l1.6 4.1 4.1 1.6-4.1 1.6L10 14l-1.6-4.2L4.3 8.2l4.1-1.6z"/><path d="M15.5 13l.6 1.5 1.4.6-1.4.6-.6 1.5-.6-1.5-1.4-.6 1.4-.6z"/></svg><span data-i18n="menu.asistente">Asistente de IA</span><span class="menu-item__keys">Ctrl+Mayús+I</span></button>
             <button id="mi-conectar" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 12.5l5-5"/><path d="M8.6 5.6l1-1a3 3 0 0 1 4.2 4.2l-1 1"/><path d="M11.4 14.4l-1 1a3 3 0 0 1-4.2-4.2l1-1"/></svg><span data-i18n="menu.conectar">Conectar una IA…</span></button>
             <div class="menu-separator" role="separator"></div>
             <button id="mi-contexto" class="menu-item" type="button" role="menuitem"><svg class="menu-item__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 6L3.5 10 7 14"/><path d="M13 6l3.5 4L13 14"/><path d="M11 4.5l-2 11"/></svg><span data-i18n="menu.contexto">Ver el contexto completo del ejemplo</span></button>

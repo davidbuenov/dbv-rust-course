@@ -24,6 +24,11 @@ pub mod mcp_tools;
 // Exportar e importar el progreso (REQ-35): el diálogo se abre en Rust, la ventana no recibe permisos de ficheros.
 #[cfg(desktop)]
 pub mod progreso_fichero;
+// Menú en la barra del sistema de macOS (REQ-44): la descripción es multiplataforma; pintarlo, solo en macOS (y en tests).
+#[cfg(desktop)]
+pub mod native_menu;
+#[cfg(any(target_os = "macos", all(desktop, test)))]
+pub mod macos_menu;
 
 use std::path::{Path, PathBuf};
 
@@ -52,12 +57,14 @@ pub fn run() {
 
     #[cfg(desktop)]
     {
-        builder = builder.manage(ai::AiState::default()).manage(ai::acp::AcpState::default()).manage(runner::RunnerState::default());
+        builder = builder.manage(ai::AiState::default()).manage(ai::acp::AcpState::default()).manage(runner::RunnerState::default()).manage(native_menu::NativeMenuState::default());
     }
 
     builder
         .invoke_handler(tauri::generate_handler![
             exercise_workspace,
+            #[cfg(desktop)]
+            native_menu::set_native_menu,
             #[cfg(desktop)]
             progreso_fichero::progreso_exportar,
             #[cfg(desktop)]
@@ -142,6 +149,8 @@ pub fn run() {
             ai::acp::acp_changes,
         ])
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            macos_menu::setup(app)?;
             #[cfg(desktop)]
             {
                 // Un fallo aquí no impide usar el curso: solo deja sin herramientas al agente (REQ-29).

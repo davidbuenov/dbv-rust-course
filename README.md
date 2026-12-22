@@ -8,7 +8,7 @@
 
 ## Estado
 
-**Versión 0.1.1:** nombre nuevo, «DBV Rust desde Cero», y corregida la letra gigante al abrir la IA o reducir el zoom.
+**Versión 0.1.2:** en macOS, los menús «Herramientas» y «Preferencias» van en la barra del sistema. **Versión 0.1.1:** nombre nuevo, «DBV Rust desde Cero», y corregida la letra gigante al abrir la IA o reducir el zoom.
 
 **Versión 0.1.0: el curso con tutor.** Añade el Profesor Rust y Baby Rust, «Vengo de…» (Python, JavaScript/TypeScript, C#, Java y C++), errores del compilador que se pulsan, clippy y comparar con la solución, repaso espaciado y ejercicios extra de la IA comprobados con `rustc`. Es la primera versión preparada para la Microsoft Store; el detalle está en el [CHANGELOG](./CHANGELOG.md).
 

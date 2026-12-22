@@ -13,7 +13,7 @@
 - [x] **`/spec`**, **`/plan`** y **`/build`** de la v1 y la v2 (olas A a C); la demo de la plantilla ya está sustituida.
 - [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): `rustc` dentro de un MSIX en Windows, probado por el autor el 2026-12-22 (app registrada como paquete).
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
-- [x] **Homebrew:** tap `davidbuenov/homebrew-dbv-rust-course` con el cask de la 0.1.0 (2026-12-22). `brew install` probado por el autor en un Mac (0.1.0); cada versión hay que regenerarlo con `npm run cask`.
+- [x] **Homebrew:** tap `davidbuenov/homebrew-dbv-rust-course` con el cask de la 0.1.1 (2026-12-23). `brew install` probado por el autor en un Mac (0.1.0); cada versión hay que regenerarlo con `npm run cask`.
 - [ ] **Revisión del autor** de los diálogos y comparaciones de la 0.1.0 (REQ-40: «la IA escribe borradores… y el autor los revisa y aprueba»).
 - [ ] **Pendientes menores de la 0.1.0:** marcar «defectuoso» un ejercicio de la IA cuya solución no pasa sus tests (REQ-37) y que «Borrar mi progreso» mencione el repaso.
 - [x] **Push y Release de la 0.1.0** (2026-12-22): Release publicado como *Latest*; GitHub Pages activo (`master`, `docs/`). El Release de la 0.0.1 sigue en borrador.
@@ -48,7 +48,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-22 (Windows): P2 superada (la app registrada como paquete compila con `rustc`); corregida la letra gigante del contenido con zoom reducido o panel estrecho
-> **Exact point / Punto exacto:** `src-tauri/target/msix/dbv-rust-course_0.1.0.0.msixbundle` de las 23:29 lleva la corrección de la letra y el nombre nuevo en la guía de IA; es el que se envía
-> **Pending / Pendiente:** sustituir el paquete en Partner Center, WACK, prueba desde la Store y sin Rust; si la app se cierra a la fuerza (pasó al desinstalarla), el agente de IA y su proceso `dbv-rust-course.exe --mcp` siguen vivos y bloquean el `.exe`; decidir si el empaquetado local va a dbv-tauri-starter (le faltan recursos, sidecars, asociaciones y alias); pegar en Opciones de envío las notas para la certificación y la justificación de `runFullTrust` (`store/ficha.en.md`); revisar el contraste de `src/index.html:175`; página en davidbuenov.com
-> **Next step / Próximo paso:** sustituir el paquete en el envío de Partner Center y enviarlo a certificación
+> **Last update / Última actualización:** 2026-12-23 (Windows): publicada la 0.1.1 (macOS y Linux) y actualizado el tap de Homebrew; Windows, solo por la Store (sin workflows ni instaladores de Windows en GitHub)
+> **Exact point / Punto exacto:** el autor envía a la Store `src-tauri/target/msix/dbv-rust-course_0.1.0.0.msixbundle` (23:29 del 22). La 0.1.1 NO se envía
+> **Pending / Pendiente:** resultado de la certificación y enlace de la Store en la web y los README; confirmar la 0.1.1 en un Mac; prueba en Windows sin Rust; si la app se cierra a la fuerza, el agente de IA y su `dbv-rust-course.exe --mcp` siguen vivos; decidir si el empaquetado local va a dbv-tauri-starter (le faltan recursos, sidecars, asociaciones y alias); revisar el contraste de `src/index.html:175`; página en davidbuenov.com
+> **Next step / Próximo paso:** esperar a la Store. No borrar ni cambiar workflows en `master` mientras compila un tag: GitHub rechaza crear la Release («Resource not accessible by integration»)

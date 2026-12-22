@@ -18,12 +18,14 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ### Cambiado
 
+- **Sitio para los personajes al ensanchar la ventana:** el espacio que sobra junto al capítulo va primero a la izquierda, hasta que caben el Profesor Rust y Baby Rust sin tapar el texto, y después a la derecha; con sitio de sobra, el capítulo vuelve a centrarse. Si están ocultos, se centra como antes.
 - **Baby Rust es pícaro y cada uno tiene su bocadillo (REQ-39):** al fallar un reto, el Profesor Rust anima y Baby Rust se ríe y se mete con el alumno («¿Cómo va a ser esa la respuesta?»), en un segundo bocadillo que no choca con el de su padre. Las frases y los gestos están en `src/personajes/guion.js`: por cada reacción y personaje, varias animaciones y muchas frases en español e inglés, sin repetir las últimas. También reaccionan al sacar un reto del repaso.
 - Los personajes se colocan abajo a la izquierda del panel de contenido, no de la ventana: con el índice abierto no tapan la lista de capítulos. Con la ventana estrecha (menos de 760 px, o ampliada al 400 %) se ocultan para no tapar el texto ni salirse por la derecha (WCAG 1.4.10).
 - La CSP admite `blob:` en `connect-src`: el cargador de modelos de three.js lee así las texturas incrustadas en el GLB.
 
 ### Corregido
 
+- El tick de Preferencias › Personajes no se movía al cambiar de modo hasta volver a abrir el menú. Ahora sigue al modo siempre, también cuando se ocultan con la × o los cambia la IA.
 - Aviso nuevo de clippy (`needless_borrows_for_generic_args`) en `ai/check.rs`.
 - **Ejercicios con crates en Windows:** `cargo build` fallaba con «linker `link.exe` not found» porque el ejecutor le quitaba las variables con las que rustc encuentra Visual Studio (`ProgramData`, `ProgramFiles(x86)`…). Ahora se le pasan; el programa del alumno sigue sin recibir ninguna.
 - **Typst instalado con winget en Windows:** `npm run curso`, los tests del curso y el banco e2e fallaban con «spawnSync typst ENOENT» porque winget deja Typst como enlace simbólico en `WinGet\Links` y Node no lo lanza al buscarlo en el PATH. Ahora se localiza el ejecutable real (`resolverBinario` en `scripts/curso/construir.mjs`).

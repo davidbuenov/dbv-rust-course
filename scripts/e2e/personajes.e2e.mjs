@@ -46,6 +46,17 @@ try {
   const sitio = await h.eval(`const caja = document.getElementById('personajes').getBoundingClientRect(); const indice = document.querySelector('.panel[data-panel=indice]').getBoundingClientRect(); const contenido = document.querySelector('.panel[data-panel=contenido]').getBoundingClientRect(); return { caja: Math.round(caja.left), indiceDer: Math.round(indice.right), indiceAncho: Math.round(indice.width), contenido: Math.round(contenido.left) }`);
   ok('con el índice abierto no lo tapan: abajo a la izquierda del panel de contenido', sitio.indiceAncho > 0 && sitio.caja >= sitio.indiceDer && sitio.caja - sitio.contenido >= 0 && sitio.caja - sitio.contenido <= 24, JSON.stringify(sitio));
   if (fotos) await h.screenshot(path.join(fotos, 'personajes-bienvenida.png'));
+  // El hueco va primero a la izquierda hasta que caben los personajes; luego crece la derecha.
+  const reparto = [];
+  for (const ancho of [1100, 1280, 1500, 1900]) {
+    await h.viewport(ancho, 800);
+    await h.sleep(300);
+    reparto.push(await h.eval(`const c = document.querySelector('.capitulo, .portada')?.closest('.capitulo') ?? document.querySelector('.capitulo'); const r = c.getBoundingClientRect(); const p = document.querySelector('.panel[data-panel=contenido] .panel-cuerpo').getBoundingClientRect(); const caja = document.getElementById('personajes').getBoundingClientRect(); return { ancho: innerWidth, izq: Math.round(r.left - p.left), der: Math.round(p.right - r.right), libre: Math.round(r.left - caja.right) }`));
+  }
+  const crece = reparto.every((r, i) => i === 0 || (r.izq >= reparto[i - 1].izq && r.der >= reparto[i - 1].der));
+  const primeroIzq = reparto.every((r) => r.der <= reparto[0].der + 2 || r.libre >= 0);
+  ok('al ensanchar, el texto deja sitio a los personajes antes de crecer por la derecha', crece && primeroIzq, JSON.stringify(reparto));
+  await h.viewport(1280, 800);
 
   await h.abrirCapitulo();
   const bocadillos = `const caja = (b) => { const r = b.getBoundingClientRect(); return { texto: b.textContent, visible: !b.hidden, l: r.left, r: r.right, t: r.top, b: r.bottom }; }; return { rust: caja(document.querySelector('.personajes-bocadillo--rust')), baby: caja(document.querySelector('.personajes-bocadillo--baby')) }`;
@@ -73,6 +84,8 @@ try {
   await h.eval(`[...document.querySelectorAll('[data-personajes]')].find((b) => b.dataset.personajes === 'fijos').click(); return true`);
   await h.sleep(800);
   const fijos = await h.eval(`const imgs = [...document.querySelectorAll('.personajes-fija')]; return { modo: document.querySelector('#personajes').dataset.modo, srcs: imgs.map((i) => i.getAttribute('src')), lienzo: document.querySelector('.personajes-lienzo').hidden, motor: Boolean(window.DBVPersonajes3D) }`);
+  const tick = await h.eval(`return [...document.querySelectorAll('[data-personajes]')].map((b) => b.dataset.personajes + ':' + b.getAttribute('aria-checked')).join(' ')`);
+  ok('el tick del menú sigue al modo sin volver a abrirlo', tick.includes('fijos:true') && !tick.includes('ocultos:true'), tick);
   ok('«Quietos» desde Preferencias: imágenes fijas, sin lienzo ni three.js', fijos.modo === 'fijos' && fijos.lienzo && !fijos.motor && fijos.srcs.every((s) => /poses\/(rust|baby)-bienvenida\.webp$/.test(s)), JSON.stringify(fijos));
   const errs = h.errors().filter((e) => !/poses\//.test(e));
   ok('sin excepciones ni console.error', errs.length === 0, JSON.stringify(errs.slice(0, 3)));

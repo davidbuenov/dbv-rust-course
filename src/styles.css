@@ -300,7 +300,15 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 /* ─── Contenido ─────────────────────────────────────────────────────── */
 .contenido { padding: 22px 28px 64px; }
 /* El zoom del contenido ensancha la página (se desplaza en horizontal si hace falta); las tarjetas escalan con `zoom`. */
-.capitulo { display: flex; flex-direction: column; gap: 18px; width: calc(min(100%, 820px) * var(--z)); margin: 0 auto; }
+/* El hueco que sobra va primero a la izquierda, hasta dejar sitio al Profesor Rust y a Baby Rust (abajo a la izquierda),
+   luego a la derecha; con sitio de sobra para los dos lados, centrada. (REQ-39) */
+.capitulo {
+  --ancho-capitulo: calc(min(100%, 820px) * var(--z));
+  --reserva-personajes: 206px; /* escena de 210 px a 12 px del borde, más un respiro, menos el relleno de .contenido */
+  display: flex; flex-direction: column; gap: 18px; width: var(--ancho-capitulo);
+  margin: 0 auto 0 max(0px, (100% - var(--ancho-capitulo)) / 2, min(100% - var(--ancho-capitulo), var(--reserva-personajes)));
+}
+body:has(#personajes[data-modo='ocultos']) .capitulo { --reserva-personajes: 0px; }
 .capitulo > :is(.bloque-reto, .bloque-ejercicio, .bloque-diagrama, .bloque-codigos, .visor-progreso, .visor-mensaje, .portada) { zoom: var(--z); }
 .bloque-svg { overflow-x: auto; }
 .bloque-svg svg { display: block; width: 100%; height: auto; }
@@ -581,7 +589,7 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .portada { position: relative; }
 .portada__mascota { position: absolute; top: 4px; right: 0; width: 180px; height: auto; pointer-events: none; }
 /* Con la ventana estrecha (o ampliada al 400 %) taparían el texto: se ocultan. Los resultados siguen con icono y texto (REQ-13). */
-@media (max-width: 760px) { .portada__mascota, .personajes { display: none; } }
+@media (max-width: 760px) { .portada__mascota, .personajes { display: none; } .capitulo { --reserva-personajes: 0px; } }
 
 /* Errores del compilador que se pueden pulsar (REQ-32) */
 .consola-error { display: inline; min-height: 0; padding: 0 3px; font: inherit; color: var(--accent-text, var(--accent)); background: transparent; border: 0; border-bottom: 1px dashed currentColor; border-radius: 2px; box-shadow: none; cursor: pointer; }

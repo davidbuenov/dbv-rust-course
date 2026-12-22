@@ -636,7 +636,7 @@
     const refrescarMenus = () => {
       const actual = donde();
       for (const radio of document.querySelectorAll("[data-personajes]")) radio.setAttribute("aria-checked", String(radio.dataset.personajes === personajes?.modo()));
-    for (const radio of document.querySelectorAll("[data-ejecutor]")) {
+      for (const radio of document.querySelectorAll("[data-ejecutor]")) {
         radio.setAttribute("aria-checked", String(radio.dataset.ejecutor === actual));
         radio.disabled = radio.dataset.ejecutor === "local" && !ejecutorLocal.disponible();
       }
@@ -645,6 +645,8 @@
       document.querySelector("#mi-copiar-contexto").disabled = !hayCodigo;
     };
     window.DBVMenus.init(document.querySelector(".topbar"), { alAbrir: refrescarMenus });
+    // El modo cambia desde el menú, desde la × de la esquina o desde la IA: el tick siempre al día.
+    document.addEventListener("dbv-personajes-modo", refrescarMenus);
 
     for (const radio of document.querySelectorAll("[data-ejecutor]")) radio.addEventListener("click", () => elegirEjecutor(radio.dataset.ejecutor));
     for (const radio of document.querySelectorAll("[data-personajes]")) radio.addEventListener("click", () => personajes?.cambiarModo(radio.dataset.personajes));

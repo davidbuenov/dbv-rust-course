@@ -10,14 +10,14 @@
 // @spec REQ-02, REQ-03, REQ-05, REQ-07, RNF-03
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { comprobarTerminos, escribirGlosarios, escribirIndice, leerEstados, leerTraducciones, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
+import { comprobarTerminos, escribirGlosarios, escribirIndice, leerEstados, leerTraducciones, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, resolverBinario, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
 
 const ROOT = process.cwd();
-const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
+const hayTypst = /^typst 0\.15\./.test(spawnSync(resolverBinario('typst'), ['--version'], { encoding: 'utf8' }).stdout ?? '');
 let carpeta;
 
 const nuevaRaiz = (nombre) => {
@@ -318,5 +318,33 @@ describe('glosario (REQ-20)', () => {
   it('los identificadores de términos cuentan para la comprobación entre idiomas', () => {
     const en = { ...caps[0], idioma: 'en', terminos: [t('b', 'Zeta', 'uno')] };
     expect(comprobarIdsComunes([caps[0], en]).ok).toBe(false);
+  });
+});
+
+describe('resolverBinario', () => {
+  const conPrograma = () => {
+    const dir = mkdtempSync(join(carpeta, 'bin-'));
+    writeFileSync(join(dir, 'typst.exe'), '');
+    return dir;
+  };
+
+  it('fuera de Windows, o con una ruta, devuelve el nombre tal cual', () => {
+    expect(resolverBinario('typst', { plataforma: 'linux', entorno: { PATH: conPrograma() } })).toBe('typst');
+    expect(resolverBinario('C:\\bin\\typst', { plataforma: 'win32', entorno: {} })).toBe('C:\\bin\\typst');
+  });
+
+  it('en Windows busca en el PATH con PATHEXT, sin distinguir mayúsculas en las claves', () => {
+    const dir = conPrograma();
+    const entorno = { Path: `${join(carpeta, 'no-existe')};${dir}`, PathExt: '.COM;.EXE' };
+    expect(resolverBinario('typst', { plataforma: 'win32', entorno }).toLowerCase()).toBe(realpathSync(join(dir, 'typst.exe')).toLowerCase());
+    expect(resolverBinario('otro', { plataforma: 'win32', entorno })).toBe('otro');
+  });
+
+  it('sigue el enlace simbólico hasta el ejecutable real (winget lo instala así)', ({ skip }) => {
+    const real = conPrograma();
+    const enlaces = mkdtempSync(join(carpeta, 'links-'));
+    try { symlinkSync(join(real, 'typst.exe'), join(enlaces, 'typst.exe'), 'file'); } catch { skip(); }
+    const resuelto = resolverBinario('typst', { plataforma: 'win32', entorno: { PATH: enlaces } });
+    expect(resuelto).toBe(realpathSync(join(real, 'typst.exe')));
   });
 });

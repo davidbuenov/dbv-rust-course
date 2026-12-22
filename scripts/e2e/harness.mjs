@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { resolverBinario } from '../curso/construir.mjs';
 
 const EDGE_CANDIDATES = [
   process.env.EDGE_PATH,
@@ -44,7 +45,7 @@ const CSP = (() => {
 })();
 
 export function appConContenido(root) {
-  const hayTypst = /^typst 0\.15\./.test(spawnSync('typst', ['--version'], { encoding: 'utf8' }).stdout ?? '');
+  const hayTypst = /^typst 0\.15\./.test(spawnSync(resolverBinario('typst'), ['--version'], { encoding: 'utf8' }).stdout ?? '');
   let appDir = null;
   if (hayTypst) {
     const base = mkdtempSync(path.join(tmpdir(), 'dbv-app-'));

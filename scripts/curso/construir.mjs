@@ -21,9 +21,9 @@
 // @spec REQ-02, REQ-03, REQ-04, REQ-07, RNF-03
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const TEMAS = ['claro', 'oscuro'];
@@ -33,9 +33,28 @@ export const VERSION_TYPST = /^typst 0\.15\./;
 const ok = (value) => ({ ok: true, value });
 const err = (error) => ({ ok: false, error });
 
+/**
+ * Localiza en el PATH el ejecutable real de un programa en Windows. Node no lanza los enlaces simbólicos que
+ * encuentra al buscar en el PATH (winget instala Typst así, en `WinGet\Links`): devuelve la ruta real del
+ * primero que exista, o `bin` tal cual si trae ruta, no es Windows o no está en el PATH.
+ */
+export function resolverBinario(bin, { plataforma = process.platform, entorno = process.env } = {}) {
+  if (plataforma !== 'win32' || /[\\/]/.test(bin)) return bin;
+  const clave = (nombre) => Object.keys(entorno).find((k) => k.toUpperCase() === nombre);
+  const carpetas = (entorno[clave('PATH')] ?? '').split(';').filter(Boolean);
+  const extensiones = extname(bin) ? [''] : (entorno[clave('PATHEXT')] ?? '.COM;.EXE').split(';').filter(Boolean);
+  for (const carpeta of carpetas) {
+    for (const ext of extensiones) {
+      const candidato = join(carpeta, bin + ext);
+      if (existsSync(candidato) && statSync(candidato).isFile()) return realpathSync(candidato);
+    }
+  }
+  return bin;
+}
+
 /** Ejecuta Typst sin shell y devuelve su salida estándar. */
 export function typst(bin, args) {
-  const run = spawnSync(bin, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const run = spawnSync(resolverBinario(bin), args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   let result = ok(run.stdout);
   if (run.error) result = err(`no se pudo ejecutar «${bin}»: ${run.error.message}`);
   else if (run.status !== 0) result = err(`typst ${args[0]} falló:\n${run.stderr}`);

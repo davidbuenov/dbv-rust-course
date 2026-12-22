@@ -4,6 +4,10 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+### Corregido
+
+- **Typst instalado con winget en Windows:** `npm run curso`, los tests del curso y el banco e2e fallaban con «spawnSync typst ENOENT» porque winget deja Typst como enlace simbólico en `WinGet\Links` y Node no lo lanza al buscarlo en el PATH. Ahora se localiza el ejecutable real (`resolverBinario` en `scripts/curso/construir.mjs`).
+
 ## [0.0.1] - 2026-12-21
 
 Primera versión publicada: sirve para probar la distribución (GitHub Actions, Homebrew) antes de la 0.1.0, que se preparará desde Windows.

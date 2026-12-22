@@ -21,8 +21,10 @@ Windows (herramienta oficial de Microsoft, sin terceros) desde `.github/workflow
 El flujo es: reservar el nombre → copiar la identidad a tres variables del repositorio (`MSIX_IDENTITY_NAME`,
 `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`) → lanzar el workflow → descargar el `.msix` → subirlo a Partner Center.
 Ese workflow compila el curso con `npm run curso:publicacion`: **solo entran los capítulos que no son borrador** (REQ-19).
-**Estado: SIN COMPROBAR.** El script `npm run msix` y la plantilla se prueban con tests (el manifiesto sale completo y
-sin marcadores), pero nadie ha ejecutado `makeappx`, instalado el paquete ni pasado la certificación.
+**Estado: empaquetado comprobado, instalación SIN COMPROBAR.** El 2026-12-22, en Windows 11 con el SDK 10.0.26100, la
+0.1.0 se compiló con `npx tauri build --no-bundle`, `npm run msix` preparó la carpeta con una identidad de prueba y
+`makeappx pack` creó el paquete sin errores (manifiesto válido, versión `0.1.0.0`, unos 32 MB). Nadie ha instalado el
+paquete (hace falta firmarlo o subirlo a la Store) ni pasado la certificación.
 
 1. [ ] Reservar el nombre en la consola de la Store y copiar la identidad real (nombre del paquete y *publisher ID*) a la
    configuración de empaquetado. El `DisplayName` del manifiesto tiene que coincidir con un nombre reservado
@@ -40,9 +42,13 @@ sin marcadores), pero nadie ha ejecutado `makeappx`, instalado el paquete ni pas
    - Si la Store o el contenedor impiden lanzar `rustc`, esa versión se publica con el Playground como único ejecutor y
      se anota en `memory.md`.
 4. [ ] Pasar el *Windows App Certification Kit* sobre el paquete antes de enviar.
-5. [ ] Ficha de la Store: descripción, capturas, categoría y edad recomendada, **con los límites reales de la Store**
-   (no copiar de otra tienda sin revisar). Lo decide el autor.
-6. [ ] Política de privacidad publicada en una dirección estable (borrador en el §4) y enlazada en la ficha.
+5. [x] Ficha de la Store en [store/ficha.es.md](../store/ficha.es.md) y [store/ficha.en.md](../store/ficha.en.md): descripción,
+   novedades, 20 características, descripción corta, palabras clave y las diez capturas con su pie (`docs/screenshots/`,
+   1920×1080, `npm run capturas`). `node store/contar.mjs` comprueba los límites de Partner Center. **Lo revisa el autor**,
+   igual que la categoría y el cuestionario de edad (IARC), que quedan anotados en la ficha.
+6. [ ] Política de privacidad: escrita en `docs/privacidad.html` y `docs/privacy.html`. Falta **publicarla** (activar GitHub
+   Pages en `master`, carpeta `docs/`, tras el push) para que https://davidbuenov.github.io/dbv-rust-course/privacidad.html
+   responda, y enlazarla en Propiedades → Información de soporte.
 7. [ ] Si se rechaza, leer la política citada literalmente y repetir la comprobación de iconos (guía §3).
 
 ## 3. GitHub Releases, macOS (Homebrew) y Linux

@@ -8,16 +8,17 @@
 
 ## Estado
 
-**Versión 0.0.1: primera versión de pruebas.** Sirve para comprobar la distribución (GitHub Actions, Homebrew) antes de la 0.1.0, que se preparará desde Windows.
+**Versión 0.1.0: el curso con tutor.** Añade el Profesor Rust y Baby Rust, «Vengo de…» (Python, JavaScript/TypeScript, C#, Java y C++), errores del compilador que se pulsan, clippy y comparar con la solución, repaso espaciado y ejercicios extra de la IA comprobados con `rustc`. Es la primera versión preparada para la Microsoft Store; el detalle está en el [CHANGELOG](./CHANGELOG.md).
 
 El curso tiene 28 capítulos (del 0 al 27), en español y en inglés (la traducción al inglés está hecha con IA y se marca como tal), con 199 retos y ejercicios que se comprueban con `rustc`. La aplicación incluye:
 
 - **Teoría visual** en SVG (variantes clara y oscura, con alternativa textual), diagramas de memoria paso a paso y glosario buscable.
 - **Retos** de cuatro tipos (predecir, señalar, arreglar y explicar) y **ejercicios con tests** en un editor con la salida real del compilador; se ejecutan con tu Rust local o, si no lo tienes, en el Playground oficial.
 - **Progreso local** (sin cuentas ni servidor), con barras de temas vistos y desafíos resueltos en la portada.
-- **Tutor de IA opcional** que da pistas sin regalar la solución, y un **servidor MCP** propio con el que un agente de IA (Claude Code, Gemini…) puede abrir capítulos, mostrar un programa en el editor o comprobarlo con `rustc` y `clippy`, **sin ejecutar nada**: solo el alumno pulsa «Ejecutar». Ver [docs/IA.md](./docs/IA.md).
+- **Profesor Rust y Baby Rust**, dos personajes en 3D que reaccionan a lo que haces y charlan en cada tema; **«Vengo de…»**, tu lenguaje al lado de Rust con la salida real; **repaso espaciado** de los retos fallados; errores del compilador que se pulsan y **clippy** al resolver un ejercicio.
+- **Tutor de IA opcional** que da pistas sin regalar la solución (y te explica el código cuando ya funciona), y un **servidor MCP** propio con el que un agente de IA (Claude Code, Gemini…) puede abrir capítulos, mostrar un programa en el editor o comprobarlo con `rustc` y `clippy`, **sin ejecutar nada**: solo el alumno pulsa «Ejecutar». Ver [docs/IA.md](./docs/IA.md).
 
-**Lo que aún no está comprobado:** la app en una ventana real de Windows, la distribución por Homebrew y por la Microsoft Store, el servidor MCP con un agente real, el uso con lector de pantalla y los motores de ventana distintos de Chromium (WKWebView, WebView2, WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
+**Lo que aún no está comprobado:** el autor ha usado la app en Windows con `npm run tauri dev`, pero no instalada desde el paquete MSIX; tampoco la distribución por Homebrew y por la Microsoft Store, el servidor MCP con un agente real, el uso con lector de pantalla y los motores de ventana distintos de Chromium (WKWebView, WebView2, WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
 
 El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos (ver «Fuentes» más abajo). El punto de partida está en [analisis.md](./analisis.md).
 

@@ -2,10 +2,10 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
-* **Estado actual**: versión 0.0.1 entregada (28 capítulos publicados en español e inglés, MCP, portada con progreso); tag `v0.0.1`
+* **Estado actual**: versión 0.1.0 cerrada en local (commit y tag `v0.1.0`, sin push); la 0.0.1 tiene tag `v0.0.1` y su Release sigue en borrador
 * **Última decisión técnica**: ver `memory.md`
 * **v2**: olas A, B y C hechas; ola D (REQ-27, certificados) en pausa. REQ-30 (sandbox real) y REQ-31 (temas nuevos) aplazados.
-* **Próximo paso**: comprobar los workflows con el tag `v0.0.1`; publicar el Release como *Latest* (`release-notes.py v0.0.1 --publish`) con el CI acabado; cask y tap de Homebrew; después Windows (MSIX, Store) y la 0.1.0
+* **Próximo paso**: el autor decide el push de la 0.1.0; después, Release, GitHub Pages y envío a la Microsoft Store
 
 ## Checklist de Tareas
 
@@ -13,19 +13,16 @@
 - [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): falta solo probar `rustc` dentro de un MSIX en Windows.
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
 - [ ] **Homebrew:** generar el cask con el .dmg real (`npm run cask`) y subirlo a un repositorio `homebrew-<nombre>`.
-- [ ] **Windows:** MSIX, Microsoft Store y la 0.1.0.
-- [x] **`/spec` de la 0.1.0** (`SPECIFICATIONS.md` §10, REQ-32 a REQ-41 y RNF-06): validado el 2026-12-22.
-- [ ] **`/plan` de la 0.1.0** (`implementation_plan.md`), aprobado el 2026-12-22; en `/build`:
-  - [x] Ola 1 · Personajes (REQ-39, REQ-41, RNF-06): T40 preparar GLB · T41 empaquetar three · T42 módulo de personajes · T43 bocadillo · T44 preferencias · T45 poses fijas · T46 logo · T47 créditos. Queda para la ola 2: el evento `pista-error` (con T48), el `hito` (con T51) y la mirada con los huesos de los ojos
-  - [x] Ola 2 · Práctica: T48 errores pulsables (REQ-32) · T49 clippy (REQ-33) · T50 comparar solución (REQ-34) · T51 repaso y progreso v2 (REQ-36) · T52 exportar/importar (REQ-35) · T53 `proponer_ejercicio` (REQ-37) · T54 tutor Profesor Rust (REQ-42, caso de tono en las evals). Pendiente menor: marcar «defectuoso» un ejercicio de la IA (REQ-37) y que «Borrar mi progreso» mencione el repaso
-  - [x] Petición del autor (2026-12-22): Baby Rust pícaro con su propio bocadillo, guion con variaciones (`src/personajes/guion.js`) y REQ-43 (`conocer_personajes`, `animar_personaje`)
-  - [x] Ola 3 · Bloques: T55 `#comparacion` · T56 pestañas y «Vengo de…» (portada y Preferencias) · T57 `verificar --comparaciones [--sin-omitir]` y CI con Python, .NET 10, Java 21 y g++ · T58 `#dialogo` y cara en la nota del profe (REQ-38, REQ-40)
-  - [x] Ola 4 · Contenido (borrador de la IA, verificado): diálogo en los 28 capítulos y comparación en los 23 de lenguaje (0-22), en español e inglés; `verificar --comparaciones --sin-omitir` en verde con los cinco lenguajes. Sin push hasta cerrar la 0.1.0.
-  - [ ] **Revisión del autor** de los diálogos y comparaciones (REQ-40: «la IA escribe borradores… y el autor los revisa y aprueba»)
+- [ ] **Revisión del autor** de los diálogos y comparaciones de la 0.1.0 (REQ-40: «la IA escribe borradores… y el autor los revisa y aprueba»).
+- [ ] **Pendientes menores de la 0.1.0:** marcar «defectuoso» un ejercicio de la IA cuya solución no pasa sus tests (REQ-37) y que «Borrar mi progreso» mencione el repaso.
+- [ ] **Push de la 0.1.0** (commits y tag `v0.1.0` en local): lo decide el autor. Después, publicar el Release como *Latest* con `release-notes.py v0.1.0 --publish` cuando acabe el CI, y activar GitHub Pages (`master`, carpeta `docs/`).
+- [ ] **Microsoft Store:** reservar el nombre, copiar la identidad a las variables del repositorio, lanzar `release-windows-msix.yml`, probar el MSIX instalado (P2), WACK y enviar con `store/ficha.*.md` (ver `docs/PUBLICACION.md` §2).
+- [ ] **Página en davidbuenov.com** (`web/_projects/dbv-rust-course.md`), pedida por el autor el 2026-12-22.
 
 ## 📚 Ciclos cerrados
 *Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/ship`.*
 
+- (2026-12-22) Versión 0.1.0: el curso con tutor (personajes, «Vengo de…», errores pulsables, clippy, repaso, ejercicios de la IA), web y ficha de la Store; tag local sin push → tasks/2026-12-22-v0-1-0.md
 - (2026-12-21) Versión 0.0.1: curso completo de 28 capítulos, MCP propio y portada con progreso; Release en borrador pendiente de publicar → tasks/2026-12-21-v0-0-1.md
 
 ## Deuda Técnica
@@ -50,7 +47,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-22 (Windows): ola 1 de la 0.1.0 (personajes, logo, créditos) hecha y en commit local, sin push
-> **Exact point / Punto exacto:** `/build` de la 0.1.0, ola 2 (práctica)
-> **Pending / Pendiente:** olas 2, 3 y 4; push al cerrar la 0.1.0; antes, CI de los tres sistemas, Release, Homebrew
-> **Next step / Próximo paso:** /test y /code-simplify hechos (2026-12-22: 0 Críticos; Importantes en CHANGELOG). Falta: revisión del autor de diálogos y comparaciones, REQ-37 «defectuoso», texto de «Borrar mi progreso», y después /ship (sin push hasta cerrar la 0.1.0).
+> **Last update / Última actualización:** 2026-12-22 (Windows): `/ship` de la 0.1.0 en local (versión, CHANGELOG, README, web, ficha de la Store)
+> **Exact point / Punto exacto:** 0.1.0 entregada en local, sin push
+> **Pending / Pendiente:** push (decisión del autor), Release como *Latest*, GitHub Pages, envío a la Store, página en davidbuenov.com, revisión del autor de diálogos y comparaciones
+> **Next step / Próximo paso:** reservar el nombre en Partner Center y lanzar `release-windows-msix.yml` con la identidad real

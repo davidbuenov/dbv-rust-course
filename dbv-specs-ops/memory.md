@@ -8,8 +8,8 @@
 > *Instrucción para la IA: Consulta este archivo al inicio de cada sesión para recuperar el hilo técnico. Actualiza las secciones correspondientes cuando el workflow lo indique (triggers en `/plan`, `/build`, `/test` y gate en `/ship`).*
 
 ## 🎯 Contexto Activo
-- **Estado actual del desarrollo:** plantilla `dbv-tauri-starter` con la identidad del curso; sin funcionalidad propia
-- **Foco inmediato:** validar la especificación y hacer las pruebas previas
+- **Estado actual del desarrollo:** 0.1.0 cerrada en local (tag `v0.1.0`, sin push): curso con tutor, web en `docs/` y ficha de la Store en `store/`
+- **Foco inmediato:** push (decisión del autor) y envío a la Microsoft Store (`docs/PUBLICACION.md` §2)
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 *Registro de por qué se tomaron ciertas rutas (ej. cambios en librerías, arquitectura o patrones). Formato: `- **AAAA-MM-DD - Título:** decisión y motivo.`*
@@ -32,6 +32,7 @@
 - (2026-12-21) Servidor MCP propio (REQ-29): SDK `rmcp` con macros, igual que `dbv-typst-editor` (decisión del autor: todas las apps siguen el mismo modelo; se probó antes un JSON-RPC a mano y se descartó); catálogo en `mcp_tools.rs` con test contra las macros; canal local con testigo; `compilar`/`clippy` con `--emit=metadata` y sin `include*!`/`env!`. **Excepción autorizada por el autor en la plantilla:** una línea en `src/ai/aiApp.js` (`mcpServers: host.mcpServers`), no se toca `backend.js`. `sync-ai --check-all` la marcará como diferencia: si el starter adopta un gancho equivalente, quitarla. Aislamiento real del código (sandbox) = REQ-30, pendiente de diseñar.
 - (2026-12-20) CSP y release (T26): la CSP deja `style-src 'unsafe-inline'` porque CodeMirror inyecta hojas de estilo y los SVG de Typst llevan atributos `style` → detalle en memory.archive.md
 - **2026-12-21 - Inglés con IA (REQ-21):** `curso/en/` espeja `curso/es/` con los mismos ids; el código y los literales de los ejercicios se conservan idénticos (los tests y las `respuesta:` los comparan) y se añade una nota en inglés cuando un literal sigue en español. `curso/en/traduccion.json` marca `traducido-por-ia` por capítulo (índice y visor lo muestran) y `npm run revisar` falla si una cifra difiere del español. Los `atribucion` conservan el detalle en español.
+- **2026-12-22 - Personajes y panel estrecho:** se apartan si el panel de contenido mide menos de 760 px (no solo la ventana) y, si caben, el capítulo se estrecha para no quedar nunca debajo (WCAG 1.4.10). Es una clase (`personajes--sin-sitio`) que pone `main.js` al medir el panel: el `aside` es fijo y está fuera del panel, así que una consulta de contenedor no le llega.
 
 ## ⚠️ Lecciones Aprendidas / Errores Evitados
 - **Evals del tutor (2026-12-22, 0.1.0):** con `ollama/qwen3:8b`, 5 de 11 (prompt con el Profesor Rust) frente a 4 de 11 con el prompt anterior: el cambio de personalidad no empeora. Todos los fallos son «da la solución a la primera»; el tono (`sinBurla`) pasa siempre. Falta medir el modelo de nube recomendado antes de publicar.

@@ -4,6 +4,10 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+## [0.1.0] - 2026-12-22
+
+El curso con tutor: el Profesor Rust y Baby Rust en cada tema, «Vengo de…» Python, JavaScript/TypeScript, C#, Java o C++, errores del compilador que se pulsan, clippy y comparar con la solución, repaso espaciado y ejercicios extra de la IA comprobados con `rustc`. Primera versión preparada para la Microsoft Store, con su web y su política de privacidad.
+
 ### Añadido
 
 - **Diálogos y comparaciones en todo el curso (REQ-38, REQ-40), en español e inglés:** cada uno de los 28 capítulos tiene un diálogo del Profesor Rust con Baby Rust, y los 23 de lenguaje (del 0 al 22) una comparación «Si vienes de…» con Python, JavaScript, C#, Java y C++ (los que tienen sentido en cada tema). Todos los ejemplos están ejecutados con su programa y dan la salida escrita. Los de Tauri, apps nativas, Microsoft Store, apéndices y glosario solo llevan diálogo. **Borradores escritos por la IA, pendientes de la revisión del autor.**

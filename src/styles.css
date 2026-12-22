@@ -347,7 +347,7 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .portada__rasgo h3 { margin: 10px 0 4px; font-size: 1em; }
 .portada__rasgo p { margin: 0; font-size: 0.92em; line-height: 1.5; color: var(--text-secondary); }
 .portada__icono { display: inline-grid; place-items: center; width: 38px; height: 38px; color: var(--accent-text); background: var(--accent-subtle); border-radius: 10px; }
-.portada__repaso { max-width: 34em; margin: 0 0 40px; padding: 16px 18px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; }
+.portada__repaso { max-width: 34em; margin: 0 0 40px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 8px; background: var(--accent-subtle, var(--bg-secondary)); }
 .portada__repaso-texto { margin: 0 0 12px; color: var(--text-secondary); font-size: 0.92em; }
 .portada__repaso-lista { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .portada__repaso-vaciar { background: none; border: 0; padding: 4px 0; color: var(--text-secondary); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.85em; }
@@ -586,7 +586,7 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 /* Errores del compilador que se pueden pulsar (REQ-32) */
 .consola-error { display: inline; min-height: 0; padding: 0 3px; font: inherit; color: var(--accent-text, var(--accent)); background: transparent; border: 0; border-bottom: 1px dashed currentColor; border-radius: 2px; box-shadow: none; cursor: pointer; }
 .consola-error:hover { background: var(--accent-subtle, var(--bg-tertiary)); }
-.practica-explicacion { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg-secondary); }
+.practica-explicacion { margin: 8px 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 8px; background: var(--bg-secondary); }
 .practica-explicacion.hidden { display: none; }
 .practica-explicacion__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .practica-explicacion__titulo { margin: 0; font-size: 0.95em; }
@@ -619,5 +619,5 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 .comparar__vacia { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--border) 4px 5px); opacity: 0.5; }
 
 /* Ejercicio propuesto por la IA (REQ-37) */
-.practica-enunciado { margin: 4px 0 8px; padding: 8px 10px; white-space: pre-wrap; background: var(--bg-secondary); border-left: 3px solid var(--accent); border-radius: 6px; }
+.practica-enunciado { margin: 4px 0 8px; padding: 8px 10px; white-space: pre-wrap; background: var(--accent-subtle, var(--bg-secondary)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 6px; }
 .practica-enunciado.hidden { display: none; }

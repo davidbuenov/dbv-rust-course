@@ -15,8 +15,8 @@
 
 (function () {
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  /** Por debajo de este ancho (px) la teoría se pide ya compilada para ancho estrecho y letra grande. */
-  const ANCHO_NORMAL_PX = 640;
+  /** Por debajo de este ancho (px, sin zoom) la letra normal baja de unos 13 px: se pide la compilada para ancho estrecho. */
+  const ANCHO_NORMAL_PX = 540;
   /** Etiquetas de la alternativa textual que se conservan; todo lo demás se aplana a su texto. */
   const PERMITIDAS = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'PRE', 'CODE', 'STRONG', 'EM', 'UL', 'OL', 'LI', 'BR', 'DIV', 'SPAN', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
 
@@ -81,7 +81,11 @@
       return cache.get(ruta);
     };
 
-    const ancho = () => o.articulo.clientWidth || o.articulo.parentElement?.clientWidth || 0;
+    /** Ancho sin el zoom del panel (`--z`): si contara, reducir el zoom pediría la variante de letra grande. */
+    const ancho = () => {
+      const zoom = parseFloat(getComputedStyle(o.articulo).getPropertyValue('--z')) || 1;
+      return (o.articulo.clientWidth || o.articulo.parentElement?.clientWidth || 0) / zoom;
+    };
 
     function mensaje(clave, rol) {
       const p = document.createElement('p');
@@ -332,6 +336,7 @@
         else fragmento.append(o.tarjeta ? o.tarjeta(bloque, actual) : tarjeta(bloque));
       }
       o.articulo.replaceChildren(fragmento);
+      o.articulo.dataset.escala = escala;
       variante = nombre;
       textoResumen();
     }

@@ -6,18 +6,18 @@
 * **Última decisión técnica**: ver `memory.md`
 * **v2**: olas A, B y C hechas; ola D (REQ-27, certificados) en pausa. REQ-30 (sandbox real) y REQ-31 (temas nuevos) aplazados.
 * **Nombre**: «DBV Rust desde Cero» en la Store y en `productName`; dentro de la app, «Rust desde Cero» / «Rust from Scratch»
-* **Próximo paso**: descargar el MSIX del workflow, probarlo instalado y enviarlo a la Store; página en davidbuenov.com
+* **Próximo paso**: subir a la Store el paquete local de las 23:11 y enviarlo; página en davidbuenov.com
 
 ## Checklist de Tareas
 
 - [x] **`/spec`**, **`/plan`** y **`/build`** de la v1 y la v2 (olas A a C); la demo de la plantilla ya está sustituida.
-- [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): falta solo probar `rustc` dentro de un MSIX en Windows.
+- [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): `rustc` dentro de un MSIX en Windows, probado por el autor el 2026-12-22 (app registrada como paquete).
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
 - [x] **Homebrew:** tap `davidbuenov/homebrew-dbv-rust-course` con el cask de la 0.1.0 (2026-12-22). Falta probar `brew install` en un Mac; cada versión hay que regenerarlo con `npm run cask`.
 - [ ] **Revisión del autor** de los diálogos y comparaciones de la 0.1.0 (REQ-40: «la IA escribe borradores… y el autor los revisa y aprueba»).
 - [ ] **Pendientes menores de la 0.1.0:** marcar «defectuoso» un ejercicio de la IA cuya solución no pasa sus tests (REQ-37) y que «Borrar mi progreso» mencione el repaso.
 - [x] **Push y Release de la 0.1.0** (2026-12-22): Release publicado como *Latest*; GitHub Pages activo (`master`, `docs/`). El Release de la 0.0.1 sigue en borrador.
-- [ ] **Microsoft Store:** ~~reservar el nombre~~ («DBV Rust desde Cero», 2026-12-22), ~~copiar la identidad a las variables del repositorio~~, ~~lanzar `release-windows-msix.yml`~~ (run 51153033753, 2026-12-22: comprobar que terminó bien y descargar el artefacto `curso-de-rust-msix`), probar el MSIX instalado (P2), WACK y enviar con `store/ficha.*.md` (ver `docs/PUBLICACION.md` §2).
+- [ ] **Microsoft Store:** ~~reservar el nombre~~ («DBV Rust desde Cero», 2026-12-22), ~~copiar la identidad a las variables del repositorio~~, ~~generar el paquete~~ (en local con `npm run tauri:windows:build`, 2026-12-22), probar el MSIX instalado (P2), WACK y enviar con `store/ficha.*.md` (ver `docs/PUBLICACION.md` §2).
 - [ ] **Página en davidbuenov.com** (`web/_projects/dbv-rust-course.md`), pedida por el autor el 2026-12-22.
 
 ## 📚 Ciclos cerrados
@@ -48,7 +48,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-22 (Windows): nombre reservado en Partner Center y cambiado en la app (commit 7e6190b, con push); variables `MSIX_*` creadas en GitHub; lanzado `release-windows-msix.yml` (run 51153033753)
-> **Exact point / Punto exacto:** esperando a que termine el workflow del MSIX
-> **Pending / Pendiente:** descargar `DBV-Rust-desde-Cero.msix` (artefacto `curso-de-rust-msix`), probarlo instalado (P2: `rustc` dentro del MSIX), WACK, subirlo a Partner Center con `store/ficha.*.md`; cambiar «Curso de Rust» por el nombre nuevo en la web de GitHub Pages, README y guía de IA (plantilla de dbv-tauri-starter); revisar el contraste de `src/index.html:175` (aviso de impeccable); página en davidbuenov.com
-> **Next step / Próximo paso:** `gh run view 51153033753` y, si fue bien, `gh run download 51153033753`
+> **Last update / Última actualización:** 2026-12-22 (Windows): P2 superada (la app registrada como paquete compila con `rustc`); corregida la letra gigante del contenido con zoom reducido o panel estrecho
+> **Exact point / Punto exacto:** `src-tauri/target/msix/dbv-rust-course_0.1.0.0.msixbundle` de las 23:11 lleva la corrección de la letra; los anteriores, subidos o no, no la llevan
+> **Pending / Pendiente:** sustituir el paquete en Partner Center, WACK, prueba desde la Store y sin Rust; si la app se cierra a la fuerza (pasó al desinstalarla), el agente de IA y su proceso `dbv-rust-course.exe --mcp` siguen vivos y bloquean el `.exe`; decidir si el empaquetado local va a dbv-tauri-starter (le faltan recursos, sidecars, asociaciones y alias); cambiar «Curso de Rust» por el nombre nuevo en la web de GitHub Pages, README y guía de IA; revisar el contraste de `src/index.html:175`; página en davidbuenov.com
+> **Next step / Próximo paso:** sustituir el paquete en el envío de Partner Center y enviarlo a certificación

@@ -4,12 +4,17 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+### Añadido
+
+- `npm run tauri:windows:build` genera en local el `.msix` y el `.msixbundle` de la Microsoft Store en `src-tauri/target/msix/`, con la versión en el nombre, igual que las aplicaciones hermanas. La identidad de Partner Center está en `packaging/msix/identidad.json`.
+
 ### Cambiado
 
 - **Nuevo nombre: «DBV Rust desde Cero».** Es el nombre reservado en la Microsoft Store y el `productName` de Tauri, así que coincide con el `DisplayName` del MSIX. Dentro de la app se lee «Rust desde Cero» (en inglés, «Rust from Scratch»), también en el título de la portada, que antes decía «Aprende Rust». El identificador no cambia, así que el progreso guardado se conserva.
 
 ### Corregido
 
+- La letra del contenido se hacía gigante al reducir el zoom o al abrir un panel (por ejemplo, el de la IA). El visor medía el ancho con el zoom ya aplicado y creía que el panel era estrecho, y la versión de texto grande se estiraba sin límite. Ahora se mide sin zoom y la letra no pasa de unos 20 px al 100 %.
 - `verificar-curso` fallaba en Linux: los tests de `resolverBinario` (Typst instalado con winget) buscaban `typst.EXE` porque `PATHEXT` viene en mayúsculas, y el disco de Linux sí las distingue. Ahora se prueba también la extensión en minúsculas.
 
 ## [0.1.0] - 2026-12-22

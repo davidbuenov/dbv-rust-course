@@ -15,7 +15,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { crearCask, generarCask, nombreAsset, sha256 } from '../../scripts/publicar/cask.mjs';
-import { ICONOS, prepararMsix, rellenarManifiesto, versionMsix } from '../../scripts/publicar/msix.mjs';
+import { buscarMakeappx, nombresPaquete } from '../../scripts/publicar/empaquetar-msix.mjs';
+import { ICONOS, leerIdentidad, prepararMsix, rellenarManifiesto, versionMsix } from '../../scripts/publicar/msix.mjs';
 
 const PLANTILLA = resolve('packaging/msix/AppxManifest.template.xml');
 let carpeta;
@@ -30,6 +31,24 @@ describe('MSIX', () => {
     expect(versionMsix('1.2.3.4').value).toBe('1.2.3.4');
     expect(versionMsix('1.2').ok).toBe(false);
     expect(versionMsix('1.2.x').ok).toBe(false);
+  });
+
+  it('el nombre del paquete lleva la versión, como en las aplicaciones hermanas', () => {
+    expect(nombresPaquete('0.1.0').value).toEqual({ msix: 'dbv-rust-course_0.1.0.0_x64.msix', bundle: 'dbv-rust-course_0.1.0.0.msixbundle' });
+    expect(nombresPaquete('0.1').ok).toBe(false);
+  });
+
+  it('la identidad sale del fichero y las variables de entorno mandan', () => {
+    const fichero = join(nueva(), 'identidad.json');
+    writeFileSync(fichero, JSON.stringify({ IDENTITY_NAME: 'a', PUBLISHER: 'CN=b' }));
+    expect(leerIdentidad(fichero, { MSIX_PUBLISHER: 'CN=c' })).toEqual({ IDENTITY_NAME: 'a', PUBLISHER: 'CN=c' });
+  });
+
+  it('elige el makeappx del SDK más reciente', () => {
+    const raiz = nueva();
+    for (const v of ['10.0.9000.0', '10.0.26100.0']) { mkdirSync(join(raiz, v, 'x64'), { recursive: true }); writeFileSync(join(raiz, v, 'x64', 'makeappx.exe'), ''); }
+    expect(buscarMakeappx(raiz)).toContain('10.0.26100.0');
+    expect(buscarMakeappx(join(raiz, 'no-existe'))).toBeUndefined();
   });
 
   it('no inventa la identidad: sin datos falla y nombra los que faltan', () => {

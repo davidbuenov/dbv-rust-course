@@ -312,6 +312,9 @@ body:has(#personajes:is([data-modo='ocultos'], [hidden], .personajes--sin-sitio)
 .capitulo > :is(.bloque-reto, .bloque-ejercicio, .bloque-diagrama, .bloque-comparacion, .bloque-codigos, .visor-progreso, .visor-mensaje, .portada) { zoom: var(--z); }
 .bloque-svg { overflow-x: auto; }
 .bloque-svg svg { display: block; width: 100%; height: auto; }
+/* La variante de texto grande no se estira sin límite: a 320 px su letra mide 20 px, como la normal a todo el ancho. */
+.capitulo[data-escala='ampliada'] .bloque-teoria .bloque-svg svg { max-width: calc(320px * var(--z)); }
+.capitulo[data-escala='ampliada'] .bloque-diagrama .bloque-svg svg { max-width: 320px; margin: 0 auto; } /* ya escala con `zoom` */
 .bloque-diagrama .bloque-svg { border: 1px solid var(--border); border-radius: 12px; }
 .visor-pronto { font-size: 12px; color: var(--text-muted); }
 .visor-mensaje { padding: 16px 0; color: var(--text-secondary); }

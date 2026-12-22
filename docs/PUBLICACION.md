@@ -17,13 +17,25 @@ Lo que no se ha podido comprobar desde macOS va marcado como **pendiente** y no 
 ## 2. Microsoft Store (MSIX)
 
 Canal oficial de **Windows** (decisión del autor, 2026-12-21). Tauri no genera MSIX: se empaqueta con `makeappx.exe` del SDK de
-Windows (herramienta oficial de Microsoft, sin terceros) desde `.github/workflows/release-windows-msix.yml`, que es manual.
-El flujo es: reservar el nombre → copiar la identidad a tres variables del repositorio (`MSIX_IDENTITY_NAME`,
-`MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`) → lanzar el workflow → descargar el `.msix` → subirlo a Partner Center.
-Ese workflow compila el curso con `npm run curso:publicacion`: **solo entran los capítulos que no son borrador** (REQ-19).
-**Estado: empaquetado comprobado, instalación SIN COMPROBAR.** El 2026-12-22, en Windows 11 con el SDK 10.0.26100, la
+Windows (herramienta oficial de Microsoft, sin terceros). **Se genera en local**, con el mismo comando, carpeta y nombres que
+las aplicaciones hermanas (dbv-unreal-ai, dbv-typst-editor):
+
+```bash
+npm run tauri:windows:build
+```
+
+Compila el curso (`curso:publicacion`: **solo entran los capítulos que no son borrador**, REQ-19), compila la app y deja en
+`src-tauri/target/msix/` los paquetes con su número de versión, tomado de `tauri.conf.json`; los de versiones anteriores se conservan:
+
+- `dbv-rust-course_X.Y.Z.0.msixbundle`: **el que se sube** a Partner Center.
+- `dbv-rust-course_X.Y.Z.0_x64.msix`: el que va dentro.
+
+La identidad está en `packaging/msix/identidad.json`. El workflow manual `release-windows-msix.yml` queda solo como alternativa
+(usa las variables `MSIX_*` del repositorio).
+**Estado: empaquetado comprobado y app probada con identidad de paquete; el `.msixbundle` firmado, SIN COMPROBAR.** El 2026-12-22, en Windows 11 con el SDK 10.0.26100, la
 0.1.0 se compiló con `npx tauri build --no-bundle`, `npm run msix` preparó la carpeta con una identidad de prueba y
-`makeappx pack` creó el paquete sin errores (manifiesto válido, versión `0.1.0.0`, unos 32 MB). Nadie ha instalado el
+`makeappx pack` creó el paquete sin errores (manifiesto válido, versión `0.1.0.0`, unos 32 MB). El mismo día se generó
+`dbv-rust-course_0.1.0.0.msixbundle` (30,5 MB) con la identidad real. Nadie ha instalado el
 paquete (hace falta firmarlo o subirlo a la Store) ni pasado la certificación.
 
 1. [x] Reservar el nombre en la consola de la Store: «DBV Rust desde Cero» (2026-12-22). Identidad de Partner Center:
@@ -34,10 +46,14 @@ paquete (hace falta firmarlo o subirlo a la Store) ni pasado la certificación.
 2. [ ] Iconos: `node scripts/publicar/comprobar-iconos.mjs` (falla si alguno es de un solo color) **y** abrir cada icono
    de `src-tauri/icons/` con los ojos (guía §3). Desde 0.1.0 son la cara de Baby Rust (REQ-41), generados
    con `npx tauri icon src-tauri/icons/fuente/baby-cara.png` (ver [PERSONAJES.md](./PERSONAJES.md)).
-3. [ ] **Probar el MSIX instalado de verdad** (no `tauri dev`), preferiblemente en un equipo donde ya exista
+3. [x] App registrada como paquete (2026-12-22, por el autor, en Windows 11 con Rust instalado): compila y ejecuta con el `rustc`
+   local, «Detener», límite de tiempo, tests, progreso tras reabrir, IA, icono y nombre, todo bien. Se registra con
+   `Add-AppxPackage -Register src-tauri\target\appx\x64\AppxManifest.xml` (modo de desarrollador) y se quita con
+   `Get-AppxPackage davidbuenov.DBVRustdesdeCero | Remove-AppxPackage`, antes de volver a empaquetar.
+   [ ] Falta sin Rust instalado y desde la Store. Guion de la prueba, **con el MSIX instalado de verdad** (no `tauri dev`), preferiblemente en un equipo donde ya exista
    `AppData\Roaming\com.davidbuenov.dbv-rust-course` (guía §7.1). Es la prueba **P2** de `SPECIFICATIONS.md`:
    - El ejecutor local usa `%TEMP%` para compilar y se resuelve con `canonicalize` (sin el prefijo `\\?\`) antes de lanzar
-     `rustc`, como pide la guía; esto **no está probado** bajo MSIX.
+     `rustc`, como pide la guía.
    - `rustc` se busca por `PATH`, `%USERPROFILE%\.cargo\bin` y `CARGO_HOME`. Con Rust instalado: ¿lo encuentra y compila
      un `Hola, mundo`? ¿Funcionan el límite de tiempo y «Detener»?
    - Sin Rust instalado: ¿el curso usa el Playground y lo dice? (`practica.donde.playground`).

@@ -239,6 +239,17 @@ describe('visor', () => {
     expect(pedidos).toContain('curso/es/ej/glifos-ampliada.svg');
   });
 
+  it('el zoom del panel no cuenta como panel estrecho: reducirlo no pide la letra grande', async () => {
+    await visor.cargarIndice();
+    const articulo = document.querySelector('#capitulo');
+    articulo.style.setProperty('--z', '0.7');
+    Object.defineProperty(articulo, 'clientWidth', { value: 490, configurable: true });
+    visor.refrescar();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(pedidos).not.toContain('curso/es/ej/glifos-ampliada.svg');
+    expect(articulo.dataset.escala).toBe('normal');
+  });
+
   it('da el texto plano del capítulo a la IA, en solo lectura', async () => {
     await visor.cargarIndice();
     const contexto = visor.contexto();

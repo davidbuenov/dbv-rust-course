@@ -7,11 +7,11 @@
 // =============================================================================
 //
 // Uso: node scripts/publicar/msix.mjs --exe <ruta al .exe> --salida <carpeta>
-//      Variables de entorno (de Partner Center, «Gestión de la identidad del producto»):
-//        MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME
+//      La identidad sale de packaging/msix/identidad.json (copiada de Partner Center). Estas variables de entorno, si
+//      existen, mandan sobre el fichero: MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME
 //
 // Deja en <carpeta> el .exe, `Assets\` con los iconos y `AppxManifest.xml`. Empaquetarlo (`makeappx pack`) es un paso
-// aparte, solo en Windows (lo hace .github/workflows/release-windows-msix.yml). No usa herramientas de terceros:
+// aparte, solo en Windows (lo hace `npm run tauri:windows:build`, en empaquetar-msix.mjs). No usa herramientas de terceros:
 // solo `makeappx.exe` del SDK de Windows. SIN COMPROBAR en un Windows real (REQ-28).
 //
 // @spec REQ-28
@@ -47,6 +47,12 @@ export function rellenarManifiesto(plantilla, datos) {
   return result;
 }
 
+/** Identidad de Partner Center: el fichero versionado, salvo lo que indiquen las variables de entorno. */
+export function leerIdentidad(fichero = resolve('packaging/msix/identidad.json'), env = process.env) {
+  const base = JSON.parse(readFileSync(fichero, 'utf8'));
+  return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, env[`MSIX_${k}`] || v]));
+}
+
 /** @spec REQ-28 */
 export function prepararMsix({ exe, salida, iconos, plantilla, identidad, version, nombre }) {
   let result = err(`no existe el ejecutable: ${exe}`);
@@ -74,7 +80,7 @@ function principal(argv) {
     salida: resolve(opcion('--salida', 'msix-paquete')),
     iconos: resolve('src-tauri/icons'),
     plantilla: resolve('packaging/msix/AppxManifest.template.xml'),
-    identidad: { IDENTITY_NAME: process.env.MSIX_IDENTITY_NAME, PUBLISHER: process.env.MSIX_PUBLISHER, PUBLISHER_DISPLAY_NAME: process.env.MSIX_PUBLISHER_DISPLAY_NAME },
+    identidad: leerIdentidad(),
     version: conf.version,
     nombre: conf.productName,
   });

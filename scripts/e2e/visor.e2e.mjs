@@ -60,6 +60,23 @@ try {
   // Las páginas no llevan fondo propio (se ve el del tema), así que la variante se reconoce por el color del texto.
   ok('con un tema oscuro el visor pide la variante oscura', claro && oscuro, JSON.stringify({ claro, oscuro }));
 
+  // Tamaño real de la letra: la variante «ampliada» (página de 255 pt) usa 16 pt y la normal, 11 pt.
+  const letra = () => h.eval(`const svg = document.querySelector('.bloque-teoria .bloque-svg svg'); const pagina = svg.viewBox.baseVal.width; const normal = pagina > 400; return { normal, px: Math.round(svg.getBoundingClientRect().width / pagina * (normal ? 11 : 16) * 10) / 10 }`);
+  const zoomContenido = (texto, veces) => h.eval(`const b = [...document.querySelectorAll('.panel[data-panel=contenido] .zoom__btn')].find((x) => x.textContent === '${texto}'); for (let i = 0; i < ${veces}; i += 1) b.click();`);
+  const al100 = await letra();
+  await zoomContenido('−', 3);
+  await h.sleep(500);
+  const al70 = await letra();
+  ok('reducir el zoom al 70 % reduce la letra y no cambia a la de texto grande', al100.normal && al70.normal && al70.px < al100.px * 0.75, JSON.stringify({ al100, al70 }));
+  await zoomContenido('↔', 1);
+  const porAncho = [];
+  for (const ancho of [1200, 1100, 1000, 900, 800, 700, 600, 480, 360]) {
+    await h.viewport(ancho, 800);
+    await h.sleep(350);
+    porAncho.push({ ancho, ...(await letra()) });
+  }
+  ok('al estrechar el panel la letra nunca se dispara (12 a 21 px) y acaba en texto grande', porAncho.every((l) => l.px >= 12 && l.px <= 21) && !porAncho.at(-1).normal, JSON.stringify(porAncho));
+
   await h.viewport(360, 640);
   await h.sleep(700);
   const estrecho = await h.eval(`const svg = document.querySelector('.bloque-svg svg'); return { ancho: Math.round(svg.getBoundingClientRect().width), dentro: svg.getBoundingClientRect().right <= innerWidth + 1, desborda: document.documentElement.scrollWidth > innerWidth + 1 }`);

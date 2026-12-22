@@ -1,5 +1,6 @@
 name: Release Windows MSIX
 
+# ALTERNATIVA: el paquete se genera en local con `npm run tauri:windows:build` (docs/PUBLICACION.md §2).
 # Genera el paquete MSIX para la Microsoft Store (REQ-28). Es MANUAL (workflow_dispatch) porque necesita la identidad
 # reservada en Partner Center. El paquete NO se firma: la Store lo firma tras la certificación (MARKETPLACE_PUBLISHING.md §1).
 # SIN COMPROBAR: este workflow no se ha ejecutado nunca; ver docs/PUBLICACION.md §2.

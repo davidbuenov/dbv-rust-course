@@ -50,6 +50,43 @@ fn main() {
   explicacion: "La multiplicación va antes que la suma, como en casi todos los lenguajes: 3 * 4 = 12 y 2 + 12 = 14. Las llaves {} dentro del texto se sustituyen por el valor.",
   pistas: ("Fíjate en la precedencia de los operadores.",))
 
+#dialogo(
+  ("baby", "duda", [Yo ya sé Python. ¿Para qué quiero otro lenguaje que encima se queja de todo?]),
+  ("rust", [Para que tus errores los encuentre el compilador y no tus usuarios a las tres de la mañana. Y no se queja: _avisa_. Hay una diferencia.]),
+  ("baby", "contento", [Vale, pero si me riñe mucho, me chivo.]),
+)
+
+#comparacion("intro-k1", "«Hola, mundo»", ```rust
+fn main() {
+    println!("Hola, mundo");
+}
+```,
+  salida: "Hola, mundo\n",
+  python: (```python
+print("Hola, mundo")
+```, "Hola, mundo\n"),
+  javascript: (```javascript
+console.log("Hola, mundo");
+```, "Hola, mundo\n"),
+  csharp: (```csharp
+Console.WriteLine("Hola, mundo");
+```, "Hola, mundo\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hola, mundo");
+    }
+}
+```, "Hola, mundo\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Hola, mundo\n";
+}
+```, "Hola, mundo\n"),
+  trampa: "Todo programa de Rust empieza en `fn main`, y `println!` lleva `!` porque es una macro, no una función: el compilador comprueba el formato del texto antes de ejecutar nada.")
+
 == Mapa del curso
 
 Los capítulos, del 0 al 25, son borradores que el autor aún está revisando; al final tienes los apéndices y un glosario donde buscar cualquier término.

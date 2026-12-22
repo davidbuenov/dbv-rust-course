@@ -82,6 +82,66 @@ fn main() {
 
 `#[derive(Debug)]` generates the code to display the structure with `{:?}` (on one line) or `{:#?}` (indented). The `dbg!` macro prints the value with its file and line to the error output; it _takes_ ownership and returns it, so to avoid moving a structure use `dbg!(&r)`.
 
+#dialogo(
+  ("baby", "susto", [`println!("{}", p)` does not compile! I just want to see what is inside!]),
+  ("rust", [Ask for it: `#[derive(Debug)]` above the `struct` and `{:?}` in the format. Rust generates nothing you have not asked for.]),
+  ("baby", "contento", [Like Java `record`s, but written down.]),
+  ("rust", "contento", [That is it. And if you forget, the compiler reminds you. Very patiently. More than me.]),
+)
+
+#comparacion("es-k1", "Printing an object to debug it", ```rust
+#[derive(Debug)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 1, y: 2 };
+    println!("{:?}", p);
+}
+```,
+  salida: "Point { x: 1, y: 2 }\n",
+  python: (```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+
+p = Point(1, 2)
+print(p)
+```, "Point(x=1, y=2)\n"),
+  javascript: (```javascript
+class Point {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+    }
+}
+
+console.log(new Point(1, 2));
+```, "Point { x: 1, y: 2 }\n"),
+  csharp: (```csharp
+var p = new Point(1, 2);
+Console.WriteLine(p);
+
+record Point(int X, int Y);
+```, "Point { X = 1, Y = 2 }\n"),
+  java: (```java
+public class Main {
+    record Point(int x, int y) {}
+
+    public static void main(String[] args) {
+        System.out.println(new Point(1, 2));
+    }
+}
+```, "Point[x=1, y=2]\n"),
+  trampa: "A Rust `struct` cannot be printed until you ask for it with `#[derive(Debug)]`: nothing is generated that you cannot see in the code. Python (`@dataclass`), C# and Java (`record`) do it for you if you use that form; with a plain Python class you would see something like `<__main__.Point object at 0x…>`.")
+
 == Methods and associated functions
 
 Methods are defined in an `impl` and always receive some form of `self`:

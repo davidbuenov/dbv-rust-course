@@ -83,6 +83,58 @@ fn main() {
   explicacion: "`String` no se puede indexar con un entero porque en UTF-8 no está claro qué sería «la posición 0». Usa `s.chars().next()` para el primer carácter.",
   pistas: ("¿Qué significa «el elemento 0» de un texto en UTF-8?",))
 
+#dialogo(
+  ("baby", "susto", [¡`"año".len()` dice 4! ¡Pero si tiene tres letras! ¡Rust no sabe contar!]),
+  ("rust", "contento", [Sabe contar bytes, que es lo que ocupa. La «ñ» son dos en UTF-8.]),
+  ("baby", "duda", [¿Y si quiero las letras?]),
+  ("rust", [`chars().count()`. Y por eso `s[0]` no compila: un byte suelto no siempre es una letra, y Rust prefiere no mentirte.]),
+)
+
+#comparacion("co-k1", "La longitud de un texto", ```rust
+fn main() {
+    let s = "año";
+    println!("{}", s.len());
+    println!("{}", s.chars().count());
+}
+```,
+  salida: "4\n3\n",
+  python: (```python
+s = "año"
+print(len(s))
+print(len(s.encode("utf-8")))
+```, "3\n4\n"),
+  javascript: (```javascript
+const s = "año";
+console.log(s.length);
+console.log(new TextEncoder().encode(s).length);
+```, "3\n4\n"),
+  csharp: (```csharp
+var s = "año";
+Console.WriteLine(s.Length);
+Console.WriteLine(System.Text.Encoding.UTF8.GetByteCount(s));
+```, "3\n4\n"),
+  java: (```java
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    public static void main(String[] args) {
+        String s = "año";
+        System.out.println(s.length());
+        System.out.println(s.getBytes(StandardCharsets.UTF_8).length);
+    }
+}
+```, "3\n4\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "a\xc3\xb1o"; // «año» en UTF-8
+    std::cout << s.size() << "\n";
+}
+```, "4\n"),
+  trampa: "En Rust, `len()` cuenta los bytes de UTF-8, no las letras: «año» ocupa 4. Para contar caracteres, `chars().count()`. Python cuenta puntos de código; JavaScript, Java y C#, unidades UTF-16; C++, como Rust, bytes. Por eso en Rust `s[0]` no compila: un byte no siempre es una letra.")
+
 == `HashMap<K, V>`
 
 #codigo("co-c3", ejecutable: true, ```rust

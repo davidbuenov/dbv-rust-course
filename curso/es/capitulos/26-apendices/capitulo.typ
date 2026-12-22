@@ -7,6 +7,15 @@ Material de consulta para tener a mano mientras lees el curso. Adaptado de los a
 
 #atribucion("rust-book", "apéndices A, B, C y D, resumidos y reordenados")
 
+// dialogo-26-apendices
+
+#dialogo(
+  ("baby", "duda", [¿Los apéndices también hay que leerlos?]),
+  ("rust", [No de un tirón. Son para volver: palabras clave, operadores, rasgos que se derivan, ediciones.]),
+  ("baby", "contento", [Como un diccionario.]),
+  ("rust", "contento", [Como un diccionario que no muerde. El compilador ya muerde por los dos.]),
+)
+
 == A. Palabras clave
 
 *Activas:* `as`, `async`, `await`, `break`, `const`, `continue`, `crate`, `dyn`, `else`, `enum`, `extern`, `false`, `fn`, `for`, `if`, `impl`, `in`, `let`, `loop`, `match`, `mod`, `move`, `mut`, `pub`, `ref`, `return`, `self`, `Self`, `static`, `struct`, `super`, `trait`, `true`, `type`, `unsafe`, `use`, `where`, `while`.

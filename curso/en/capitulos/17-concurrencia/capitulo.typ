@@ -157,3 +157,110 @@ fn main() {
 #ejercicio("co2-e3", "Counting with a lock",
   enunciado: "Complete `contar(hilos: usize, veces: usize) -> usize`: launch `hilos` threads, each adds 1 to a shared counter `veces` times, and return the total.",
   pistas: ("`Arc<Mutex<usize>>`.", "The result must be `hilos * veces`."))
+
+#dialogo(
+  ("baby", "contento", [Four threads adding at once in Java. Four times faster!]),
+  ("rust", "duda", [And how much did you get?]),
+  ("baby", "susto", [First time 3712, second time 3998… Java is drunk!]),
+  ("rust", "serio", [It is a data race. In Rust that code does not compile: to share the counter between threads you have to say how (`Arc<Mutex<T>>` or an atomic). The compiler keeps watch for you.]),
+)
+
+#comparacion("co2-k1", "Adding from several threads", ```rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let total = Arc::new(Mutex::new(0));
+    let mut threads = Vec::new();
+    for _ in 0..4 {
+        let total = Arc::clone(&total);
+        threads.push(thread::spawn(move || {
+            for _ in 0..1000 {
+                *total.lock().unwrap() += 1;
+            }
+        }));
+    }
+    for h in threads {
+        h.join().unwrap();
+    }
+    println!("{}", *total.lock().unwrap());
+}
+```,
+  salida: "4000\n",
+  python: (```python
+import threading
+
+total = 0
+lock = threading.Lock()
+
+
+def add():
+    global total
+    for _ in range(1000):
+        with lock:
+            total += 1
+
+
+threads = [threading.Thread(target=add) for _ in range(4)]
+for h in threads:
+    h.start()
+for h in threads:
+    h.join()
+print(total)
+```, "4000\n"),
+  csharp: (```csharp
+int total = 0;
+var threads = new List<Thread>();
+for (int i = 0; i < 4; i++)
+{
+    var h = new Thread(() =>
+    {
+        for (int j = 0; j < 1000; j++) Interlocked.Increment(ref total);
+    });
+    threads.Add(h);
+    h.Start();
+}
+foreach (var h in threads) h.Join();
+Console.WriteLine(total);
+```, "4000\n"),
+  java: (```java
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        AtomicInteger total = new AtomicInteger();
+        Thread[] threads = new Thread[4];
+        for (int i = 0; i < 4; i++) {
+            threads[i] = new Thread(() -> {
+                for (int j = 0; j < 1000; j++) total.incrementAndGet();
+            });
+            threads[i].start();
+        }
+        for (Thread h : threads) h.join();
+        System.out.println(total.get());
+    }
+}
+```, "4000\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+int main() {
+    int total = 0;
+    std::mutex m;
+    std::vector<std::thread> threads;
+    for (int i = 0; i < 4; i++) {
+        threads.emplace_back([&] {
+            for (int j = 0; j < 1000; j++) {
+                std::lock_guard<std::mutex> g(m);
+                total++;
+            }
+        });
+    }
+    for (auto& h : threads) h.join();
+    std::cout << total << "\n";
+}
+```, "4000\n"),
+  trampa: "They all print 4000 because they all protect the counter. The difference: in Rust, removing the `Mutex` does not compile (the compiler rejects the data race); in Python, C#, Java or C++, the code without a lock compiles, runs and gives a different result each time.")

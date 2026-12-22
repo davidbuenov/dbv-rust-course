@@ -30,6 +30,53 @@ fn main() {
   respuesta: (imprime: "0"),
   explicacion: "`wrapping_add` wraps around explicitly: 255 + 1 = 256 = 0 in a `u8`. It is what would happen _without warning_ with `+` in `--release` if the checks are not enabled.")
 
+#dialogo(
+  ("baby", "contento", [In `--release` my `255 + 1` gives 0 and does not complain! Faster and quieter!]),
+  ("rust", "serio", [In development that same `+` panics. And if it wraps around in `--release`, it had better be because you asked.]),
+  ("baby", "duda", [And how do I ask?]),
+  ("rust", [By saying so: `wrapping_add` if you want the wrap, `checked_add` if you want to know whether it fits. So that what you meant can be read.]),
+)
+
+#comparacion("ca-k1", "Overflowing an integer", ```rust
+fn main() {
+    let x: u8 = 255;
+    println!("{}", x.wrapping_add(1));
+    println!("{:?}", x.checked_add(1));
+}
+```,
+  salida: "0\nNone\n",
+  python: (```python
+x = 255
+print(x + 1)
+print(2**64 + 1)
+```, "256\n18446744073709551617\n"),
+  javascript: (```javascript
+console.log(255 + 1);
+console.log(2 ** 53 + 1);
+```, "256\n9007199254740992\n"),
+  csharp: (```csharp
+int x = int.MaxValue;
+Console.WriteLine(x + 1);
+```, "-2147483648\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        int x = Integer.MAX_VALUE;
+        System.out.println(x + 1);
+    }
+}
+```, "-2147483648\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    unsigned char x = 255;
+    x = x + 1;
+    std::cout << static_cast<int>(x) << "\n";
+}
+```, "0\n"),
+  trampa: "In Rust, overflowing with `+` panics in the development profile (`cargo build`) and wraps in `--release`; that is why, if wrapping is what you want, you say so with `wrapping_add`, and if you want to know whether it fits, with `checked_add`. Java and C# wrap silently; Python has no limit; JavaScript loses precision past 2^53 (notice the `+ 1` that disappears).")
+
 == Documenting and publishing
 
 Comments with three slashes (`///`) are documentation: `cargo doc` turns them into a website, and the examples they contain are run as tests (_doctests_). To publish on crates.io you have to describe the package in `Cargo.toml` (name, version, license).

@@ -139,3 +139,42 @@ fn main() {
 #ejercicio("sw-e3", "A size limit",
   enunciado: "Complete `leer_limitado(&[u8], maximo: usize) -> Result<&[u8], String>`: it returns the data if it does not exceed the maximum and `Err` if it does.",
   pistas: ("It is the cheapest defense against memory exhaustion.",))
+
+#dialogo(
+  ("baby", "contento", [To read the request I do `method, path, _ = line.split()` and off I go.]),
+  ("rust", "duda", [And what if someone sends you just "GET"?]),
+  ("baby", "susto", [Well… the server crashes?]),
+  ("rust", "serio", [With luck, only that request. With `if let [method, path, _] = parts[..]` you cannot use `path` without having checked there are three parts. Security starts in the boring details.]),
+)
+
+#comparacion("sw-k1", "Reading the first line of a request", ```rust
+fn main() {
+    for request in ["GET /hello HTTP/1.1\r\nHost: x\r\n\r\n", "GET\r\n\r\n"] {
+        let first = request.lines().next().unwrap_or("");
+        let parts: Vec<&str> = first.split_whitespace().collect();
+        if let [method, path, _version] = parts[..] {
+            println!("{method} {path}");
+        } else {
+            println!("malformed request");
+        }
+    }
+}
+```,
+  salida: "GET /hello\nmalformed request\n",
+  python: (```python
+for request in ["GET /hello HTTP/1.1\r\nHost: x\r\n\r\n", "GET\r\n\r\n"]:
+    first = request.splitlines()[0]
+    try:
+        method, path, _version = first.split()
+        print(method, path)
+    except ValueError:
+        print("malformed request")
+```, "GET /hello\nmalformed request\n"),
+  javascript: (```javascript
+for (const request of ["GET /hello HTTP/1.1\r\nHost: x\r\n\r\n", "GET\r\n\r\n"]) {
+    const first = request.split("\r\n")[0];
+    const [method, path] = first.split(" ");
+    console.log(method, path);
+}
+```, "GET /hello\nGET undefined\n"),
+  trampa: "`if let [method, path, _version] = parts[..]` checks there are exactly three parts; if not, it does not enter, and there is no way to use `path` without that check. In Python, unpacking with a different number of parts raises `ValueError` (if you do not catch it, the request brings down the thread); in JavaScript, the missing part is `undefined` and the program carries on as if nothing happened.")

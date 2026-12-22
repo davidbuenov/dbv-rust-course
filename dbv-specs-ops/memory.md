@@ -34,6 +34,8 @@
 - **2026-12-21 - Inglés con IA (REQ-21):** `curso/en/` espeja `curso/es/` con los mismos ids; el código y los literales de los ejercicios se conservan idénticos (los tests y las `respuesta:` los comparan) y se añade una nota en inglés cuando un literal sigue en español. `curso/en/traduccion.json` marca `traducido-por-ia` por capítulo (índice y visor lo muestran) y `npm run revisar` falla si una cifra difiere del español. Los `atribucion` conservan el detalle en español.
 
 ## ⚠️ Lecciones Aprendidas / Errores Evitados
+- **Evals del tutor (2026-12-22, 0.1.0):** con `ollama/qwen3:8b`, 5 de 11 (prompt con el Profesor Rust) frente a 4 de 11 con el prompt anterior: el cambio de personalidad no empeora. Todos los fallos son «da la solución a la primera»; el tono (`sinBurla`) pasa siempre. Falta medir el modelo de nube recomendado antes de publicar.
+- **Contenido multilenguaje:** las traducciones automáticas de identificadores dentro del código de ejemplo rompen cosas (`fin`→`end` convirtió `finalize` en `endalize`; un texto pegado a `\n` no se tradujo). Solo `verificar --comparaciones` lo detecta: ejecútalo siempre tras tocar comparaciones.
 *Notas sobre bugs específicos, configuraciones que fallaron o refactors intentados para no repetirlos.*
 
 - **[2026-12-20] Las lecciones de Tauri del starter no se han copiado aquí:** están en su [memory.md](https://github.com/davidbuenov/dbv-tauri-starter/blob/master/dbv-specs-ops/memory.md) (scripts clásicos sin IIFE, BOM en `index.html`, MSIX y subprocesos, AppImage). Consultarlo ante un fallo de empaquetado o de arranque.

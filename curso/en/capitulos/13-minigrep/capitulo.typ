@@ -110,3 +110,49 @@ fn main() {
 #ejercicio("mi-e3", "A configuration that does not crash",
   enunciado: "Complete `Config::crear(&[String]) -> Result<Config, String>`: it needs at least 3 arguments (program, query, file). With fewer, an `Err` with a usage message.",
   pistas: ("Check `args.len()` before indexing: it is the `indexing_slicing` of chapter 5.",))
+
+#dialogo(
+  ("baby", [To search through lines, in Python I do `splitlines()` and a list comprehension.]),
+  ("rust", [And every line is a new string. Here `lines()` and `filter` give you slices of the original text, without copying anything.]),
+  ("baby", "duda", [And what if I drop the text while I am using the slices?]),
+  ("rust", "contento", [It does not compile. That is what borrowing is for: the text lives as long as someone is looking at it. Like me and my bolts.]),
+)
+
+#comparacion("mi-k1", "Searching the lines of a text", ```rust
+fn main() {
+    let text = "Rust:\nsafe, fast.\nTrust in rust.";
+    let found: Vec<&str> = text
+        .lines()
+        .filter(|l| l.to_lowercase().contains("rust"))
+        .collect();
+    for l in found {
+        println!("{l}");
+    }
+}
+```,
+  salida: "Rust:\nTrust in rust.\n",
+  python: (```python
+text = "Rust:\nsafe, fast.\nTrust in rust."
+found = [l for l in text.splitlines() if "rust" in l.lower()]
+for l in found:
+    print(l)
+```, "Rust:\nTrust in rust.\n"),
+  javascript: (```javascript
+const text = "Rust:\nsafe, fast.\nTrust in rust.";
+const found = text.split("\n").filter((l) => l.toLowerCase().includes("rust"));
+for (const l of found) console.log(l);
+```, "Rust:\nTrust in rust.\n"),
+  csharp: (```csharp
+var text = "Rust:\nsafe, fast.\nTrust in rust.";
+var found = text.Split('\n').Where(l => l.ToLower().Contains("rust"));
+foreach (var l in found) Console.WriteLine(l);
+```, "Rust:\nTrust in rust.\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        String text = "Rust:\nsafe, fast.\nTrust in rust.";
+        text.lines().filter(l -> l.toLowerCase().contains("rust")).forEach(System.out::println);
+    }
+}
+```, "Rust:\nTrust in rust.\n"),
+  trampa: "In Rust, each line found is a `&str` pointing into the original text: nothing is copied, and the compiler guarantees that the text lives as long as you use the results (that is why `search` has a lifetime in its signature). In Python, JavaScript, C# and Java, splitting the text creates new strings.")

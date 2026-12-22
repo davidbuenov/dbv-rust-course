@@ -89,6 +89,59 @@ fn main() {
   enunciado: "Complete `saludo` so that it returns the text `Hola, <nombre>!`. For example, saludo(\"Ana\") must return \"Hola, Ana!\". (The greeting stays in Spanish because the tests compare the text exactly.) Use `format!`, which works like `println!` but returns a `String` instead of printing.",
   pistas: ("`format!` takes the same arguments as `println!`.", "`format!(\"Hola, {nombre}!\")`. Notice that the last expression of the function has no semicolon."))
 
+#dialogo(
+  ("baby", [In JavaScript I put whatever I want inside `${}` and that is it.]),
+  ("rust", "serio", [And if you get a name wrong, you print `undefined` in production. Here, if the variable does not exist, it does not compile.]),
+  ("baby", "duda", [It will not even let me try?]),
+  ("rust", "contento", [It lets you try as many times as you like. What it does not let you do is get it _wrong_ without noticing.]),
+)
+
+#comparacion("pp-k1", "Formatting what you print", ```rust
+fn main() {
+    let name = "Ana";
+    let points = 30;
+    println!("{name}: {points} points");
+    println!("{:.2}", 3.14159);
+    println!("[{:>5}]", 42);
+}
+```,
+  salida: "Ana: 30 points\n3.14\n[   42]\n",
+  python: (```python
+name = "Ana"
+points = 30
+print(f"{name}: {points} points")
+print(f"{3.14159:.2f}")
+print(f"[{42:>5}]")
+```, "Ana: 30 points\n3.14\n[   42]\n"),
+  javascript: (```javascript
+const name = "Ana";
+const points = 30;
+console.log(`${name}: ${points} points`);
+console.log((3.14159).toFixed(2));
+console.log(`[${String(42).padStart(5)}]`);
+```, "Ana: 30 points\n3.14\n[   42]\n"),
+  csharp: (```csharp
+var name = "Ana";
+var points = 30;
+Console.WriteLine($"{name}: {points} points");
+Console.WriteLine($"{3.14159:F2}");
+Console.WriteLine($"[{42,5}]");
+```, "Ana: 30 points\n3.14\n[   42]\n"),
+  java: (```java
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        String name = "Ana";
+        int points = 30;
+        System.out.println(name + ": " + points + " points");
+        System.out.println(String.format(Locale.ROOT, "%.2f", 3.14159));
+        System.out.println(String.format("[%5d]", 42));
+    }
+}
+```, "Ana: 30 points\n3.14\n[   42]\n"),
+  trampa: "In Rust the format is checked at compile time: a `{}` without an argument, or a `{name}` that does not exist, is a compile error. In JavaScript, a misspelled name inside `${}` fails only when it runs, and in C# or Java the decimal separator depends on the system language (`3,14` on a Spanish computer) unless you fix it.")
+
 == A project with `cargo`
 
 For anything more than a single file we use *Cargo*: project manager, dependency manager and build tool. Create a project:

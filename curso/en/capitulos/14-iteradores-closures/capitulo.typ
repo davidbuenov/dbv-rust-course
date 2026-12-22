@@ -87,6 +87,58 @@ fn main() {
   explicacion: "`into_iter()` consumes the vector: the iterator takes it. After that, `v` no longer exists and line 4 uses it. With `iter()` it is only borrowed and `v` would still be valid.",
   pistas: ("What does `into_iter` do with the ownership of the vector?",))
 
+#dialogo(
+  ("baby", "susto", [I wrote a `map` with a `println!` inside and it prints nothing! It is broken!]),
+  ("rust", [It is not broken: it is lazy. An iterator does nothing until someone consumes it, with `collect`, `sum` or a `for`.]),
+  ("baby", "serio", [Like you on Mondays.]),
+  ("rust", "contento", [Exactly. And the compiler warns you if you create an iterator and do not use it. Nobody warns me.]),
+)
+
+#comparacion("it-k1", "Filtering and transforming", ```rust
+fn main() {
+    let v = vec![1, 2, 3, 4, 5, 6];
+    let evens: Vec<i32> = v.iter().filter(|&&x| x % 2 == 0).map(|x| x * 10).collect();
+    println!("{:?}", evens);
+    let _unconsumed = v.iter().map(|x| {
+        println!("never printed");
+        x * 2
+    });
+}
+```,
+  salida: "[20, 40, 60]\n",
+  python: (```python
+v = [1, 2, 3, 4, 5, 6]
+evens = [x * 10 for x in v if x % 2 == 0]
+print(evens)
+unconsumed = map(lambda x: print("never printed"), v)
+```, "[20, 40, 60]\n"),
+  javascript: (```javascript
+const v = [1, 2, 3, 4, 5, 6];
+const evens = v.filter((x) => x % 2 === 0).map((x) => x * 10);
+console.log(evens);
+const consumed = v.map((x) => x * 2);
+console.log(consumed.length);
+```, "[ 20, 40, 60 ]\n6\n"),
+  csharp: (```csharp
+var v = new List<int> { 1, 2, 3, 4, 5, 6 };
+var evens = v.Where(x => x % 2 == 0).Select(x => x * 10);
+Console.WriteLine(string.Join(", ", evens));
+var unconsumed = v.Select(x => { Console.WriteLine("never printed"); return x * 2; });
+```, "20, 40, 60\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> v = List.of(1, 2, 3, 4, 5, 6);
+        List<Integer> evens = v.stream().filter(x -> x % 2 == 0).map(x -> x * 10).toList();
+        System.out.println(evens);
+        var unconsumed = v.stream().map(x -> { System.out.println("never printed"); return x * 2; });
+    }
+}
+```, "[20, 40, 60]\n"),
+  trampa: "Rust adapters (`map`, `filter`) are lazy, like Java `Stream`s, LINQ in C# or `map` in Python: they do nothing until something consumes the iterator (`collect`, `sum`, a `for`). In JavaScript, an array's `filter` and `map` run right away and create a new array at each step.")
+
 == Iterators versus loops
 
 An `iter().filter().map().sum()` chain usually compiles to the same machine code as the hand-written loop (_zero-cost abstraction_), and avoids indices: with them, the overflows of `v[i]` disappear. In exchange, a long chain can be hard to read: if it needs three comments, a loop is better.

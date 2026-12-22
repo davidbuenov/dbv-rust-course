@@ -25,6 +25,15 @@ mi-app/
 
 This division is the key to security: the interface is web code, which is treated as _untrusted_, and it can only do what the core explicitly exposes.
 
+// dialogo-23-tauri
+
+#dialogo(
+  ("baby", "duda", [A desktop app with HTML? Is that not Electron?]),
+  ("rust", [Similar on the outside. Inside, Tauri uses the browser the system already has and the logic is in Rust, so the installer is a few megabytes, not a hundred.]),
+  ("baby", "contento", [And can the window do whatever it wants?]),
+  ("rust", "serio", [Only what you allow it, command by command. The window asks; Rust decides.]),
+)
+
 == A command
 
 A _command_ is a Rust function that the interface can call. It is marked with `#[tauri::command]` and registered at startup. This is the shape of this very app's command, the one that prepares the folder where your exercises are saved:

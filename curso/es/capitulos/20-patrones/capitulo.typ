@@ -49,6 +49,82 @@ fn main() {
   explicacion: "`let` necesita un patrón irrefutable y `Some(n)` puede no encajar (si fuese `None`). Soluciones: `if let`, `let ... else { return }`, o `match`.",
   pistas: ("¿Qué pasa si `v` es `None`?",))
 
+#dialogo(
+  ("baby", "contento", [He añadido `Ambar` al semáforo. Fácil.]),
+  ("rust", "duda", [¿Y has mirado todos los sitios donde se usa?]),
+  ("baby", "serio", [No hace falta: el compilador me ha dado la lista. Tres `match` sin el caso nuevo.]),
+  ("rust", "contento", [Eso es: un `match` tiene que cubrirlo todo. En Python te habrías enterado en producción, con un `None` a las tres de la mañana.]),
+)
+
+#comparacion("pa-k1", "Olvidar un caso", ```rust
+enum Semaforo {
+    Rojo,
+    Ambar,
+    Verde,
+}
+
+fn accion(s: Semaforo) -> &'static str {
+    match s {
+        Semaforo::Rojo => "para",
+        Semaforo::Verde => "pasa",
+    }
+}
+
+fn main() {
+    println!("{}", accion(Semaforo::Ambar));
+}
+```,
+  compila: false,
+  python: (```python
+from enum import Enum
+
+
+class Semaforo(Enum):
+    ROJO = 1
+    AMBAR = 2
+    VERDE = 3
+
+
+def accion(s):
+    match s:
+        case Semaforo.ROJO:
+            return "para"
+        case Semaforo.VERDE:
+            return "pasa"
+
+
+print(accion(Semaforo.AMBAR))
+```, "None\n"),
+  javascript: (```javascript
+function accion(s) {
+    switch (s) {
+        case "rojo": return "para";
+        case "verde": return "pasa";
+    }
+}
+
+console.log(accion("ambar"));
+```, "undefined\n"),
+  java: (```java
+public class Main {
+    enum Semaforo { ROJO, AMBAR, VERDE }
+
+    static String accion(Semaforo s) {
+        String r = null;
+        switch (s) {
+            case ROJO: r = "para"; break;
+            case VERDE: r = "pasa"; break;
+        }
+        return r;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(accion(Semaforo.AMBAR));
+    }
+}
+```, "null\n"),
+  trampa: "Un `match` de Rust tiene que cubrir todos los casos (error E0004): si añades `Ambar` al `enum` y se te olvida tratarlo en algún sitio, no compila. En Python o JavaScript el caso olvidado devuelve `None` o `undefined` sin avisar; en Java y C# solo lo comprueban las expresiones `switch` modernas, no las sentencias `switch` clásicas.")
+
 == Patrones avanzados
 
 #codigo("pa-c2", ejecutable: true, ```rust

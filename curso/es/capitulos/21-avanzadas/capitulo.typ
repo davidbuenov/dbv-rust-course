@@ -97,6 +97,70 @@ fn main() {
   explicacion: "`Metros` no implementa `Add`, así que `+` no está definido. Hay que escribir `impl Add for Metros`.",
   pistas: ("¿Qué rasgo hay detrás del operador `+`?",))
 
+#dialogo(
+  ("baby", "contento", [He sumado la distancia y el tiempo: 109.58. ¡Récord del mundo!]),
+  ("rust", "serio", [¿De qué? ¿De metrosegundos? Con números sueltos, ningún lenguaje te lo impide.]),
+  ("baby", "duda", [¿Y en Rust sí?]),
+  ("rust", [Si los envuelves: `struct Metros(f64)` y `struct Segundos(f64)` son tipos distintos, sin coste al ejecutar. Y con `Add` decides qué se puede sumar con qué.]),
+)
+
+#comparacion("av-k1", "Sumar metros con segundos", ```rust
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy)]
+struct Metros(f64);
+
+#[derive(Debug, Clone, Copy)]
+struct Segundos(f64);
+
+impl Add for Metros {
+    type Output = Metros;
+    fn add(self, otro: Metros) -> Metros {
+        Metros(self.0 + otro.0)
+    }
+}
+
+fn main() {
+    let d = Metros(100.0) + Segundos(9.58);
+    println!("{:?}", d);
+}
+```,
+  compila: false,
+  python: (```python
+metros = 100.0
+segundos = 9.58
+print(metros + segundos)
+```, "109.58\n"),
+  javascript: (```javascript
+const metros = 100.0;
+const segundos = 9.58;
+console.log(metros + segundos);
+```, "109.58\n"),
+  csharp: (```csharp
+double metros = 100.0;
+double segundos = 9.58;
+Console.WriteLine(metros + segundos);
+```, "109.58\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        double metros = 100.0;
+        double segundos = 9.58;
+        System.out.println(metros + segundos);
+    }
+}
+```, "109.58\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    double metros = 100.0;
+    double segundos = 9.58;
+    std::cout << metros + segundos << "\n";
+}
+```, "109.58\n"),
+  trampa: "Con un tipo nuevo (`struct Metros(f64)`), Rust distingue magnitudes que en memoria son el mismo `f64`, sin coste al ejecutar, y al implementar `Add` decides qué se puede sumar. `Metros + Segundos` no compila (error E0308). Con números sueltos, ningún lenguaje te impide sumar metros y segundos.")
+
 == Macros
 
 Una _macro_ genera código antes de compilar. `println!`, `vec!` y `assert_eq!` lo son (llevan `!`). Las macros declarativas se escriben con `macro_rules!`; las _procedurales_ (como `#[derive(...)]`) son programas que se ejecutan _en tu equipo mientras compilas_: otra razón para verificar las dependencias (capítulo 15).

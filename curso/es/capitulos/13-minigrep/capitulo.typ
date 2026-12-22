@@ -110,3 +110,49 @@ fn main() {
 #ejercicio("mi-e3", "Una configuración que no se cae",
   enunciado: "Completa `Config::crear(&[String]) -> Result<Config, String>`: necesita al menos 3 argumentos (programa, consulta, fichero). Con menos, `Err` con un mensaje de uso.",
   pistas: ("Comprueba `args.len()` antes de indexar: es el `indexing_slicing` del capítulo 5.",))
+
+#dialogo(
+  ("baby", [Para buscar en las líneas, en Python hago `splitlines()` y una lista por comprensión.]),
+  ("rust", [Y cada línea es una cadena nueva. Aquí `lines()` y `filter` te dan trozos del texto original, sin copiar nada.]),
+  ("baby", "duda", [¿Y si borro el texto mientras uso los trozos?]),
+  ("rust", "contento", [No compila. Para eso está el préstamo: el texto vive mientras haya alguien mirándolo. Como yo con mis tuercas.]),
+)
+
+#comparacion("mi-k1", "Buscar en las líneas de un texto", ```rust
+fn main() {
+    let texto = "Rust:\nseguro, rapido.\nConfia en rust.";
+    let encontradas: Vec<&str> = texto
+        .lines()
+        .filter(|l| l.to_lowercase().contains("rust"))
+        .collect();
+    for l in encontradas {
+        println!("{l}");
+    }
+}
+```,
+  salida: "Rust:\nConfia en rust.\n",
+  python: (```python
+texto = "Rust:\nseguro, rapido.\nConfia en rust."
+encontradas = [l for l in texto.splitlines() if "rust" in l.lower()]
+for l in encontradas:
+    print(l)
+```, "Rust:\nConfia en rust.\n"),
+  javascript: (```javascript
+const texto = "Rust:\nseguro, rapido.\nConfia en rust.";
+const encontradas = texto.split("\n").filter((l) => l.toLowerCase().includes("rust"));
+for (const l of encontradas) console.log(l);
+```, "Rust:\nConfia en rust.\n"),
+  csharp: (```csharp
+var texto = "Rust:\nseguro, rapido.\nConfia en rust.";
+var encontradas = texto.Split('\n').Where(l => l.ToLower().Contains("rust"));
+foreach (var l in encontradas) Console.WriteLine(l);
+```, "Rust:\nConfia en rust.\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        String texto = "Rust:\nseguro, rapido.\nConfia en rust.";
+        texto.lines().filter(l -> l.toLowerCase().contains("rust")).forEach(System.out::println);
+    }
+}
+```, "Rust:\nConfia en rust.\n"),
+  trampa: "En Rust, cada línea encontrada es un `&str` que apunta al texto original: no se copia nada, y el compilador garantiza que el texto vive mientras uses los resultados (por eso `buscar` lleva un tiempo de vida en su firma). En Python, JavaScript, C# y Java, partir el texto crea cadenas nuevas.")

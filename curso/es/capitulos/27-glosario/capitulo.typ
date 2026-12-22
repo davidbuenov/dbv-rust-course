@@ -53,3 +53,12 @@ Los términos están en orden alfabético. En la aplicación puedes buscarlos es
 #termino("unsafe", "unsafe", "Bloque donde el programador, y no el compilador, garantiza ciertas condiciones de seguridad de memoria.", capitulo: "avanzadas", alias: ("inseguro", "código inseguro",))
 #termino("vec", "Vec", "Vector: lista de tamaño variable de elementos del mismo tipo, en el montón.", capitulo: "colecciones", alias: ("vector", "lista",))
 #termino("lifetime", "Vida (lifetime)", "Tramo del programa durante el que una referencia es válida; el compilador lo comprueba y a veces hay que anotarlo (`'a`).", capitulo: "genericos", alias: ("lifetime", "vida de una referencia", "tiempo de vida",))
+
+// dialogo-27-glosario
+
+#dialogo(
+  ("baby", "contento", [¡Me he leído el glosario entero! Ya sé qué es un _lifetime_.]),
+  ("rust", "duda", [¿Y sabrías escribir uno?]),
+  ("baby", "serio", […Sé dónde está la definición.]),
+  ("rust", "contento", [Es un principio. Ahora vuelve al capítulo y haz el ejercicio: las palabras se aprenden usándolas.]),
+)

@@ -83,6 +83,56 @@ fn main() {
   respuesta: (imprime: "7"),
   explicacion: "Hay tres dueños (`a`, `b`, `c`); `drop(b)` deja dos. El contador vale 2 y `*c` vale 5: 2 + 5 = 7.")
 
+#dialogo(
+  ("baby", "duda", [¿Y quién recoge la basura en Rust? ¿Tú?]),
+  ("rust", "serio", [Nadie. Cada valor se libera cuando se va su dueño. Y si necesitas varios dueños, `Rc` lleva la cuenta.]),
+  ("baby", "contento", [¡Como `shared_ptr` de C++!]),
+  ("rust", [Como `shared_ptr`, con la misma pega: dos `Rc` que se apuntan entre sí no se liberan nunca. Para romper el círculo está `Weak`.]),
+)
+
+#comparacion("pi-k1", "Varios dueños, una cuenta", ```rust
+use std::rc::Rc;
+
+fn main() {
+    let a = Rc::new(vec![1, 2, 3]);
+    let b = Rc::clone(&a);
+    println!("referencias: {}", Rc::strong_count(&a));
+    drop(b);
+    println!("referencias: {}", Rc::strong_count(&a));
+}
+```,
+  salida: "referencias: 2\nreferencias: 1\n",
+  python: (```python
+import weakref
+
+
+class Datos:
+    pass
+
+
+a = Datos()
+b = a
+weakref.finalize(a, print, "liberado")
+del b
+print("queda a")
+del a
+print("fin")
+```, "queda a\nliberado\nfin\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+int main() {
+    auto a = std::make_shared<std::vector<int>>(std::vector<int>{1, 2, 3});
+    auto b = a;
+    std::cout << "referencias: " << a.use_count() << "\n";
+    b.reset();
+    std::cout << "referencias: " << a.use_count() << "\n";
+}
+```, "referencias: 2\nreferencias: 1\n"),
+  trampa: "`Rc<T>` cuenta referencias, como `std::shared_ptr` de C++ o el propio CPython, y libera el valor en cuanto la cuenta llega a cero, sin recolector de basura. Java, C# y JavaScript usan un recolector: no sabes cuándo se libera algo. Como en C++, dos `Rc` que se apuntan entre sí no se liberan nunca; para eso está `Weak`.")
+
 == `RefCell<T>`: mutar con comprobación en ejecución
 
 #codigo("pi-c3", ejecutable: true, ```rust

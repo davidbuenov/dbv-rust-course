@@ -7,6 +7,15 @@ Reference material to keep at hand while you read the course. Adapted from the a
 
 #atribucion("rust-book", "apéndices A, B, C y D, resumidos y reordenados")
 
+// dialogo-26-apendices
+
+#dialogo(
+  ("baby", "duda", [Do I have to read the appendices too?]),
+  ("rust", [Not in one go. They are for coming back to: keywords, operators, derivable traits, editions.]),
+  ("baby", "contento", [Like a dictionary.]),
+  ("rust", "contento", [Like a dictionary that does not bite. The compiler already bites for both of us.]),
+)
+
 == A. Keywords
 
 *Active:* `as`, `async`, `await`, `break`, `const`, `continue`, `crate`, `dyn`, `else`, `enum`, `extern`, `false`, `fn`, `for`, `if`, `impl`, `in`, `let`, `loop`, `match`, `mod`, `move`, `mut`, `pub`, `ref`, `return`, `self`, `Self`, `static`, `struct`, `super`, `trait`, `true`, `type`, `unsafe`, `use`, `where`, `while`.

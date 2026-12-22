@@ -34,6 +34,15 @@ Tauri genera de serie instaladores NSIS, `.dmg`, `.deb` o AppImage, pero no MSIX
 - Sin incidencias de seguridad abiertas relevantes.
 - Comprobar cómo invoca al CLI de Tauri (por ejemplo, con un flag para usar `npm` si el proyecto no tiene `cargo-tauri`).
 
+// dialogo-25-microsoft-store
+
+#dialogo(
+  ("baby", "contento", [¡Mi app ya está en la Store! Bueno, casi. Dice que la identidad no coincide.]),
+  ("rust", "contento", [Bienvenido a la parte del desarrollo que no sale en los tutoriales.]),
+  ("baby", "duda", [¿Y eso se arregla con Rust?]),
+  ("rust", [Se arregla leyendo: el nombre, el editor y la versión del paquete tienen que ser exactamente los de la consola de socios. Ni el compilador más listo te salva de un guion de más.]),
+)
+
 == La identidad del paquete tiene que coincidir con la consola
 
 El paquete MSIX lleva una identidad (nombre del paquete, editor) que _tiene que coincidir exactamente_ con la que reservaste en la consola de la tienda. Un nombre técnico interno (el del repositorio) puede no estar reservado aunque sí lo esté el comercial. Dos fallos reales documentados:

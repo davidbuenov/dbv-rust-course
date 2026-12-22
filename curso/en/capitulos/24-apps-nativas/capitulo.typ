@@ -69,6 +69,15 @@ fn main() {
 #reto("na-r2", "explicar", "An AI “fixes” a `not allowed by ACL` error by adding the permission to all windows with `\"windows\": [\"*\"]` and a long list of permissions. What is the problem?",
   explicacion: "It grants to any window (including those that load content you do not control) permissions that only one needs. It breaks least privilege. The right thing is to find out which window needs which permission, and give it only to that one; and if it is a dynamic label, use a specific pattern (`doc-*`), not a general wildcard.")
 
+// dialogo-24-apps-nativas
+
+#dialogo(
+  ("baby", "contento", [I gave my app permission to read the whole disk. Just in case.]),
+  ("rust", "susto", [Just in case what? In case someone injects a script into the window and wants to read it too?]),
+  ("baby", "serio", [Fine, fine… only the folder the user picks.]),
+  ("rust", [That is a well-designed capability: the minimum the app needs, not one folder more.]),
+)
+
 == Web content inside an app
 
 The interface is a web page, and as with any web page, you have to take care of what runs. Three defenses, all three present in this application:

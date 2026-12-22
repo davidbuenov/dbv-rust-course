@@ -49,6 +49,82 @@ fn main() {
   explicacion: "`let` needs an irrefutable pattern and `Some(n)` may not match (if it were `None`). Solutions: `if let`, `let ... else { return }`, or `match`.",
   pistas: ("What happens if `v` is `None`?",))
 
+#dialogo(
+  ("baby", "contento", [I added `Amber` to the traffic light. Easy.]),
+  ("rust", "duda", [And did you check every place it is used?]),
+  ("baby", "serio", [No need: the compiler gave me the list. Three `match`es missing the new case.]),
+  ("rust", "contento", [That is it: a `match` has to cover everything. In Python you would have found out in production, with a `None` at three in the morning.]),
+)
+
+#comparacion("pa-k1", "Forgetting a case", ```rust
+enum TrafficLight {
+    Red,
+    Amber,
+    Green,
+}
+
+fn action(s: TrafficLight) -> &'static str {
+    match s {
+        TrafficLight::Red => "stop",
+        TrafficLight::Green => "go",
+    }
+}
+
+fn main() {
+    println!("{}", action(TrafficLight::Amber));
+}
+```,
+  compila: false,
+  python: (```python
+from enum import Enum
+
+
+class TrafficLight(Enum):
+    RED = 1
+    AMBER = 2
+    GREEN = 3
+
+
+def action(s):
+    match s:
+        case TrafficLight.RED:
+            return "stop"
+        case TrafficLight.GREEN:
+            return "go"
+
+
+print(action(TrafficLight.AMBER))
+```, "None\n"),
+  javascript: (```javascript
+function action(s) {
+    switch (s) {
+        case "red": return "stop";
+        case "green": return "go";
+    }
+}
+
+console.log(action("amber"));
+```, "undefined\n"),
+  java: (```java
+public class Main {
+    enum TrafficLight { RED, AMBER, GREEN }
+
+    static String action(TrafficLight s) {
+        String r = null;
+        switch (s) {
+            case RED: r = "stop"; break;
+            case GREEN: r = "go"; break;
+        }
+        return r;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(action(TrafficLight.AMBER));
+    }
+}
+```, "null\n"),
+  trampa: "A Rust `match` has to cover every case (error E0004): if you add `Amber` to the `enum` and forget to handle it somewhere, it does not compile. In Python or JavaScript the forgotten case returns `None` or `undefined` silently; in Java and C# only modern `switch` expressions check it, not classic `switch` statements.")
+
 == Advanced patterns
 
 #codigo("pa-c2", ejecutable: true, ```rust

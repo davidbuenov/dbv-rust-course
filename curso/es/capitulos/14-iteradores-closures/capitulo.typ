@@ -87,6 +87,58 @@ fn main() {
   explicacion: "`into_iter()` consume el vector: se lo lleva el iterador. Después, `v` ya no existe y la línea 4 lo usa. Con `iter()` solo se presta y `v` seguiría siendo válido.",
   pistas: ("¿Qué hace `into_iter` con la propiedad del vector?",))
 
+#dialogo(
+  ("baby", "susto", [¡He escrito un `map` con un `println!` dentro y no imprime nada! ¡Se ha roto!]),
+  ("rust", [No se ha roto: es perezoso. Un iterador no hace nada hasta que alguien lo consume, con `collect`, `sum` o un `for`.]),
+  ("baby", "serio", [Como tú los lunes.]),
+  ("rust", "contento", [Exacto. Y el compilador te avisa si creas un iterador y no lo usas. A mí nadie me avisa.]),
+)
+
+#comparacion("it-k1", "Filtrar y transformar", ```rust
+fn main() {
+    let v = vec![1, 2, 3, 4, 5, 6];
+    let pares: Vec<i32> = v.iter().filter(|&&x| x % 2 == 0).map(|x| x * 10).collect();
+    println!("{:?}", pares);
+    let _sin_consumir = v.iter().map(|x| {
+        println!("nunca se imprime");
+        x * 2
+    });
+}
+```,
+  salida: "[20, 40, 60]\n",
+  python: (```python
+v = [1, 2, 3, 4, 5, 6]
+pares = [x * 10 for x in v if x % 2 == 0]
+print(pares)
+sin_consumir = map(lambda x: print("nunca se imprime"), v)
+```, "[20, 40, 60]\n"),
+  javascript: (```javascript
+const v = [1, 2, 3, 4, 5, 6];
+const pares = v.filter((x) => x % 2 === 0).map((x) => x * 10);
+console.log(pares);
+const consumido = v.map((x) => x * 2);
+console.log(consumido.length);
+```, "[ 20, 40, 60 ]\n6\n"),
+  csharp: (```csharp
+var v = new List<int> { 1, 2, 3, 4, 5, 6 };
+var pares = v.Where(x => x % 2 == 0).Select(x => x * 10);
+Console.WriteLine(string.Join(", ", pares));
+var sinConsumir = v.Select(x => { Console.WriteLine("nunca se imprime"); return x * 2; });
+```, "20, 40, 60\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> v = List.of(1, 2, 3, 4, 5, 6);
+        List<Integer> pares = v.stream().filter(x -> x % 2 == 0).map(x -> x * 10).toList();
+        System.out.println(pares);
+        var sinConsumir = v.stream().map(x -> { System.out.println("nunca se imprime"); return x * 2; });
+    }
+}
+```, "[20, 40, 60]\n"),
+  trampa: "Los adaptadores de Rust (`map`, `filter`) son perezosos, como los `Stream` de Java, LINQ en C# o `map` en Python: no hacen nada hasta que algo consume el iterador (`collect`, `sum`, un `for`). En JavaScript, `filter` y `map` de un array trabajan en el acto y crean un array nuevo en cada paso.")
+
 == Iteradores frente a bucles
 
 Un encadenamiento `iter().filter().map().sum()` suele compilar al mismo código máquina que el bucle escrito a mano (_abstracción de coste cero_), y evita los índices: con ellos desaparecen los desbordamientos de `v[i]`. A cambio, una cadena larga puede ser difícil de leer: si necesita tres comentarios, un bucle es mejor.

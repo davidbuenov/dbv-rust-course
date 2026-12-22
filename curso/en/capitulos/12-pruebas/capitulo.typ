@@ -45,6 +45,54 @@ fn main() {
   respuesta: (imprime: "true"),
   explicacion: "`assert_eq!` panics when the values differ, and that is exactly what `#[test]` interprets as a failure. `catch_unwind` catches that panic (here we use it just to see it; the panic message goes to the error output).")
 
+#dialogo(
+  ("baby", "contento", [All my Java `assert`s pass! Even the wrong one.]),
+  ("rust", "contento", [Of course they pass: in Java, `assert` does nothing unless you run with `-ea`. It is the most optimistic test in the world.]),
+  ("baby", "susto", [And I have been doing this for a year!?]),
+  ("rust", [In Rust, `assert!` and `assert_eq!` are always checked, in `--release` too. The only one that disappears is `debug_assert!`, and its name says so.]),
+)
+
+#comparacion("pr-k1", "A check that fails", ```rust
+fn double_it(x: i32) -> i32 {
+    x * 2
+}
+
+fn main() {
+    let r = std::panic::catch_unwind(|| assert_eq!(double_it(2), 5));
+    println!("{}", if r.is_err() { "fails" } else { "passes" });
+}
+```,
+  salida: "fails\n",
+  python: (```python
+def double_it(x):
+    return x * 2
+
+
+try:
+    assert double_it(2) == 5
+    print("passes")
+except AssertionError:
+    print("fails")
+```, "fails\n"),
+  javascript: (```javascript
+const double_it = (x) => x * 2;
+console.assert(double_it(2) === 5);
+console.log("passes");
+```, "passes\n"),
+  java: (```java
+public class Main {
+    static int double_it(int x) {
+        return x * 2;
+    }
+
+    public static void main(String[] args) {
+        assert double_it(2) == 5;
+        System.out.println("passes");
+    }
+}
+```, "passes\n"),
+  trampa: "`assert_eq!` always checks, also when built with `--release`; Rust also prints the two values that do not match. In Java, `assert` does nothing without `-ea`; JavaScript's `console.assert` writes a warning and carries on; and `python -O` removes Python's `assert`s.")
+
 == What to test
 
 - The normal case (_happy path_).

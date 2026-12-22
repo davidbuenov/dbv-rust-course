@@ -89,6 +89,59 @@ fn main() {
   enunciado: "Completa `saludo` para que devuelva el texto `Hola, <nombre>!`. Por ejemplo, saludo(\"Ana\") debe devolver \"Hola, Ana!\". Usa `format!`, que funciona como `println!` pero devuelve un `String` en lugar de imprimir.",
   pistas: ("`format!` recibe lo mismo que `println!`.", "`format!(\"Hola, {nombre}!\")`. Fíjate en que la última expresión de la función no lleva punto y coma."))
 
+#dialogo(
+  ("baby", [En JavaScript meto lo que quiera entre `${}` y listo.]),
+  ("rust", "serio", [Y si te equivocas de nombre, imprimes `undefined` en producción. Aquí, si la variable no existe, no compila.]),
+  ("baby", "duda", [¿Ni siquiera me deja intentarlo?]),
+  ("rust", "contento", [Te deja intentarlo todas las veces que quieras. Lo que no te deja es _equivocarte_ sin enterarte.]),
+)
+
+#comparacion("pp-k1", "Dar formato a lo que imprimes", ```rust
+fn main() {
+    let nombre = "Ana";
+    let puntos = 30;
+    println!("{nombre}: {puntos} puntos");
+    println!("{:.2}", 3.14159);
+    println!("[{:>5}]", 42);
+}
+```,
+  salida: "Ana: 30 puntos\n3.14\n[   42]\n",
+  python: (```python
+nombre = "Ana"
+puntos = 30
+print(f"{nombre}: {puntos} puntos")
+print(f"{3.14159:.2f}")
+print(f"[{42:>5}]")
+```, "Ana: 30 puntos\n3.14\n[   42]\n"),
+  javascript: (```javascript
+const nombre = "Ana";
+const puntos = 30;
+console.log(`${nombre}: ${puntos} puntos`);
+console.log((3.14159).toFixed(2));
+console.log(`[${String(42).padStart(5)}]`);
+```, "Ana: 30 puntos\n3.14\n[   42]\n"),
+  csharp: (```csharp
+var nombre = "Ana";
+var puntos = 30;
+Console.WriteLine($"{nombre}: {puntos} puntos");
+Console.WriteLine($"{3.14159:F2}");
+Console.WriteLine($"[{42,5}]");
+```, "Ana: 30 puntos\n3.14\n[   42]\n"),
+  java: (```java
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        String nombre = "Ana";
+        int puntos = 30;
+        System.out.println(nombre + ": " + puntos + " puntos");
+        System.out.println(String.format(Locale.ROOT, "%.2f", 3.14159));
+        System.out.println(String.format("[%5d]", 42));
+    }
+}
+```, "Ana: 30 puntos\n3.14\n[   42]\n"),
+  trampa: "En Rust el formato se comprueba al compilar: un `{}` sin argumento, o un `{nombre}` que no existe, es un error de compilación. En JavaScript, un nombre mal escrito dentro de `${}` es un error al ejecutar, y en C# o Java el número de decimales depende del idioma del sistema (`3,14` en un equipo en español) salvo que lo fijes.")
+
 == Un proyecto con `cargo`
 
 Para algo más que un archivo suelto usamos *Cargo*: gestor de proyectos, de dependencias y de compilación. Crea un proyecto:

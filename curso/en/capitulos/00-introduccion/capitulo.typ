@@ -50,6 +50,43 @@ fn main() {
   explicacion: "Multiplication comes before addition, as in almost every language: 3 * 4 = 12 and 2 + 12 = 14. The braces {} inside the text are replaced by the value.",
   pistas: ("Look at operator precedence.",))
 
+#dialogo(
+  ("baby", "duda", [I already know Python. Why would I want another language that complains about everything?]),
+  ("rust", [So that the compiler finds your mistakes instead of your users at three in the morning. And it does not complain: it _warns_. There is a difference.]),
+  ("baby", "contento", [Fine, but if it scolds me too much, I am telling on it.]),
+)
+
+#comparacion("intro-k1", "\"Hello, world\"", ```rust
+fn main() {
+    println!("Hello, world");
+}
+```,
+  salida: "Hello, world\n",
+  python: (```python
+print("Hello, world")
+```, "Hello, world\n"),
+  javascript: (```javascript
+console.log("Hello, world");
+```, "Hello, world\n"),
+  csharp: (```csharp
+Console.WriteLine("Hello, world");
+```, "Hello, world\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, world");
+    }
+}
+```, "Hello, world\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Hello, world\n";
+}
+```, "Hello, world\n"),
+  trampa: "Every Rust program starts at `fn main`, and `println!` has a `!` because it is a macro, not a function: the compiler checks the format string before anything runs.")
+
 == Course map
 
 Chapters 0 to 25 are drafts that the author is still reviewing; at the end you have the appendices and a glossary where you can look up any term.

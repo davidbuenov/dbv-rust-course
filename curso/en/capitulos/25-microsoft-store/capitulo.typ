@@ -34,6 +34,15 @@ Tauri generates NSIS installers, `.dmg`, `.deb` or AppImage out of the box, but 
 - No relevant open security issues.
 - Check how it invokes the Tauri CLI (for example, with a flag to use `npm` if the project does not have `cargo-tauri`).
 
+// dialogo-25-microsoft-store
+
+#dialogo(
+  ("baby", "contento", [My app is on the Store! Well, almost. It says the identity does not match.]),
+  ("rust", "contento", [Welcome to the part of development that tutorials leave out.]),
+  ("baby", "duda", [And does Rust fix that?]),
+  ("rust", [Reading fixes it: the package name, publisher and version must be exactly those in Partner Center. Not even the cleverest compiler saves you from an extra hyphen.]),
+)
+
 == The package identity has to match the console
 
 The MSIX package carries an identity (package name, publisher) that _must match exactly_ the one you reserved in the store console. An internal technical name (the repository's) may not be reserved even if the commercial one is. Two documented real failures:

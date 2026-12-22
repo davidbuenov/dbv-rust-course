@@ -28,6 +28,54 @@ Una función `async` no se ejecuta al llamarla: devuelve un _futuro_ (algo que _
 #reto("as-r1", "explicar", "¿Qué imprime este programa y por qué?\n\n`async fn f() { println!(\"dentro\"); }`\n`fn main() { let _x = f(); println!(\"fuera\"); }`",
   explicacion: "Solo imprime «fuera»: `f()` crea un futuro, pero nadie lo ejecuta (ni siquiera hay un ejecutor). El cuerpo de una función `async` no corre hasta que se hace `await` dentro de un ejecutor.")
 
+#dialogo(
+  ("baby", "susto", [¡He llamado a mi función `async` y no ha hecho nada!]),
+  ("rust", [Porque un futuro es perezoso: es una receta, no la comida. Hasta que alguien lo espera con `.await`, o un ejecutor como Tokio lo mueve, no pasa nada.]),
+  ("baby", "duda", [En JavaScript, en cuanto llamo a la función, empieza.]),
+  ("rust", "contento", [Y en Python no, como aquí. Cada uno tiene su carácter. Yo, por ejemplo, tampoco empiezo hasta el segundo café.]),
+)
+
+#comparacion("as-k1", "Llamar a una función asíncrona", ```rust
+async fn saludar() {
+    println!("hola desde async");
+}
+
+fn main() {
+    let _futuro = saludar();
+    println!("el futuro existe, pero no se ha ejecutado");
+}
+```,
+  salida: "el futuro existe, pero no se ha ejecutado\n",
+  python: (```python
+async def saludar():
+    print("hola desde async")
+
+
+corrutina = saludar()
+print("la corrutina existe, pero no se ha ejecutado")
+corrutina.close()
+```, "la corrutina existe, pero no se ha ejecutado\n"),
+  javascript: (```javascript
+async function saludar() {
+    console.log("hola desde async");
+}
+
+saludar();
+console.log("la promesa ya se ha puesto en marcha");
+```, "hola desde async\nla promesa ya se ha puesto en marcha\n"),
+  csharp: (```csharp
+var tarea = Saludar();
+Console.WriteLine("la tarea ya se ha puesto en marcha");
+await tarea;
+
+static async Task Saludar()
+{
+    Console.WriteLine("hola desde async");
+    await Task.CompletedTask;
+}
+```, "hola desde async\nla tarea ya se ha puesto en marcha\n"),
+  trampa: "Un futuro de Rust es perezoso: llamar a una función `async` no ejecuta nada hasta que alguien lo espera con `.await` o un ejecutor lo sondea. En JavaScript y C#, llamar a la función ya la pone en marcha hasta su primer `await`; en Python, como en Rust, la corrutina no arranca sola.")
+
 == Qué hace un ejecutor
 
 Un ejecutor llama repetidamente a `poll` sobre cada futuro: si está listo, devuelve `Ready(valor)`; si no, `Pending`, y el futuro avisa con un `Waker` cuando merece la pena volver a intentarlo. Se puede ver en pequeño con la biblioteca estándar:

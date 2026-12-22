@@ -52,6 +52,66 @@ fn main() {
   explicacion: "300 no cabe en un `u8`, así que `parse` falla y `map_err` convierte el error en el texto. El programa no se detiene: devuelve un `Err` que el llamador debe tratar.",
   pistas: ("¿Cuál es el máximo de un `u8`?",))
 
+#dialogo(
+  ("baby", [Yo no pongo `try`. Si falla, ya me enteraré.]),
+  ("rust", "serio", [Te enterarás tú y el usuario, a la vez, con una traza de cuarenta líneas.]),
+  ("baby", "duda", [¿Y en Rust cómo me entero?]),
+  ("rust", [Por la firma: si devuelve `Result`, puede fallar, y no puedes usar el valor sin decidir qué haces con el error. Aunque lo que decidas sea `?`.]),
+)
+
+#comparacion("er-k1", "Leer un fichero que no existe", ```rust
+use std::fs;
+
+fn main() {
+    match fs::read_to_string("no-existe.txt") {
+        Ok(texto) => println!("{texto}"),
+        Err(e) => println!("error: {:?}", e.kind()),
+    }
+}
+```,
+  salida: "error: NotFound\n",
+  python: (```python
+try:
+    with open("no-existe.txt") as f:
+        print(f.read())
+except OSError as e:
+    print("error:", type(e).__name__)
+```, "error: FileNotFoundError\n"),
+  javascript: (```javascript
+const fs = require("node:fs");
+
+try {
+    console.log(fs.readFileSync("no-existe.txt", "utf8"));
+} catch (e) {
+    console.log("error:", e.code);
+}
+```, "error: ENOENT\n"),
+  csharp: (```csharp
+try
+{
+    Console.WriteLine(File.ReadAllText("no-existe.txt"));
+}
+catch (IOException e)
+{
+    Console.WriteLine($"error: {e.GetType().Name}");
+}
+```, "error: FileNotFoundException\n"),
+  java: (```java
+import java.io.IOException;
+import java.nio.file.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try {
+            System.out.println(Files.readString(Path.of("no-existe.txt")));
+        } catch (IOException e) {
+            System.out.println("error: " + e.getClass().getSimpleName());
+        }
+    }
+}
+```, "error: NoSuchFileException\n"),
+  trampa: "En Rust el error es un valor de retorno: `read_to_string` devuelve `Result<String, io::Error>`, y no puedes usar el texto sin decidir qué haces si falla. Con excepciones, nada en la llamada te avisa: si olvidas el `try`, el programa termina. Java obliga a declarar algunas (`IOException`); Python, JavaScript y C#, ninguna.")
+
 == Tus propios errores
 
 #codigo("er-c3", ejecutable: true, ```rust

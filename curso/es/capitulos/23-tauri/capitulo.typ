@@ -25,6 +25,15 @@ mi-app/
 
 Esta división es la clave de la seguridad: la interfaz es código web, que se trata como _no fiable_, y solo puede hacer lo que el núcleo expone de forma explícita.
 
+// dialogo-23-tauri
+
+#dialogo(
+  ("baby", "duda", [¿Una app de escritorio con HTML? ¿Eso no es Electron?]),
+  ("rust", [Parecido por fuera. Por dentro, Tauri usa el navegador que ya trae el sistema y la lógica va en Rust, así que el instalador ocupa unos pocos megas, no cien.]),
+  ("baby", "contento", [¿Y la ventana puede hacer lo que quiera?]),
+  ("rust", "serio", [Solo lo que le permitas, comando a comando. La ventana pide; Rust decide.]),
+)
+
 == Un comando
 
 Un _comando_ es una función de Rust que la interfaz puede llamar. Se marca con `#[tauri::command]` y se registra al arrancar. Esta es la forma del comando de esta misma app, el que prepara la carpeta donde se guardan tus ejercicios:

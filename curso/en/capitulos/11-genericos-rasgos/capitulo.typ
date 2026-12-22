@@ -101,6 +101,101 @@ fn main() {
   respuesta: (imprime: "guau ..."),
   explicacion: "`Perro` redefines `sonido`; `Pez` uses the default method. With `dyn Animal` different types can be mixed in the same `Vec`.")
 
+#dialogo(
+  ("baby", "contento", [In JavaScript my `largest` function works for anything. Numbers, strings, whatever you throw at it.]),
+  ("rust", "duda", [And what does it return if you throw `[3, "a"]` at it?]),
+  ("baby", "duda", […The numbers win?]),
+  ("rust", "serio", [It returns 3 and says nothing. Here the generic states what it needs, `T: PartialOrd`, and the compiler checks every call. Like Java or C\#, but without erasing the types at compile time.]),
+)
+
+#comparacion("ge-k1", "A function for any comparable type", ```rust
+fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {
+    let mut m = list[0];
+    for &x in list {
+        if x > m {
+            m = x;
+        }
+    }
+    m
+}
+
+fn main() {
+    println!("{}", largest(&[3, 7, 2]));
+    println!("{}", largest(&[1.5, 0.5]));
+    // largest(&[3, "a"]); // does not compile: not the same type
+}
+```,
+  salida: "7\n1.5\n",
+  python: (```python
+def largest(list):
+    m = list[0]
+    for x in list:
+        if x > m:
+            m = x
+    return m
+
+
+print(largest([3, 7, 2]))
+print(largest([1.5, 0.5]))
+try:
+    largest([3, "a"])
+except TypeError:
+    print("TypeError at run time")
+```, "7\n1.5\nTypeError at run time\n"),
+  javascript: (```javascript
+function largest(list) {
+    let m = list[0];
+    for (const x of list) if (x > m) m = x;
+    return m;
+}
+
+console.log(largest([3, 7, 2]));
+console.log(largest([1.5, 0.5]));
+console.log(largest([3, "a"]));
+```, "7\n1.5\n3\n"),
+  csharp: (```csharp
+Console.WriteLine(Largest(new[] { 3, 7, 2 }));
+Console.WriteLine(Largest(new[] { 1.5, 0.5 }));
+
+static T Largest<T>(T[] list) where T : IComparable<T>
+{
+    var m = list[0];
+    foreach (var x in list) if (x.CompareTo(m) > 0) m = x;
+    return m;
+}
+```, "7\n1.5\n"),
+  java: (```java
+public class Main {
+    static <T extends Comparable<T>> T largest(T[] list) {
+        T m = list[0];
+        for (T x : list) if (x.compareTo(m) > 0) m = x;
+        return m;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(largest(new Integer[] { 3, 7, 2 }));
+        System.out.println(largest(new Double[] { 1.5, 0.5 }));
+    }
+}
+```, "7\n1.5\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <vector>
+
+template <typename T>
+T largest(const std::vector<T>& list) {
+    T m = list[0];
+    for (const T& x : list) if (x > m) m = x;
+    return m;
+}
+
+int main() {
+    std::cout << largest(std::vector<int>{3, 7, 2}) << "\n";
+    std::cout << largest(std::vector<double>{1.5, 0.5}) << "\n";
+}
+```, "7\n1.5\n"),
+  trampa: "In Rust, a generic declares what it needs (`T: PartialOrd`) and the compiler checks every call, like `where T : IComparable<T>` in C# or `<T extends Comparable<T>>` in Java. In Python the check comes at run time, and in JavaScript it never comes: it compares 3 with \"a\", gets false and returns 3.")
+
 == Lifetimes
 
 #codigo("ge-c3", ejecutable: true, ```rust

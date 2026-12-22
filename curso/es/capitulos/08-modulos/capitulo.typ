@@ -48,6 +48,53 @@ fn main() {
   explicacion: "`secreto` es privada del módulo `a` y `main` está fuera. Error E0603: la función es privada.",
   pistas: ("¿Quién tiene permiso para llamar a una función sin `pub`?",))
 
+#dialogo(
+  ("baby", "contento", [En Python pongo `_saldo` y todo el mundo sabe que no se toca.]),
+  ("rust", "duda", [¿Todo el mundo? ¿También el que escribió `c._saldo = 1000000` el viernes por la tarde?]),
+  ("baby", "serio", [Bueno… casi todo el mundo.]),
+  ("rust", [Aquí es el compilador quien lo sabe. Todo es privado salvo lo que marcas con `pub`, también los campos de un `struct` público.]),
+)
+
+#comparacion("mo-k1", "Un campo que no se debe tocar", ```rust
+mod banco {
+    pub struct Cuenta {
+        saldo: i64,
+    }
+
+    impl Cuenta {
+        pub fn nueva() -> Cuenta {
+            Cuenta { saldo: 0 }
+        }
+    }
+}
+
+fn main() {
+    let mut c = banco::Cuenta::nueva();
+    c.saldo = 1_000_000;
+}
+```,
+  compila: false,
+  python: (```python
+class Cuenta:
+    def __init__(self):
+        self._saldo = 0
+
+
+c = Cuenta()
+c._saldo = 1_000_000
+print(c._saldo)
+```, "1000000\n"),
+  javascript: (```javascript
+class Cuenta {
+    saldo = 0;
+}
+
+const c = new Cuenta();
+c.saldo = 1_000_000;
+console.log(c.saldo);
+```, "1000000\n"),
+  trampa: "En Rust todo es privado por defecto, también los campos de un `struct` público, y quien lo comprueba es el compilador (error E0616). En Python, el guion bajo de `_saldo` es solo una convención; en JavaScript, un campo es público salvo que lo declares con `#`.")
+
 == Traer nombres con `use`
 
 #codigo("mo-c2", ejecutable: true, ```rust

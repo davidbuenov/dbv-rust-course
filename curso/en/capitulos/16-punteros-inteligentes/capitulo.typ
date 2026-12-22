@@ -83,6 +83,56 @@ fn main() {
   respuesta: (imprime: "7"),
   explicacion: "There are three owners (`a`, `b`, `c`); `drop(b)` leaves two. The counter is 2 and `*c` is 5: 2 + 5 = 7.")
 
+#dialogo(
+  ("baby", "duda", [And who collects the garbage in Rust? You?]),
+  ("rust", "serio", [Nobody. Each value is freed when its owner goes away. And if you need several owners, `Rc` keeps count.]),
+  ("baby", "contento", [Like C++'s `shared_ptr`!]),
+  ("rust", [Like `shared_ptr`, with the same catch: two `Rc`s pointing at each other are never freed. `Weak` is there to break the cycle.]),
+)
+
+#comparacion("pi-k1", "Several owners, one count", ```rust
+use std::rc::Rc;
+
+fn main() {
+    let a = Rc::new(vec![1, 2, 3]);
+    let b = Rc::clone(&a);
+    println!("references: {}", Rc::strong_count(&a));
+    drop(b);
+    println!("references: {}", Rc::strong_count(&a));
+}
+```,
+  salida: "references: 2\nreferences: 1\n",
+  python: (```python
+import weakref
+
+
+class Data:
+    pass
+
+
+a = Data()
+b = a
+weakref.finalize(a, print, "freed")
+del b
+print("a remains")
+del a
+print("end")
+```, "a remains\nfreed\nend\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+int main() {
+    auto a = std::make_shared<std::vector<int>>(std::vector<int>{1, 2, 3});
+    auto b = a;
+    std::cout << "references: " << a.use_count() << "\n";
+    b.reset();
+    std::cout << "references: " << a.use_count() << "\n";
+}
+```, "references: 2\nreferences: 1\n"),
+  trampa: "`Rc<T>` counts references, like C++'s `std::shared_ptr` or CPython itself, and frees the value as soon as the count reaches zero, with no garbage collector. Java, C# and JavaScript use a collector: you do not know when something is freed. As in C++, two `Rc`s that point at each other are never freed; that is what `Weak` is for.")
+
 == `RefCell<T>`: mutating with a run-time check
 
 #codigo("pi-c3", ejecutable: true, ```rust

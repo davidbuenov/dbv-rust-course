@@ -52,6 +52,66 @@ fn main() {
   explicacion: "300 does not fit in a `u8`, so `parse` fails and `map_err` turns the error into the text. The program does not stop: it returns an `Err` that the caller must handle.",
   pistas: ("What is the maximum of a `u8`?",))
 
+#dialogo(
+  ("baby", [I do not write `try`. If it fails, I will find out.]),
+  ("rust", "serio", [You and the user will find out at the same time, with a forty-line stack trace.]),
+  ("baby", "duda", [And how do I find out in Rust?]),
+  ("rust", [From the signature: if it returns `Result`, it can fail, and you cannot use the value without deciding what to do with the error. Even if what you decide is `?`.]),
+)
+
+#comparacion("er-k1", "Reading a file that does not exist", ```rust
+use std::fs;
+
+fn main() {
+    match fs::read_to_string("missing.txt") {
+        Ok(text) => println!("{text}"),
+        Err(e) => println!("error: {:?}", e.kind()),
+    }
+}
+```,
+  salida: "error: NotFound\n",
+  python: (```python
+try:
+    with open("missing.txt") as f:
+        print(f.read())
+except OSError as e:
+    print("error:", type(e).__name__)
+```, "error: FileNotFoundError\n"),
+  javascript: (```javascript
+const fs = require("node:fs");
+
+try {
+    console.log(fs.readFileSync("missing.txt", "utf8"));
+} catch (e) {
+    console.log("error:", e.code);
+}
+```, "error: ENOENT\n"),
+  csharp: (```csharp
+try
+{
+    Console.WriteLine(File.ReadAllText("missing.txt"));
+}
+catch (IOException e)
+{
+    Console.WriteLine($"error: {e.GetType().Name}");
+}
+```, "error: FileNotFoundException\n"),
+  java: (```java
+import java.io.IOException;
+import java.nio.file.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try {
+            System.out.println(Files.readString(Path.of("missing.txt")));
+        } catch (IOException e) {
+            System.out.println("error: " + e.getClass().getSimpleName());
+        }
+    }
+}
+```, "error: NoSuchFileException\n"),
+  trampa: "In Rust the error is a return value: `read_to_string` returns `Result<String, io::Error>`, and you cannot use the text without deciding what to do if it fails. With exceptions, nothing at the call site warns you: if you forget the `try`, the program ends. Java forces you to declare some (`IOException`); Python, JavaScript and C#, none.")
+
 == Your own errors
 
 #codigo("er-c3", ejecutable: true, ```rust

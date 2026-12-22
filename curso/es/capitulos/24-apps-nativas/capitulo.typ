@@ -69,6 +69,15 @@ fn main() {
 #reto("na-r2", "explicar", "Una IA «arregla» un error `not allowed by ACL` añadiendo el permiso a todas las ventanas con `\"windows\": [\"*\"]` y una lista larga de permisos. ¿Qué problema tiene?",
   explicacion: "Concede a cualquier ventana (incluidas las que carguen contenido que no controlas) permisos que solo necesita una. Rompe el mínimo privilegio. Lo correcto es averiguar qué ventana necesita qué permiso, y dárselo solo a esa; y si es una etiqueta dinámica, usar un patrón concreto (`doc-*`), no un comodín general.")
 
+// dialogo-24-apps-nativas
+
+#dialogo(
+  ("baby", "contento", [Le he dado a mi app permiso para leer todo el disco. Por si acaso.]),
+  ("rust", "susto", [¿Por si acaso qué? ¿Por si alguien mete un script en la ventana y quiere leerlo también?]),
+  ("baby", "serio", [Vale, vale… solo la carpeta que elija el usuario.]),
+  ("rust", [Eso es una capacidad bien pensada: lo mínimo para lo que hace la app, ni una carpeta más.]),
+)
+
 == Contenido web dentro de una app
 
 La interfaz es una web, y como en cualquier web, hay que cuidar lo que se ejecuta. Tres defensas, las tres presentes en esta aplicación:

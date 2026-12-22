@@ -45,6 +45,54 @@ fn main() {
   respuesta: (imprime: "true"),
   explicacion: "`assert_eq!` hace panic cuando los valores difieren, y eso es justo lo que `#[test]` interpreta como fallo. `catch_unwind` captura ese panic (aquí lo usamos solo para verlo; el mensaje del panic sale por la salida de errores).")
 
+#dialogo(
+  ("baby", "contento", [¡Mis `assert` de Java pasan todos! Hasta el que estaba mal.]),
+  ("rust", "contento", [Claro que pasan: en Java, `assert` no hace nada salvo que ejecutes con `-ea`. Es el test más optimista del mundo.]),
+  ("baby", "susto", [¿¡Y llevo un año así!?]),
+  ("rust", [En Rust, `assert!` y `assert_eq!` se comprueban siempre, también en `--release`. El único que desaparece es `debug_assert!`, y lo dice su nombre.]),
+)
+
+#comparacion("pr-k1", "Una comprobación que falla", ```rust
+fn doble(x: i32) -> i32 {
+    x * 2
+}
+
+fn main() {
+    let r = std::panic::catch_unwind(|| assert_eq!(doble(2), 5));
+    println!("{}", if r.is_err() { "falla" } else { "pasa" });
+}
+```,
+  salida: "falla\n",
+  python: (```python
+def doble(x):
+    return x * 2
+
+
+try:
+    assert doble(2) == 5
+    print("pasa")
+except AssertionError:
+    print("falla")
+```, "falla\n"),
+  javascript: (```javascript
+const doble = (x) => x * 2;
+console.assert(doble(2) === 5);
+console.log("pasa");
+```, "pasa\n"),
+  java: (```java
+public class Main {
+    static int doble(int x) {
+        return x * 2;
+    }
+
+    public static void main(String[] args) {
+        assert doble(2) == 5;
+        System.out.println("pasa");
+    }
+}
+```, "pasa\n"),
+  trampa: "`assert_eq!` siempre comprueba, también compilado con `--release`; Rust imprime además los dos valores que no coinciden. En Java, `assert` no hace nada sin `-ea`; `console.assert` de JavaScript escribe un aviso y sigue; y `python -O` elimina los `assert` de Python.")
+
 == Qué probar
 
 - El caso normal (_camino feliz_).

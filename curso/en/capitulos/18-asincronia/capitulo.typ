@@ -28,6 +28,54 @@ An `async` function does not run when you call it: it returns a _future_ (someth
 #reto("as-r1", "explicar", "What does this program print and why?\n\n`async fn f() { println!(\"dentro\"); }`\n`fn main() { let _x = f(); println!(\"fuera\"); }`",
   explicacion: "It only prints “fuera”: `f()` creates a future, but nobody runs it (there is not even an executor). The body of an `async` function does not run until it is `await`ed inside an executor.")
 
+#dialogo(
+  ("baby", "susto", [I called my `async` function and it did nothing!]),
+  ("rust", [Because a future is lazy: it is a recipe, not the meal. Until someone awaits it with `.await`, or an executor like Tokio drives it, nothing happens.]),
+  ("baby", "duda", [In JavaScript, as soon as I call the function, it starts.]),
+  ("rust", "contento", [And in Python it does not, like here. Everyone has their own temperament. I, for one, do not start until the second coffee either.]),
+)
+
+#comparacion("as-k1", "Calling an async function", ```rust
+async fn greet() {
+    println!("hello from async");
+}
+
+fn main() {
+    let _future = greet();
+    println!("the future exists, but it has not run");
+}
+```,
+  salida: "the future exists, but it has not run\n",
+  python: (```python
+async def greet():
+    print("hello from async")
+
+
+coroutine = greet()
+print("the coroutine exists, but it has not run")
+coroutine.close()
+```, "the coroutine exists, but it has not run\n"),
+  javascript: (```javascript
+async function greet() {
+    console.log("hello from async");
+}
+
+greet();
+console.log("the promise has already started");
+```, "hello from async\nthe promise has already started\n"),
+  csharp: (```csharp
+var task = Greet();
+Console.WriteLine("the task has already started");
+await task;
+
+static async Task Greet()
+{
+    Console.WriteLine("hello from async");
+    await Task.CompletedTask;
+}
+```, "hello from async\nthe task has already started\n"),
+  trampa: "A Rust future is lazy: calling an `async` function runs nothing until someone awaits it with `.await` or an executor polls it. In JavaScript and C#, calling the function already starts it, up to its first `await`; in Python, as in Rust, the coroutine does not start by itself.")
+
 == What an executor does
 
 An executor repeatedly calls `poll` on each future: if it is ready, it returns `Ready(value)`; if not, `Pending`, and the future signals with a `Waker` when it is worth trying again. You can see it in miniature with the standard library:

@@ -102,6 +102,129 @@ fn main() {
   explicacion: "A trait with a method that returns `Self` is not _object-safe_ (`dyn`): the compiler does not know what size `Self` would have. You have to return `Box<dyn Duplicar>` or not use `dyn`.",
   pistas: ("What concrete type is `Self` when you only know `dyn Duplicar`?",))
 
+#dialogo(
+  ("baby", "duda", [Where is `extends`? How do I make `Circle` inherit from `Shape`?]),
+  ("rust", [It does not inherit. `Shape` is a trait, like a Java or C\# interface, and each type implements it its own way.]),
+  ("baby", "serio", [And a list with all kinds of shapes?]),
+  ("rust", "contento", [`Vec<Box<dyn Shape>>`. Each element knows which method to call at run time. Polymorphism without a family tree. I have enough with mine.]),
+)
+
+#comparacion("po-k1", "Polymorphism without inheritance", ```rust
+trait Shape {
+    fn area(&self) -> f64;
+}
+
+struct Square(f64);
+struct Circle(f64);
+
+impl Shape for Square {
+    fn area(&self) -> f64 {
+        self.0 * self.0
+    }
+}
+
+impl Shape for Circle {
+    fn area(&self) -> f64 {
+        3.0 * self.0 * self.0
+    }
+}
+
+fn main() {
+    let shapes: Vec<Box<dyn Shape>> = vec![Box::new(Square(2.0)), Box::new(Circle(1.0))];
+    let total: f64 = shapes.iter().map(|f| f.area()).sum();
+    println!("{total}");
+}
+```,
+  salida: "7\n",
+  python: (```python
+class Square:
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side * self.side
+
+
+class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):
+        return 3.0 * self.radius * self.radius
+
+
+shapes = [Square(2.0), Circle(1.0)]
+print(sum(f.area() for f in shapes))
+```, "7.0\n"),
+  javascript: (```javascript
+class Square {
+    constructor(side) { this.side = side; }
+    area() { return this.side * this.side; }
+}
+
+class Circle {
+    constructor(radius) { this.radius = radius; }
+    area() { return 3.0 * this.radius * this.radius; }
+}
+
+const shapes = [new Square(2.0), new Circle(1.0)];
+console.log(shapes.reduce((t, f) => t + f.area(), 0));
+```, "7\n"),
+  csharp: (```csharp
+var shapes = new List<IShape> { new Square(2.0), new Circle(1.0) };
+Console.WriteLine(shapes.Sum(f => f.Area()));
+
+interface IShape { double Area(); }
+record Square(double Side) : IShape { public double Area() => Side * Side; }
+record Circle(double Radius) : IShape { public double Area() => 3.0 * Radius * Radius; }
+```, "7\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    interface Shape { double area(); }
+    record Square(double side) implements Shape { public double area() { return side * side; } }
+    record Circle(double radius) implements Shape { public double area() { return 3.0 * radius * radius; } }
+
+    public static void main(String[] args) {
+        List<Shape> shapes = List.of(new Square(2.0), new Circle(1.0));
+        System.out.println(shapes.stream().mapToDouble(Shape::area).sum());
+    }
+}
+```, "7.0\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+struct Shape {
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+
+struct Square : Shape {
+    double side;
+    explicit Square(double l) : side(l) {}
+    double area() const override { return side * side; }
+};
+
+struct Circle : Shape {
+    double radius;
+    explicit Circle(double r) : radius(r) {}
+    double area() const override { return 3.0 * radius * radius; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Shape>> shapes;
+    shapes.push_back(std::make_unique<Square>(2.0));
+    shapes.push_back(std::make_unique<Circle>(1.0));
+    double total = 0;
+    for (const auto& f : shapes) total += f->area();
+    std::cout << total << "\n";
+}
+```, "7\n"),
+  trampa: "Rust has no class inheritance: shared behaviour is described with a trait (`trait Shape`) and each type implements it, like Java or C# interfaces. `Box<dyn Shape>` is the equivalent of a list of the interface: which `area` gets called is decided at run time. Python and JavaScript need no declaration (duck typing), and nobody checks that every shape has `area`.")
+
 == The state pattern, without inheritance
 
 #codigo("po-c3", ejecutable: true, ```rust

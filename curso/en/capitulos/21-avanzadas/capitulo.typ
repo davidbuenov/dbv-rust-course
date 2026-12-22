@@ -97,6 +97,70 @@ fn main() {
   explicacion: "`Metros` does not implement `Add`, so `+` is not defined. You have to write `impl Add for Metros`.",
   pistas: ("What trait is behind the `+` operator?",))
 
+#dialogo(
+  ("baby", "contento", [I added the distance and the time: 109.58. World record!]),
+  ("rust", "serio", [Of what? Metre-seconds? With bare numbers, no language stops you.]),
+  ("baby", "duda", [And Rust does?]),
+  ("rust", [If you wrap them: `struct Metres(f64)` and `struct Seconds(f64)` are different types, at no run-time cost. And with `Add` you decide what can be added to what.]),
+)
+
+#comparacion("av-k1", "Adding metres to seconds", ```rust
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy)]
+struct Metres(f64);
+
+#[derive(Debug, Clone, Copy)]
+struct Seconds(f64);
+
+impl Add for Metres {
+    type Output = Metres;
+    fn add(self, other: Metres) -> Metres {
+        Metres(self.0 + other.0)
+    }
+}
+
+fn main() {
+    let d = Metres(100.0) + Seconds(9.58);
+    println!("{:?}", d);
+}
+```,
+  compila: false,
+  python: (```python
+metres = 100.0
+seconds = 9.58
+print(metres + seconds)
+```, "109.58\n"),
+  javascript: (```javascript
+const metres = 100.0;
+const seconds = 9.58;
+console.log(metres + seconds);
+```, "109.58\n"),
+  csharp: (```csharp
+double metres = 100.0;
+double seconds = 9.58;
+Console.WriteLine(metres + seconds);
+```, "109.58\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        double metres = 100.0;
+        double seconds = 9.58;
+        System.out.println(metres + seconds);
+    }
+}
+```, "109.58\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    double metres = 100.0;
+    double seconds = 9.58;
+    std::cout << metres + seconds << "\n";
+}
+```, "109.58\n"),
+  trampa: "With a newtype (`struct Metres(f64)`), Rust tells apart quantities that are the same `f64` in memory, at no run-time cost, and by implementing `Add` you decide what can be added. `Metres + Seconds` does not compile (error E0308). With bare numbers, no language stops you from adding metres and seconds.")
+
 == Macros
 
 A _macro_ generates code before compiling. `println!`, `vec!` and `assert_eq!` are macros (they carry `!`). Declarative macros are written with `macro_rules!`; _procedural_ ones (like `#[derive(...)]`) are programs that run _on your machine while you compile_: another reason to verify dependencies (chapter 15).

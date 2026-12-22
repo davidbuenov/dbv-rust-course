@@ -101,6 +101,101 @@ fn main() {
   respuesta: (imprime: "guau ..."),
   explicacion: "`Perro` redefine `sonido`; `Pez` usa el método por defecto. Con `dyn Animal` se pueden mezclar tipos distintos en un mismo `Vec`.")
 
+#dialogo(
+  ("baby", "contento", [En JavaScript mi función `mayor` vale para todo. Números, textos, lo que le eches.]),
+  ("rust", "duda", [¿Y qué devuelve si le echas `[3, "a"]`?]),
+  ("baby", "duda", […¿Ganan los números?]),
+  ("rust", "serio", [Devuelve 3 y no avisa. Aquí el genérico dice lo que necesita, `T: PartialOrd`, y el compilador revisa cada llamada. Como en Java o C\#, pero sin borrar los tipos al compilar.]),
+)
+
+#comparacion("ge-k1", "Una función para cualquier tipo comparable", ```rust
+fn mayor<T: PartialOrd + Copy>(lista: &[T]) -> T {
+    let mut m = lista[0];
+    for &x in lista {
+        if x > m {
+            m = x;
+        }
+    }
+    m
+}
+
+fn main() {
+    println!("{}", mayor(&[3, 7, 2]));
+    println!("{}", mayor(&[1.5, 0.5]));
+    // mayor(&[3, "a"]); // no compila: no son del mismo tipo
+}
+```,
+  salida: "7\n1.5\n",
+  python: (```python
+def mayor(lista):
+    m = lista[0]
+    for x in lista:
+        if x > m:
+            m = x
+    return m
+
+
+print(mayor([3, 7, 2]))
+print(mayor([1.5, 0.5]))
+try:
+    mayor([3, "a"])
+except TypeError:
+    print("TypeError al ejecutar")
+```, "7\n1.5\nTypeError al ejecutar\n"),
+  javascript: (```javascript
+function mayor(lista) {
+    let m = lista[0];
+    for (const x of lista) if (x > m) m = x;
+    return m;
+}
+
+console.log(mayor([3, 7, 2]));
+console.log(mayor([1.5, 0.5]));
+console.log(mayor([3, "a"]));
+```, "7\n1.5\n3\n"),
+  csharp: (```csharp
+Console.WriteLine(Mayor(new[] { 3, 7, 2 }));
+Console.WriteLine(Mayor(new[] { 1.5, 0.5 }));
+
+static T Mayor<T>(T[] lista) where T : IComparable<T>
+{
+    var m = lista[0];
+    foreach (var x in lista) if (x.CompareTo(m) > 0) m = x;
+    return m;
+}
+```, "7\n1.5\n"),
+  java: (```java
+public class Main {
+    static <T extends Comparable<T>> T mayor(T[] lista) {
+        T m = lista[0];
+        for (T x : lista) if (x.compareTo(m) > 0) m = x;
+        return m;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(mayor(new Integer[] { 3, 7, 2 }));
+        System.out.println(mayor(new Double[] { 1.5, 0.5 }));
+    }
+}
+```, "7\n1.5\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <vector>
+
+template <typename T>
+T mayor(const std::vector<T>& lista) {
+    T m = lista[0];
+    for (const T& x : lista) if (x > m) m = x;
+    return m;
+}
+
+int main() {
+    std::cout << mayor(std::vector<int>{3, 7, 2}) << "\n";
+    std::cout << mayor(std::vector<double>{1.5, 0.5}) << "\n";
+}
+```, "7\n1.5\n"),
+  trampa: "En Rust, un genérico declara lo que necesita (`T: PartialOrd`) y el compilador comprueba cada llamada, como `where T : IComparable<T>` en C# o `<T extends Comparable<T>>` en Java. En Python la comprobación llega al ejecutar, y en JavaScript ni llega: compara 3 con \"a\", da falso y devuelve 3.")
+
 == Tiempos de vida
 
 #codigo("ge-c3", ejecutable: true, ```rust

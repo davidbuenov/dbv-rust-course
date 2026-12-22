@@ -85,6 +85,64 @@ fn main() {
   explicacion: "`get(1)` is `Some(&20)`, and `get(9)` is `None`, which is replaced by 0. `unwrap_or` is a safe `unwrap`: it gives a default value instead of stopping the program.",
   pistas: ("What does `get` return with an index out of range?",))
 
+#dialogo(
+  ("baby", [If I cannot find someone, I return `null` and that is it.]),
+  ("rust", "serio", [And whoever receives it finds out when it blows up. Tony Hoare called it his billion-dollar mistake.]),
+  ("baby", "duda", [So what do I return here?]),
+  ("rust", [An `Option`. That way the possible absence is in the type, and you cannot use the value without checking first.]),
+)
+
+#comparacion("en-k1", "A value that may be missing", ```rust
+fn find(name: &str) -> Option<u32> {
+    if name == "ana" { Some(30) } else { None }
+}
+
+fn main() {
+    for n in ["ana", "luis"] {
+        match find(n) {
+            Some(age) => println!("{n}: {age}"),
+            None => println!("{n}: unknown"),
+        }
+    }
+}
+```,
+  salida: "ana: 30\nluis: unknown\n",
+  python: (```python
+def find(name):
+    return 30 if name == "ana" else None
+
+
+for n in ["ana", "luis"]:
+    print(f"{n}: {find(n)}")
+```, "ana: 30\nluis: None\n"),
+  javascript: (```javascript
+const ages = { ana: 30 };
+for (const n of ["ana", "luis"]) {
+    console.log(`${n}: ${ages[n]}`);
+}
+```, "ana: 30\nluis: undefined\n"),
+  csharp: (```csharp
+foreach (var n in new[] { "ana", "luis" })
+{
+    Console.WriteLine($"{n}: {Find(n)}");
+}
+
+static int? Find(string name) => name == "ana" ? 30 : null;
+```, "ana: 30\nluis:\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> ages = Map.of("ana", 30);
+        for (String n : new String[] { "ana", "luis" }) {
+            System.out.println(n + ": " + ages.get(n));
+        }
+    }
+}
+```, "ana: 30\nluis: null\n"),
+  trampa: "In Rust absence is part of the type: an `Option<u32>` is not a `u32`, and you cannot use it as one without a `match` or an `if let`. In the other languages, the missing value (`None`, `undefined`, `null`) goes unnoticed until something uses it; in C# it does not even show up when printed.")
+
 == Finer patterns
 
 #codigo("en-c3", ejecutable: true, ```rust

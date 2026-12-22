@@ -90,6 +90,64 @@ fn main() {
 }
 ```)
 
+#dialogo(
+  ("baby", "duda", [In Python I did `w = v` and that was it.]),
+  ("rust", [And you had _two names for the same list_: you touch one and the other changes. Here the list has a single owner, and assigning it hands it over to `w`.]),
+  ("baby", "susto", [And `v`?]),
+  ("rust", "serio", [`v` is no longer valid. If you want two lists, ask for a copy with `clone()`. So that the cost is visible.]),
+)
+
+#comparacion("ow-k1", "Assigning a list to another variable", ```rust
+fn main() {
+    let v = vec![1, 2, 3];
+    let w = v;
+    println!("{:?} {:?}", v, w);
+}
+```,
+  compila: false,
+  python: (```python
+v = [1, 2, 3]
+w = v
+w.append(4)
+print(v)
+```, "[1, 2, 3, 4]\n"),
+  javascript: (```javascript
+const v = [1, 2, 3];
+const w = v;
+w.push(4);
+console.log(v);
+```, "[ 1, 2, 3, 4 ]\n"),
+  csharp: (```csharp
+var v = new List<int> { 1, 2, 3 };
+var w = v;
+w.Add(4);
+Console.WriteLine(string.Join(", ", v));
+```, "1, 2, 3, 4\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> v = new ArrayList<>(List.of(1, 2, 3));
+        List<Integer> w = v;
+        w.add(4);
+        System.out.println(v);
+    }
+}
+```, "[1, 2, 3, 4]\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    auto w = v;
+    w.push_back(4);
+    std::cout << v.size() << " " << w.size() << "\n";
+}
+```, "3 4\n"),
+  trampa: "In Python, JavaScript, C# and Java, `w = v` gives another name to the _same_ list; in C++ it copies the whole thing. Rust does neither: it _moves_ the list into `w`, and `v` is no longer valid (error E0382). If you want a copy, `v.clone()`.")
+
 == Ownership and functions
 
 Passing a value to a function works like an assignment: it moves or copies. After calling `consumir(nombre)`, the function is the owner, and frees the value when it finishes.

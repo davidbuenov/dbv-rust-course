@@ -30,6 +30,53 @@ fn main() {
   respuesta: (imprime: "0"),
   explicacion: "`wrapping_add` da la vuelta explícitamente: 255 + 1 = 256 = 0 en un `u8`. Es lo que ocurriría _sin avisar_ con `+` en `--release` si no se activan las comprobaciones.")
 
+#dialogo(
+  ("baby", "contento", [¡En `--release` mi `255 + 1` da 0 y no se queja! ¡Más rápido y más callado!]),
+  ("rust", "serio", [En desarrollo ese mismo `+` entra en pánico. Y si en `--release` da la vuelta, mejor que sea porque lo pediste.]),
+  ("baby", "duda", [¿Y cómo lo pido?]),
+  ("rust", [Diciéndolo: `wrapping_add` si quieres la vuelta, `checked_add` si quieres saber si cabe. Que se lea lo que querías.]),
+)
+
+#comparacion("ca-k1", "Desbordar un entero", ```rust
+fn main() {
+    let x: u8 = 255;
+    println!("{}", x.wrapping_add(1));
+    println!("{:?}", x.checked_add(1));
+}
+```,
+  salida: "0\nNone\n",
+  python: (```python
+x = 255
+print(x + 1)
+print(2**64 + 1)
+```, "256\n18446744073709551617\n"),
+  javascript: (```javascript
+console.log(255 + 1);
+console.log(2 ** 53 + 1);
+```, "256\n9007199254740992\n"),
+  csharp: (```csharp
+int x = int.MaxValue;
+Console.WriteLine(x + 1);
+```, "-2147483648\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        int x = Integer.MAX_VALUE;
+        System.out.println(x + 1);
+    }
+}
+```, "-2147483648\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    unsigned char x = 255;
+    x = x + 1;
+    std::cout << static_cast<int>(x) << "\n";
+}
+```, "0\n"),
+  trampa: "En Rust, desbordar con `+` es un pánico en el perfil de desarrollo (`cargo build`) y da la vuelta en `--release`; por eso, si la vuelta es lo que quieres, se dice con `wrapping_add`, y si quieres saber si cabe, con `checked_add`. Java y C# dan la vuelta en silencio; Python no tiene límite; JavaScript pierde precisión pasado 2^53 (fíjate en el `+ 1` que desaparece).")
+
 == Documentar y publicar
 
 Los comentarios con tres barras (`///`) son documentación: `cargo doc` los convierte en una web, y los ejemplos que contienen se ejecutan como pruebas (_doctests_). Para publicar en crates.io hay que describir el paquete en `Cargo.toml` (nombre, versión, licencia).

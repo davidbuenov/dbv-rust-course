@@ -102,6 +102,129 @@ fn main() {
   explicacion: "Un rasgo con un método que devuelve `Self` no es _compatible con objetos_ (`dyn`): el compilador no sabe qué tamaño tendría `Self`. Hay que devolver `Box<dyn Duplicar>` o no usar `dyn`.",
   pistas: ("¿Qué tipo concreto es `Self` cuando solo conoces `dyn Duplicar`?",))
 
+#dialogo(
+  ("baby", "duda", [¿Dónde está `extends`? ¿Cómo hago que `Circulo` herede de `Figura`?]),
+  ("rust", [No hereda. `Figura` es un rasgo, como una interfaz de Java o C\#, y cada tipo lo implementa a su manera.]),
+  ("baby", "serio", [¿Y una lista con figuras de todo tipo?]),
+  ("rust", "contento", [`Vec<Box<dyn Figura>>`. Cada elemento sabe qué método llamar al ejecutar. Polimorfismo sin árbol genealógico. Bastante tengo con el mío.]),
+)
+
+#comparacion("po-k1", "Polimorfismo sin herencia", ```rust
+trait Figura {
+    fn area(&self) -> f64;
+}
+
+struct Cuadrado(f64);
+struct Circulo(f64);
+
+impl Figura for Cuadrado {
+    fn area(&self) -> f64 {
+        self.0 * self.0
+    }
+}
+
+impl Figura for Circulo {
+    fn area(&self) -> f64 {
+        3.0 * self.0 * self.0
+    }
+}
+
+fn main() {
+    let figuras: Vec<Box<dyn Figura>> = vec![Box::new(Cuadrado(2.0)), Box::new(Circulo(1.0))];
+    let total: f64 = figuras.iter().map(|f| f.area()).sum();
+    println!("{total}");
+}
+```,
+  salida: "7\n",
+  python: (```python
+class Cuadrado:
+    def __init__(self, lado):
+        self.lado = lado
+
+    def area(self):
+        return self.lado * self.lado
+
+
+class Circulo:
+    def __init__(self, radio):
+        self.radio = radio
+
+    def area(self):
+        return 3.0 * self.radio * self.radio
+
+
+figuras = [Cuadrado(2.0), Circulo(1.0)]
+print(sum(f.area() for f in figuras))
+```, "7.0\n"),
+  javascript: (```javascript
+class Cuadrado {
+    constructor(lado) { this.lado = lado; }
+    area() { return this.lado * this.lado; }
+}
+
+class Circulo {
+    constructor(radio) { this.radio = radio; }
+    area() { return 3.0 * this.radio * this.radio; }
+}
+
+const figuras = [new Cuadrado(2.0), new Circulo(1.0)];
+console.log(figuras.reduce((t, f) => t + f.area(), 0));
+```, "7\n"),
+  csharp: (```csharp
+var figuras = new List<IFigura> { new Cuadrado(2.0), new Circulo(1.0) };
+Console.WriteLine(figuras.Sum(f => f.Area()));
+
+interface IFigura { double Area(); }
+record Cuadrado(double Lado) : IFigura { public double Area() => Lado * Lado; }
+record Circulo(double Radio) : IFigura { public double Area() => 3.0 * Radio * Radio; }
+```, "7\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    interface Figura { double area(); }
+    record Cuadrado(double lado) implements Figura { public double area() { return lado * lado; } }
+    record Circulo(double radio) implements Figura { public double area() { return 3.0 * radio * radio; } }
+
+    public static void main(String[] args) {
+        List<Figura> figuras = List.of(new Cuadrado(2.0), new Circulo(1.0));
+        System.out.println(figuras.stream().mapToDouble(Figura::area).sum());
+    }
+}
+```, "7.0\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+struct Figura {
+    virtual double area() const = 0;
+    virtual ~Figura() = default;
+};
+
+struct Cuadrado : Figura {
+    double lado;
+    explicit Cuadrado(double l) : lado(l) {}
+    double area() const override { return lado * lado; }
+};
+
+struct Circulo : Figura {
+    double radio;
+    explicit Circulo(double r) : radio(r) {}
+    double area() const override { return 3.0 * radio * radio; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Figura>> figuras;
+    figuras.push_back(std::make_unique<Cuadrado>(2.0));
+    figuras.push_back(std::make_unique<Circulo>(1.0));
+    double total = 0;
+    for (const auto& f : figuras) total += f->area();
+    std::cout << total << "\n";
+}
+```, "7\n"),
+  trampa: "Rust no tiene herencia de clases: el comportamiento común se describe con un rasgo (`trait Figura`) y cada tipo lo implementa, como las interfaces de Java o C#. `Box<dyn Figura>` es el equivalente a una lista de la interfaz: qué `area` se llama se decide al ejecutar. Python y JavaScript no necesitan declarar nada (tipado de pato), y nadie comprueba que todas las figuras tengan `area`.")
+
 == El patrón estado, sin herencia
 
 #codigo("po-c3", ejecutable: true, ```rust

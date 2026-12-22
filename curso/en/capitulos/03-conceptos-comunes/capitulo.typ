@@ -170,6 +170,63 @@ fn main() {
 
 A tuple is accessed by position (`persona.0`) or _destructured_ into variables. An array is indexed with square brackets, and Rust checks the index at run time: `notas[9]` would stop the program instead of reading someone else's memory, which is exactly what does not happen in C. If the index may be invalid, `get` returns an `Option`.
 
+#dialogo(
+  ("baby", "susto", [It told me I cannot divide an `i32` by an `f64`! It works in Python!]),
+  ("rust", [In Python it works, and `7 / 2` gives 3.5 too. Here it gives 3, like in Java or C. Rust does not guess: if you want decimals, you write `as f64`.]),
+  ("baby", "serio", [So there are no surprise conversions.]),
+  ("rust", "contento", [Not one. At my age, surprises only bring rust.]),
+)
+
+#comparacion("cc-k1", "Mixing integers and decimals", ```rust
+fn main() {
+    let a: i32 = 7;
+    let b: f64 = 2.0;
+    // let c = a / b; // does not compile: i32 divided by f64
+    let c = a as f64 / b;
+    println!("{c}");
+    println!("{}", 7 / 2);
+}
+```,
+  salida: "3.5\n3\n",
+  python: (```python
+a = 7
+b = 2.0
+print(a / b)
+print(7 / 2)
+```, "3.5\n3.5\n"),
+  javascript: (```javascript
+const a = 7;
+const b = 2.0;
+console.log(a / b);
+console.log(7 / 2);
+```, "3.5\n3.5\n"),
+  csharp: (```csharp
+int a = 7;
+double b = 2.0;
+Console.WriteLine(a / b);
+Console.WriteLine(7 / 2);
+```, "3.5\n3\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        int a = 7;
+        double b = 2.0;
+        System.out.println(a / b);
+        System.out.println(7 / 2);
+    }
+}
+```, "3.5\n3\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    int a = 7;
+    double b = 2.0;
+    std::cout << a / b << "\n" << 7 / 2 << "\n";
+}
+```, "3.5\n3\n"),
+  trampa: "Rust does not convert numbers for you: `a / b` with an `i32` and an `f64` does not compile until you write `as f64`. And `7 / 2` between integers is 3, as in Java, C# or C++, but not as in Python or JavaScript, where it is 3.5.")
+
 == Functions
 
 Functions are declared with `fn`, names in `snake_case`, and the type of each parameter is mandatory. The return type goes after `->`:

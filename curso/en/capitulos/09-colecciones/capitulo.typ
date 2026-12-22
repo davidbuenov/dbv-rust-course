@@ -83,6 +83,58 @@ fn main() {
   explicacion: "A `String` cannot be indexed with an integer because in UTF-8 it is not clear what “position 0” would be. Use `s.chars().next()` for the first character.",
   pistas: ("What does “element 0” of a UTF-8 text mean?",))
 
+#dialogo(
+  ("baby", "susto", [`"año".len()` says 4! It has three letters! Rust cannot count!]),
+  ("rust", "contento", [It counts bytes, which is what it takes up. The "ñ" is two of them in UTF-8.]),
+  ("baby", "duda", [And if I want the letters?]),
+  ("rust", [`chars().count()`. And that is why `s[0]` does not compile: a single byte is not always a letter, and Rust would rather not lie to you.]),
+)
+
+#comparacion("co-k1", "The length of a string", ```rust
+fn main() {
+    let s = "año";
+    println!("{}", s.len());
+    println!("{}", s.chars().count());
+}
+```,
+  salida: "4\n3\n",
+  python: (```python
+s = "año"
+print(len(s))
+print(len(s.encode("utf-8")))
+```, "3\n4\n"),
+  javascript: (```javascript
+const s = "año";
+console.log(s.length);
+console.log(new TextEncoder().encode(s).length);
+```, "3\n4\n"),
+  csharp: (```csharp
+var s = "año";
+Console.WriteLine(s.Length);
+Console.WriteLine(System.Text.Encoding.UTF8.GetByteCount(s));
+```, "3\n4\n"),
+  java: (```java
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    public static void main(String[] args) {
+        String s = "año";
+        System.out.println(s.length());
+        System.out.println(s.getBytes(StandardCharsets.UTF_8).length);
+    }
+}
+```, "3\n4\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string s = "a\xc3\xb1o"; // "año" in UTF-8
+    std::cout << s.size() << "\n";
+}
+```, "4\n"),
+  trampa: "In Rust, `len()` counts UTF-8 bytes, not letters: \"año\" takes 4. To count characters, `chars().count()`. Python counts code points; JavaScript, Java and C#, UTF-16 units; C++, like Rust, bytes. That is why `s[0]` does not compile in Rust: a byte is not always a letter.")
+
 == `HashMap<K, V>`
 
 #codigo("co-c3", ejecutable: true, ```rust

@@ -101,3 +101,15 @@ describe('personajes: dos bocadillos y lo que pide la IA (REQ-39, REQ-43)', () =
     vi.useRealTimers();
   });
 });
+
+describe('modo inicial (REQ-39, WCAG 2.2.2)', () => {
+  const { elegirModo } = window.DBVPersonajes;
+  it('empiezan animados; con «reducir movimiento» o sin WebGL, quietos; lo guardado por el alumno manda', () => {
+    expect(elegirModo({ guardado: null, reducido: false, webgl: true })).toBe('animados');
+    expect(elegirModo({ guardado: null, reducido: true, webgl: true })).toBe('fijos');
+    expect(elegirModo({ guardado: null, reducido: false, webgl: false })).toBe('fijos');
+    expect(elegirModo({ guardado: 'ocultos', reducido: false, webgl: true })).toBe('ocultos');
+    expect(elegirModo({ guardado: 'animados', reducido: false, webgl: false })).toBe('fijos'); // sin WebGL no se puede animar
+    expect(elegirModo({ guardado: 'inventado', reducido: false, webgl: true })).toBe('animados');
+  });
+});

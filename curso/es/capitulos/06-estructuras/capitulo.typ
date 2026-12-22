@@ -82,6 +82,66 @@ fn main() {
 
 `#[derive(Debug)]` genera el código para mostrar la estructura con `{:?}` (en una línea) o `{:#?}` (con sangrías). La macro `dbg!` imprime el valor con su fichero y línea en la salida de errores; _toma_ la propiedad y la devuelve, así que para no mover una estructura usa `dbg!(&r)`.
 
+#dialogo(
+  ("baby", "susto", [¡`println!("{}", p)` no compila! ¡Si solo quiero ver qué tiene dentro!]),
+  ("rust", [Pídeselo: `#[derive(Debug)]` encima del `struct` y `{:?}` en el formato. En Rust no se genera nada que no hayas pedido.]),
+  ("baby", "contento", [Como los `record` de Java, pero apuntándolo.]),
+  ("rust", "contento", [Eso. Y si se te olvida, el compilador te lo recuerda. Con mucha paciencia. Más que yo.]),
+)
+
+#comparacion("es-k1", "Imprimir un objeto para depurar", ```rust
+#[derive(Debug)]
+struct Punto {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Punto { x: 1, y: 2 };
+    println!("{:?}", p);
+}
+```,
+  salida: "Punto { x: 1, y: 2 }\n",
+  python: (```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Punto:
+    x: int
+    y: int
+
+
+p = Punto(1, 2)
+print(p)
+```, "Punto(x=1, y=2)\n"),
+  javascript: (```javascript
+class Punto {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+    }
+}
+
+console.log(new Punto(1, 2));
+```, "Punto { x: 1, y: 2 }\n"),
+  csharp: (```csharp
+var p = new Punto(1, 2);
+Console.WriteLine(p);
+
+record Punto(int X, int Y);
+```, "Punto { X = 1, Y = 2 }\n"),
+  java: (```java
+public class Main {
+    record Punto(int x, int y) {}
+
+    public static void main(String[] args) {
+        System.out.println(new Punto(1, 2));
+    }
+}
+```, "Punto[x=1, y=2]\n"),
+  trampa: "Un `struct` de Rust no se puede imprimir hasta que lo pides con `#[derive(Debug)]`: no se genera nada que no veas en el código. Python (`@dataclass`), C# y Java (`record`) lo hacen por ti si usas esa forma; con una clase normal de Python verías algo como `<__main__.Punto object at 0x…>`.")
+
 == Métodos y funciones asociadas
 
 Los métodos se definen en un `impl` y reciben siempre una forma de `self`:

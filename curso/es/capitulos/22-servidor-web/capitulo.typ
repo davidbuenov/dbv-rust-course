@@ -139,3 +139,42 @@ fn main() {
 #ejercicio("sw-e3", "Un límite de tamaño",
   enunciado: "Completa `leer_limitado(&[u8], maximo: usize) -> Result<&[u8], String>`: devuelve los datos si no superan el máximo y `Err` si lo hacen.",
   pistas: ("Es la defensa más barata contra el agotamiento de memoria.",))
+
+#dialogo(
+  ("baby", "contento", [Para leer la petición hago `metodo, ruta, _ = linea.split()` y a correr.]),
+  ("rust", "duda", [¿Y si alguien te manda solo «GET»?]),
+  ("baby", "susto", [Pues… ¿se cae el servidor?]),
+  ("rust", "serio", [Con suerte, solo esa petición. Con `if let [metodo, ruta, _] = partes[..]` no puedes usar `ruta` sin haber comprobado que hay tres partes. La seguridad empieza en los detalles aburridos.]),
+)
+
+#comparacion("sw-k1", "Leer la primera línea de una petición", ```rust
+fn main() {
+    for peticion in ["GET /hola HTTP/1.1\r\nHost: x\r\n\r\n", "GET\r\n\r\n"] {
+        let primera = peticion.lines().next().unwrap_or("");
+        let partes: Vec<&str> = primera.split_whitespace().collect();
+        if let [metodo, ruta, _version] = partes[..] {
+            println!("{metodo} {ruta}");
+        } else {
+            println!("peticion mal formada");
+        }
+    }
+}
+```,
+  salida: "GET /hola\npeticion mal formada\n",
+  python: (```python
+for peticion in ["GET /hola HTTP/1.1\r\nHost: x\r\n\r\n", "GET\r\n\r\n"]:
+    primera = peticion.splitlines()[0]
+    try:
+        metodo, ruta, _version = primera.split()
+        print(metodo, ruta)
+    except ValueError:
+        print("peticion mal formada")
+```, "GET /hola\npeticion mal formada\n"),
+  javascript: (```javascript
+for (const peticion of ["GET /hola HTTP/1.1\r\nHost: x\r\n\r\n", "GET\r\n\r\n"]) {
+    const primera = peticion.split("\r\n")[0];
+    const [metodo, ruta] = primera.split(" ");
+    console.log(metodo, ruta);
+}
+```, "GET /hola\nGET undefined\n"),
+  trampa: "`if let [metodo, ruta, _version] = partes[..]` comprueba que hay exactamente tres partes; si no, no entra, y no hay forma de usar `ruta` sin esa comprobación. En Python, desempaquetar con otro número de partes lanza `ValueError` (si no lo capturas, la petición tumba el hilo); en JavaScript, la parte que falta queda `undefined` y el programa sigue como si nada.")

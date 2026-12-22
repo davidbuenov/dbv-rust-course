@@ -180,6 +180,75 @@ fn main() {
   enunciado: "Complete `parsear_edad`: it receives a text and returns `Ok(edad)` if, not counting spaces, it is a number from 0 to 150, or an `Err` with a message if it is not a number or is out of range. No `unwrap`.",
   pistas: ("Start from the `leer_edad` function in the theory.", "With `u8`, a text like “-1” already fails when converting; the maximum is left to check."))
 
+#dialogo(
+  ("baby", "contento", [The AI fixed my error: it wrote `v[10]` and now it compiles. I am a genius!]),
+  ("rust", "serio", [It compiles. And as soon as the list has fewer than eleven elements, it panics. Compiling does not mean it is right.]),
+  ("baby", "duda", [So what do I ask it for?]),
+  ("rust", [To use `get`, which gives you an `Option`, and to handle the case where it does not exist. That case is exactly the one the AI skips.]),
+)
+
+#comparacion("ia-k1", "Asking for an element that does not exist", ```rust
+fn main() {
+    let v = vec![1, 2, 3];
+    match v.get(10) {
+        Some(x) => println!("{x}"),
+        None => println!("there is no element 10"),
+    }
+}
+```,
+  salida: "there is no element 10\n",
+  python: (```python
+v = [1, 2, 3]
+try:
+    print(v[10])
+except IndexError:
+    print("there is no element 10")
+```, "there is no element 10\n"),
+  javascript: (```javascript
+const v = [1, 2, 3];
+console.log(v[10]);
+```, "undefined\n"),
+  csharp: (```csharp
+var v = new List<int> { 1, 2, 3 };
+try
+{
+    Console.WriteLine(v[10]);
+}
+catch (ArgumentOutOfRangeException)
+{
+    Console.WriteLine("there is no element 10");
+}
+```, "there is no element 10\n"),
+  java: (```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> v = List.of(1, 2, 3);
+        try {
+            System.out.println(v.get(10));
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("there is no element 10");
+        }
+    }
+}
+```, "there is no element 10\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    std::vector<int> v{1, 2, 3};
+    try {
+        std::cout << v.at(10) << "\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "there is no element 10\n";
+    }
+}
+```, "there is no element 10\n"),
+  trampa: "With `get`, Rust returns an `Option` and makes you handle the case where it does not exist. `v[10]` also compiles, but panics at run time: it is one of the shortcuts the AI uses to \"make it compile\". In JavaScript it does not even fail: it returns `undefined`. And in C++, `v[10]` (without `at`) is undefined behaviour.")
+
 == `unsafe`: what the one who writes it promises
 
 Outside an `unsafe` block the compiler protects you. Inside, it does what it cannot check and _trusts you_. An `unsafe` block allows exactly five more things:

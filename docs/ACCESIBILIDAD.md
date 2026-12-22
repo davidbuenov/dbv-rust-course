@@ -22,6 +22,10 @@ No se afirma que el curso «cumpla» WCAG 2.2 AA hasta completar la lista manual
 | La teoría en SVG está oculta a los lectores de pantalla y su alternativa textual (generada del mismo `.typ`) está presente; el texto se amplía con una variante propia (16 pt, columna estrecha) sin desplazamiento horizontal | `visor.e2e.mjs`, `tests/visor/` |
 | Los diagramas por pasos anuncian su leyenda al cambiar de paso (`aria-live`) | `visor.e2e.mjs` |
 | Sin conexión: nada se pide fuera de la app y el curso sigue usable | `offline.e2e.mjs` |
+| Comparaciones «Si vienes de…» (REQ-38): patrón de pestañas de ARIA (`tablist`, `aria-selected`, `aria-controls`, flechas, Inicio y Fin con pulsaciones reales) y la trampa en texto, no solo en el código | `tests/comparaciones/`, `visor.e2e.mjs` |
+| «¿De qué lenguaje vienes?» en la portada: radios nativos en un `fieldset` con `legend`; en Preferencias, `menuitemradio` con su marca al día | `visor.e2e.mjs`, axe en la portada |
+| Personajes (REQ-39): la escena es decoración (`aria-hidden`); lo que dicen sale en dos bocadillos `role="status"` / `aria-live="polite"` que no se solapan, y el segundo espera al primero; con la ventana por debajo de 760 px (o al 400 %) se ocultan | `personajes.e2e.mjs`, `tests/personajes/`, `a11y.e2e.mjs` (320 px) |
+| Diálogos de la teoría (REQ-40): en la alternativa textual, «Nombre: texto» sin imágenes | `visor.e2e.mjs`, `tests/curso/` |
 
 ## Parte manual (hacer antes de publicar)
 
@@ -36,7 +40,9 @@ No se afirma que el curso «cumpla» WCAG 2.2 AA hasta completar la lista manual
 | Los bordes de campos, iconos con significado y foco tienen 3:1 | 1.4.11 | axe no lo cubre del todo: **sin comprobar** |
 | Los controles miden 24×24 px o tienen espacio alrededor | 2.5.8 | `target-size` de axe sin fallos |
 | Los errores dicen qué pasó y cómo arreglarlo (sin Rust, sin red, error del Playground) | 3.3.1, 3.3.3 | comprobado en `offline.e2e.mjs` |
-| Con «reducir movimiento» no hay animaciones que se repitan | 2.2.2 | el curso no tiene animaciones propias; **sin comprobar** las del asistente de IA |
+| Con «reducir movimiento» no hay animaciones que se repitan | 2.2.2 | los personajes empiezan quietos con `prefers-reduced-motion` (test de `elegirModo`) y se pueden parar u ocultar siempre (Preferencias y la × de la esquina, 2.2.2); **sin comprobar** a mano con la opción del sistema activada, ni las animaciones del asistente de IA |
+| Las pestañas de las comparaciones y la elección «Vengo de…» con NVDA, Narrador y VoiceOver: se anuncia la pestaña, su posición y el panel | 1.3.1, 4.1.2 | **sin comprobar** con un lector real |
+| Los bocadillos de los personajes no interrumpen al lector (`polite`) ni repiten lo que ya dice el resultado del reto | 4.1.3 | **sin comprobar** con un lector real |
 | Las imágenes con información tienen alternativa textual: los diagramas por la leyenda, los SVG de teoría por su texto | 1.1.1 | comprobado en los bancos |
 
 ## Limitaciones conocidas

@@ -140,6 +140,68 @@ fn main() {
   explicacion: "`trim` removes the spaces at the ends, `parse` converts “15” into the number 15 and we add 1 to it. (`unwrap` is like `expect` without a message: here it does not fail.)",
   pistas: ("Without the spaces, it is the text “15”.",))
 
+#dialogo(
+  ("baby", "contento", [Easy: `parseInt(text)` and let us play.]),
+  ("rust", "duda", [And what if the player types "4x2"?]),
+  ("baby", [Well… a 4?]),
+  ("rust", "serio", [Exactly. A 4 nobody typed. Rust's `parse` gives you a `Result` and makes you decide what to do when the text is not a number.]),
+)
+
+#comparacion("ja-k1", "Turning text into a number", ```rust
+fn main() {
+    for text in ["42", "4x2"] {
+        match text.trim().parse::<i32>() {
+            Ok(n) => println!("{text} -> {n}"),
+            Err(e) => println!("{text} -> error: {e}"),
+        }
+    }
+}
+```,
+  salida: "42 -> 42\n4x2 -> error: invalid digit found in string\n",
+  python: (```python
+for text in ["42", "4x2"]:
+    try:
+        print(f"{text} -> {int(text)}")
+    except ValueError as e:
+        print(f"{text} -> error: {e}")
+```, "42 -> 42\n4x2 -> error: invalid literal for int() with base 10: '4x2'\n"),
+  javascript: (```javascript
+for (const text of ["42", "4x2"]) {
+    console.log(`${text} -> ${parseInt(text, 10)}`);
+}
+```, "42 -> 42\n4x2 -> 4\n"),
+  csharp: (```csharp
+foreach (var text in new[] { "42", "4x2" })
+{
+    if (int.TryParse(text, out var n)) Console.WriteLine($"{text} -> {n}");
+    else Console.WriteLine($"{text} -> error");
+}
+```, "42 -> 42\n4x2 -> error\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        for (String text : new String[] { "42", "4x2" }) {
+            try {
+                System.out.println(text + " -> " + Integer.parseInt(text));
+            } catch (NumberFormatException e) {
+                System.out.println(text + " -> error: " + e.getMessage());
+            }
+        }
+    }
+}
+```, "42 -> 42\n4x2 -> error: For input string: \"4x2\"\n"),
+  cpp: (```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    for (std::string text : {"42", "4x2"}) {
+        std::cout << text << " -> " << std::stoi(text) << "\n";
+    }
+}
+```, "42 -> 42\n4x2 -> 4\n"),
+  trampa: "`parse` returns a `Result`: you cannot use the number without saying what happens if it is not one. JavaScript's `parseInt` and C++'s `std::stoi` read the start of the text and return 4 for \"4x2\" without complaint; in Python and Java you have to remember to catch the exception.")
+
 == The complete game, with a loop
 
 A `loop` repeats until a `break` cuts it. Putting everything together, and with the simulated list of guesses, the game looks like this:

@@ -48,6 +48,53 @@ fn main() {
   explicacion: "`secreto` is private to module `a` and `main` is outside it. Error E0603: the function is private.",
   pistas: ("Who has permission to call a function without `pub`?",))
 
+#dialogo(
+  ("baby", "contento", [In Python I write `_balance` and everybody knows not to touch it.]),
+  ("rust", "duda", [Everybody? Including whoever wrote `c._balance = 1000000` on Friday afternoon?]),
+  ("baby", "serio", [Well… almost everybody.]),
+  ("rust", [Here it is the compiler that knows. Everything is private except what you mark with `pub`, even the fields of a public `struct`.]),
+)
+
+#comparacion("mo-k1", "A field that must not be touched", ```rust
+mod bank {
+    pub struct Account {
+        balance: i64,
+    }
+
+    impl Account {
+        pub fn new() -> Account {
+            Account { balance: 0 }
+        }
+    }
+}
+
+fn main() {
+    let mut c = bank::Account::new();
+    c.balance = 1_000_000;
+}
+```,
+  compila: false,
+  python: (```python
+class Account:
+    def __init__(self):
+        self._balance = 0
+
+
+c = Account()
+c._balance = 1_000_000
+print(c._balance)
+```, "1000000\n"),
+  javascript: (```javascript
+class Account {
+    balance = 0;
+}
+
+const c = new Account();
+c.balance = 1_000_000;
+console.log(c.balance);
+```, "1000000\n"),
+  trampa: "In Rust everything is private by default, including the fields of a public `struct`, and it is the compiler that checks it (error E0616). In Python, the underscore in `_balance` is only a convention; in JavaScript, a field is public unless you declare it with `#`.")
+
 == Bringing names in with `use`
 
 #codigo("mo-c2", ejecutable: true, ```rust

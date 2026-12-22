@@ -53,3 +53,12 @@ The terms are in alphabetical order. In the app you can search for them by typin
 #termino("trait-object", "Trait object (dyn Trait)", "A value whose concrete type is decided at run time and is used through a trait (`Box<dyn Figura>`).", capitulo: "poo", alias: ("objeto de rasgo", "dyn", "dynamic dispatch", "polimorfismo", "polymorphism",))
 #termino("unsafe", "unsafe", "A block where the programmer, not the compiler, guarantees certain memory-safety conditions.", capitulo: "avanzadas", alias: ("inseguro", "código inseguro", "unsafe code",))
 #termino("vec", "Vec", "Vector: a variable-size list of elements of the same type, on the heap.", capitulo: "colecciones", alias: ("vector", "lista", "list",))
+
+// dialogo-27-glosario
+
+#dialogo(
+  ("baby", "contento", [I read the whole glossary! Now I know what a _lifetime_ is.]),
+  ("rust", "duda", [And could you write one?]),
+  ("baby", "serio", […I know where the definition is.]),
+  ("rust", "contento", [It is a start. Now go back to the chapter and do the exercise: words are learnt by using them.]),
+)

@@ -170,6 +170,63 @@ fn main() {
 
 Una tupla se accede por posición (`persona.0`) o se _desestructura_ en variables. Un array se indexa con corchetes, y Rust comprueba el índice al ejecutar: `notas[9]` pararía el programa en lugar de leer memoria ajena, que es justo lo que no pasa en C. Si el índice puede ser inválido, `get` devuelve un `Option`.
 
+#dialogo(
+  ("baby", "susto", [¡Me ha dicho que no puedo dividir un `i32` entre un `f64`! ¡Si en Python funciona!]),
+  ("rust", [En Python funciona y además `7 / 2` da 3.5. Aquí da 3, como en Java o en C. Rust no adivina: si quieres decimales, lo escribes con `as f64`.]),
+  ("baby", "serio", [O sea, que no hay conversiones por sorpresa.]),
+  ("rust", "contento", [Ni una. A mi edad, las sorpresas solo traen óxido.]),
+)
+
+#comparacion("cc-k1", "Mezclar enteros y decimales", ```rust
+fn main() {
+    let a: i32 = 7;
+    let b: f64 = 2.0;
+    // let c = a / b; // no compila: i32 entre f64
+    let c = a as f64 / b;
+    println!("{c}");
+    println!("{}", 7 / 2);
+}
+```,
+  salida: "3.5\n3\n",
+  python: (```python
+a = 7
+b = 2.0
+print(a / b)
+print(7 / 2)
+```, "3.5\n3.5\n"),
+  javascript: (```javascript
+const a = 7;
+const b = 2.0;
+console.log(a / b);
+console.log(7 / 2);
+```, "3.5\n3.5\n"),
+  csharp: (```csharp
+int a = 7;
+double b = 2.0;
+Console.WriteLine(a / b);
+Console.WriteLine(7 / 2);
+```, "3.5\n3\n"),
+  java: (```java
+public class Main {
+    public static void main(String[] args) {
+        int a = 7;
+        double b = 2.0;
+        System.out.println(a / b);
+        System.out.println(7 / 2);
+    }
+}
+```, "3.5\n3\n"),
+  cpp: (```cpp
+#include <iostream>
+
+int main() {
+    int a = 7;
+    double b = 2.0;
+    std::cout << a / b << "\n" << 7 / 2 << "\n";
+}
+```, "3.5\n3\n"),
+  trampa: "Rust no convierte números por ti: `a / b` con un `i32` y un `f64` no compila hasta que escribes `as f64`. Y `7 / 2` entre enteros da 3, como en Java, C# o C++, pero no como en Python o JavaScript, donde da 3.5.")
+
 == Funciones
 
 Las funciones se declaran con `fn`, nombres en `snake_case`, y el tipo de cada parámetro es obligatorio. El tipo de retorno va tras `->`:

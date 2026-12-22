@@ -2,7 +2,7 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
-* **Estado actual**: versión 0.1.0 publicada (Release *Latest*, web en GitHub Pages, tap de Homebrew); la 0.0.1 tiene tag `v0.0.1` y su Release sigue en borrador
+* **Estado actual**: versión 0.1.1 (GitHub y Homebrew; no va a la Store, donde se envía la 0.1.0) (Release *Latest*, web en GitHub Pages, tap de Homebrew); la 0.0.1 tiene tag `v0.0.1` y su Release sigue en borrador
 * **Última decisión técnica**: ver `memory.md`
 * **v2**: olas A, B y C hechas; ola D (REQ-27, certificados) en pausa. REQ-30 (sandbox real) y REQ-31 (temas nuevos) aplazados.
 * **Nombre**: «DBV Rust desde Cero» en la Store y en `productName`; dentro de la app, «Rust desde Cero» / «Rust from Scratch»
@@ -13,7 +13,7 @@
 - [x] **`/spec`**, **`/plan`** y **`/build`** de la v1 y la v2 (olas A a C); la demo de la plantilla ya está sustituida.
 - [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): `rustc` dentro de un MSIX en Windows, probado por el autor el 2026-12-22 (app registrada como paquete).
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
-- [x] **Homebrew:** tap `davidbuenov/homebrew-dbv-rust-course` con el cask de la 0.1.0 (2026-12-22). Falta probar `brew install` en un Mac; cada versión hay que regenerarlo con `npm run cask`.
+- [x] **Homebrew:** tap `davidbuenov/homebrew-dbv-rust-course` con el cask de la 0.1.0 (2026-12-22). `brew install` probado por el autor en un Mac (0.1.0); cada versión hay que regenerarlo con `npm run cask`.
 - [ ] **Revisión del autor** de los diálogos y comparaciones de la 0.1.0 (REQ-40: «la IA escribe borradores… y el autor los revisa y aprueba»).
 - [ ] **Pendientes menores de la 0.1.0:** marcar «defectuoso» un ejercicio de la IA cuya solución no pasa sus tests (REQ-37) y que «Borrar mi progreso» mencione el repaso.
 - [x] **Push y Release de la 0.1.0** (2026-12-22): Release publicado como *Latest*; GitHub Pages activo (`master`, `docs/`). El Release de la 0.0.1 sigue en borrador.

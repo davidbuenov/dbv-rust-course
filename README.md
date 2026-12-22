@@ -8,6 +8,8 @@
 
 ## Estado
 
+**Versión 0.1.1:** nombre nuevo, «DBV Rust desde Cero», y corregida la letra gigante al abrir la IA o reducir el zoom.
+
 **Versión 0.1.0: el curso con tutor.** Añade el Profesor Rust y Baby Rust, «Vengo de…» (Python, JavaScript/TypeScript, C#, Java y C++), errores del compilador que se pulsan, clippy y comparar con la solución, repaso espaciado y ejercicios extra de la IA comprobados con `rustc`. Es la primera versión preparada para la Microsoft Store; el detalle está en el [CHANGELOG](./CHANGELOG.md).
 
 El curso tiene 28 capítulos (del 0 al 27), en español y en inglés (la traducción al inglés está hecha con IA y se marca como tal), con 199 retos y ejercicios que se comprueban con `rustc`. La aplicación incluye:
@@ -18,15 +20,17 @@ El curso tiene 28 capítulos (del 0 al 27), en español y en inglés (la traducc
 - **Profesor Rust y Baby Rust**, dos personajes en 3D que reaccionan a lo que haces y charlan en cada tema; **«Vengo de…»**, tu lenguaje al lado de Rust con la salida real; **repaso espaciado** de los retos fallados; errores del compilador que se pulsan y **clippy** al resolver un ejercicio.
 - **Tutor de IA opcional** que da pistas sin regalar la solución (y te explica el código cuando ya funciona), y un **servidor MCP** propio con el que un agente de IA (Claude Code, Gemini…) puede abrir capítulos, mostrar un programa en el editor o comprobarlo con `rustc` y `clippy`, **sin ejecutar nada**: solo el alumno pulsa «Ejecutar». Ver [docs/IA.md](./docs/IA.md).
 
+**Comprobado en macOS:** la 0.1.0, instalada con Homebrew y probada por el autor.
+
 **Comprobado en Windows 11:** la app registrada como paquete MSIX, con Rust instalado: compila, ejecuta y detiene programas, pasa los tests, conserva el progreso y habla con un agente de IA real (Antigravity) por MCP.
 
-**Lo que aún no está comprobado:** la instalación desde la Microsoft Store y por Homebrew, el paquete en un equipo sin Rust, el uso con lector de pantalla y los motores de ventana de macOS y Linux (WKWebView, WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
+**Lo que aún no está comprobado:** la instalación desde la Microsoft Store, el paquete en un equipo sin Rust, el uso con lector de pantalla y el motor de ventana de Linux (WebKitGTK). La accesibilidad solo se ha medido con axe (WCAG 2.2 AA); ver [docs/ACCESIBILIDAD.md](./docs/ACCESIBILIDAD.md).
 
 El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos (ver «Fuentes» más abajo). El punto de partida está en [analisis.md](./analisis.md).
 
 ## Instalar
 
-- **Windows, macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest). Los de la 0.1.0 todavía llevan el nombre anterior, «Curso de Rust».
+- **Windows, macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest).
 - **Microsoft Store:** en preparación, como «DBV Rust desde Cero».
 - **macOS con Homebrew:**
 

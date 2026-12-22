@@ -1,8 +1,12 @@
 # Changelog
 
-Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
+Cambios relevantes de **DBV Rust desde Cero** (hasta la 0.1.0, «Curso de Rust»). Sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
+
+## [0.1.1] - 2026-12-22
+
+Nombre nuevo y letra del contenido corregida. Se publica en GitHub y Homebrew; no se envía a la Microsoft Store, donde la 0.1.0 ya lleva estos cambios. **En Windows**, si tenías la 0.1.0 instalada desde GitHub, desinstala «Curso de Rust»: con el nombre nuevo pueden quedar las dos.
 
 ### Añadido
 

@@ -204,3 +204,24 @@ describe('seguridad', () => {
     await vi.waitFor(() => expect(respuestas.map((r) => r[0])).toEqual([1, 2]));
   });
 });
+
+describe('personajes (REQ-43)', () => {
+  it('sin personajes, lo dice en vez de fallar', async () => {
+    expect((await puente.atender('conocer_personajes', {})).visibles).toBe(false);
+    expect((await puente.atender('animar_personaje', { quien: 'baby', animacion: 'laugh_01' })).hecho).toBe(false);
+  });
+
+  it('presenta a los dos y pasa la animación a los personajes, con la frase opcional', async () => {
+    const actuar = vi.fn(() => ({ hecho: true }));
+    const p = { modo: () => 'animados', actuar };
+    puente = create({ visor, practica, progreso, confirmar, personajes: () => p, mostrarPanel: () => {}, aviso: () => {}, t: (c) => c });
+    const info = await puente.atender('conocer_personajes', {});
+    expect(info.visibles).toBe(true);
+    expect(info.personajes.rust.nombre).toBe('Profesor Rust');
+    expect(info.personajes.baby.personalidad).toMatch(/malvado/);
+    expect(await puente.atender('animar_personaje', { quien: 'baby', animacion: 'laugh_01' })).toEqual({ hecho: true });
+    expect(actuar).toHaveBeenCalledWith('baby', 'laugh_01', '');
+    await puente.atender('animar_personaje', { quien: 'rust', animacion: 'clap', frase: '¡Bien!' });
+    expect(actuar).toHaveBeenLastCalledWith('rust', 'clap', '¡Bien!');
+  });
+});

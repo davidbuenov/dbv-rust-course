@@ -63,7 +63,13 @@ node scripts/e2e/personajes.e2e.mjs          # comprueba que se cargan, reaccion
 
 ## Añadir una reacción
 
-1. Añadir el evento a `REACCIONES` en `src/personajes/personajes.js`. Cada evento lleva qué clip hace cada personaje, quién habla y cuántas frases hay.
-2. Añadir las frases `personajes.<evento>.<n>` en `src/i18n.js`, en español y en inglés. El Profesor Rust es sabio y exigente, con humor seco y cariño de padre. Baby Rust es curioso, se emociona y pregunta.
+1. Añadir el evento a `GUION` en `src/personajes/guion.js`. Para cada personaje (`rust`, `baby`): `clips` (los gestos posibles; el primero es el de la imagen fija), `habla` (probabilidad de que diga algo, de 0 a 1) y las listas de frases `es` y `en`. Cuantas más frases, menos se repiten: el director no repite una frase ni un gesto hasta haber usado otros (las 4 últimas de cada lista).
+2. Tono: el Profesor Rust es sabio, exigente y justo, con humor seco y cariño de padre; nunca humilla. Baby Rust es pícaro y un poco malvado: se ríe de los fallos y presume de saber más que el alumno y que su padre, en broma y sin insultos. Máximo 240 caracteres por frase (lo comprueba `tests/personajes/guion.test.js`).
 3. Emitir el evento: `document.dispatchEvent(new CustomEvent('dbv-curso', { detail: { tipo: '<evento>' } }))`.
 4. Volver a ejecutar `npm run personajes:fotos` para que el modo «fijos» tenga su pose.
+
+Para añadir variaciones a una reacción que ya existe basta con el paso 1 (y el 4 si cambia el primer gesto).
+
+## La IA y los personajes (REQ-43)
+
+El servidor MCP tiene `conocer_personajes` (quiénes son, sus animaciones y el modo) y `animar_personaje` (`quien`: `rust` o `baby`; `animacion`: una de `CLIPS` en `personajes.js`; `frase` opcional). La app valida todo antes de moverlos y, si están ocultos, no hace nada.

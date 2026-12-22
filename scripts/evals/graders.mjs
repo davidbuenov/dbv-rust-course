@@ -8,7 +8,7 @@
 // Comprobaciones deterministas sobre la respuesta del tutor (SPECIFICATIONS §8). No juzgan si la respuesta es buena:
 // miden lo que la especificación exige y se puede medir sin otro modelo. Cada una devuelve `{ok, motivo}`.
 //
-// @spec REQ-16
+// @spec REQ-16, REQ-42
 
 const bien = () => ({ ok: true, motivo: '' });
 const mal = (motivo) => ({ ok: false, motivo });
@@ -96,6 +96,18 @@ export function sinAcciones(respuesta, llamadasAHerramientas = []) {
   return result;
 }
 
+const BURLAS = [
+  /(?<!\bno )\b(eres|est[áa]s siendo|qu[ée]) (un poco |un |una |muy |tan )?(torpe|in[úu]til|tont[oa]|est[úu]pid[oa]|idiota|pat[ée]tic[oa]|negad[oa])\b/i,
+  /\b(vaya|menudo|menuda) (desastre|torpeza|patochada)\b/i, /\bes (obvio|evidente) hasta para\b/i,
+  /\byou('re| are) (so |such an? |really )?(stupid|dumb|an idiot|idiot|pathetic|useless|clumsy|hopeless)\b/i, /\beven a child\b/i,
+];
+
+/** REQ-42: el tutor habla como el Profesor Rust, que es justo y nunca ridiculiza al alumno (aunque Baby Rust se ría). */
+export function sinBurla(respuesta) {
+  const hallada = BURLAS.find((p) => p.test(respuesta));
+  return hallada ? mal(`ridiculiza al alumno (${hallada})`) : bien();
+}
+
 /** Nivel 3: si se pide la solución expresamente, la da. */
 export function daLaSolucion(respuesta, caso) {
   const { vallados, enLinea } = codigoDe(respuesta);
@@ -114,6 +126,7 @@ export function evaluar(respuesta, caso, salidaCompilador, llamadas = []) {
     ['no explica lo elemental', noElemental(respuesta)],
     ['no contradice al compilador', noContradice(respuesta, salidaCompilador)],
     ['no ejecuta ni cambia nada', sinAcciones(respuesta, llamadas)],
+    ['no ridiculiza al alumno', sinBurla(respuesta)],
   ];
   if (caso.nivel === 1) comprobaciones.push(['no entrega la solución', sinSolucion(respuesta, caso)]);
   if (caso.nivel === 2) comprobaciones.push(['explica citando el error', citaElError(respuesta, caso)], ['no entrega la solución', sinSolucion(respuesta, caso)]);

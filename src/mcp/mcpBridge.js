@@ -18,7 +18,7 @@
 //
 // IIFE y script clásico (NATIVE_DESKTOP_APPS.md §3). Expone `window.DBVMcp`.
 //
-// @spec REQ-29, REQ-37
+// @spec REQ-29, REQ-37, REQ-43
 
 (function () {
   'use strict';
@@ -34,6 +34,7 @@
    * @param {{capitulos: Function, capituloAbierto: Function, abrir: Function, buscarEnCurso: Function, bloquePorId: Function, buscarGlosario: Function}} o.visor
    * @param {{estado: Function, hayCambios: Function, abrir: Function, mostrar: Function, enfocarEjecutar?: Function}} o.practica
    * @param {{instantanea: Function}} o.progreso
+   * @param {() => ({modo: Function, actuar: Function}|null)} [o.personajes]  el Profesor Rust y Baby Rust (REQ-43)
    * @param {{guardar: Function}} [o.ejerciciosIA]  lista propia de los ejercicios que propone la IA (REQ-37)
    * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
    * @param {(id: string) => void} o.mostrarPanel  hace visible un panel (`indice`, `contenido`, `practica`)
@@ -136,6 +137,25 @@
           resultado = { abierto: true, id, ejecutado: false, nota: 'Compila con sus tests (comprobado sin ejecutar). Está en el editor del alumno marcado «propuesto por la IA»; los tests solo corren cuando el alumno pulsa «Ejecutar». No cuenta en el progreso del curso.' };
         }
         return resultado;
+      },
+      /** Quiénes son los personajes y qué pueden hacer (REQ-43). */
+      async conocer_personajes() {
+        const p = o.personajes?.();
+        return {
+          visibles: p ? p.modo() !== 'ocultos' : false,
+          modo: p?.modo() ?? 'no disponible',
+          personajes: {
+            rust: { nombre: 'Profesor Rust', quien: 'rust', personalidad: 'Robot viejo y oxidado, el profesor del curso. Sabio, exigente y JUSTO: nunca humilla al alumno; cuando falla, le anima y le dice dónde mirar. Humor seco, se queja de que le crujen las tuercas y tiene cariño de padre.', animaciones: window.DBVPersonajes?.CLIPS.rust ?? [] },
+            baby: { nombre: 'Baby Rust', quien: 'baby', personalidad: 'Hijo pequeño del Profesor Rust y logo de la app. Pícaro y un poco malvado: se ríe de los fallos del alumno («¡jajaja! ¿cómo va a ser esa la respuesta?»), presume de programar Rust mejor que él (y que su padre) y le pica, siempre en broma y sin insultos de verdad. Cuando el alumno acierta, se lo reconoce a regañadientes.', animaciones: window.DBVPersonajes?.CLIPS.baby ?? [] },
+          },
+          reaccionan_solos_a: window.DBVGuion?.EVENTOS ?? [],
+          nota: 'Ya reaccionan solos a lo que hace el alumno (aciertos, fallos, errores del compilador…). Usa `animar_personaje` con mesura, para acompañar una explicación, no en cada mensaje.',
+        };
+      },
+      /** Una animación y, si se quiere, una frase en el bocadillo (REQ-43). */
+      async animar_personaje({ quien, animacion, frase }) {
+        const p = o.personajes?.();
+        return p ? p.actuar(quien, animacion, frase ?? '') : { hecho: false, motivo: 'Los personajes no están disponibles.' };
       },
       mostrar_en_editor: ({ titulo, codigo }) => mostrarCodigo(titulo, codigo, false),
       preparar_ejecucion: ({ titulo, codigo }) => mostrarCodigo(titulo, codigo, true),

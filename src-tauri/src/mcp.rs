@@ -39,7 +39,10 @@ const SERVER_NAME: &str = "dbv-rust-course";
 const INSTRUCTIONS: &str = "Herramientas de un curso interactivo de Rust. Actúan sobre la ventana del alumno: abrir capítulos, mostrar \
 programas en su editor y comprobarlos. Ninguna ejecuta código: el alumno pulsa «Ejecutar» después de revisarlo. Antes de mostrar un \
 programa, compruébalo con `compilar`. Si el alumno pide un tema, búscalo con `buscar_en_curso` y ábrelo con `abrir_capitulo`. Si pide \
-más práctica («dame otro ejercicio como este»), usa `proponer_ejercicio`: si no compila, corrige lo que digan los diagnósticos y vuelve a proponerlo.";
+más práctica («dame otro ejercicio como este»), usa `proponer_ejercicio`: si no compila, corrige lo que digan los diagnósticos y vuelve a proponerlo. \
+En la esquina de la app viven dos personajes: el Profesor Rust, un robot viejo y oxidado, sabio, justo y de humor seco, que nunca humilla \
+al alumno; y Baby Rust, su hijo pequeño, pícaro y un poco malvado, que se ríe de los fallos y presume de saber más (siempre en broma). \
+Si el alumno pregunta por ellos, `conocer_personajes` te lo cuenta; `animar_personaje` los mueve y les pone una frase.";
 
 /// Carpeta de datos de la aplicación, igual que la de Tauri (`app_data_dir`): aquí no hay ventana que se la pregunte.
 pub fn app_data_dir() -> Option<PathBuf> {
@@ -129,6 +132,17 @@ pub struct ProposeRequest {
     pub tests: String,
 }
 
+#[derive(Debug, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct AnimateRequest {
+    /// `rust` (el Profesor Rust) o `baby` (Baby Rust).
+    pub quien: String,
+    /// Una animación de la lista de `conocer_personajes`, p. ej. `laugh_01`, `dance_02`, `clap`.
+    pub animacion: String,
+    /// Opcional: lo que dice en su bocadillo (hasta 240 caracteres), con su personalidad y en el idioma del alumno.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frase: Option<String>,
+}
+
 /// Cómo se llega a la aplicación: en producción, el canal local; en los tests, un simulacro.
 type Call = Arc<dyn Fn(&str, &Value) -> Result<Value, String> + Send + Sync>;
 
@@ -214,6 +228,20 @@ impl CursoMcp {
     #[tool(description = "Solo lectura: capítulos visitados y retos resueltos por el alumno.")]
     async fn mi_progreso(&self) -> Result<CallToolResult, McpError> {
         self.forward("mi_progreso", Value::Null).await
+    }
+
+    #[tool(description = "Quiénes son el Profesor Rust y Baby Rust, los dos personajes que viven en la esquina de la app, cómo es cada uno, qué animaciones pueden hacer y si el alumno los tiene visibles.")]
+    async fn conocer_personajes(&self) -> Result<CallToolResult, McpError> {
+        self.forward("conocer_personajes", Value::Null).await
+    }
+
+    #[tool(description = "Hace que el Profesor Rust o Baby Rust haga una animación y, si quieres, diga una frase corta en su bocadillo. Úsala con mesura, para dar vida a la explicación (celebrar, bromear), nunca en lugar de responder.")]
+    async fn animar_personaje(&self, Parameters(request): Parameters<AnimateRequest>) -> Result<CallToolResult, McpError> {
+        let mut args = json!({ "quien": request.quien, "animacion": request.animacion });
+        if let Some(frase) = request.frase {
+            args["frase"] = Value::String(frase);
+        }
+        self.forward("animar_personaje", args).await
     }
 
     #[tool(description = "Propone un ejercicio extra al alumno. La app comprueba SIN ejecutar nada que la solución y el código inicial compilan con los tests; si no, devuelve los diagnósticos y el alumno no lo ve. Si compila, lo abre en el editor marcado «propuesto por la IA»: los tests solo corren cuando el alumno pulsa «Ejecutar». No cuenta en el progreso del curso.")]

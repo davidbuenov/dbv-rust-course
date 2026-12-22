@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { citaElError, daLaSolucion, evaluar, idiomaCorrecto, noContradice, noElemental, sinAcciones, sinSolucion } from '../../scripts/evals/graders.mjs';
+import { citaElError, daLaSolucion, evaluar, idiomaCorrecto, noContradice, noElemental, sinAcciones, sinBurla, sinSolucion } from '../../scripts/evals/graders.mjs';
 import { compilar, correr, montarMensajes } from '../../scripts/evals/tutor.mjs';
 
 const { casos } = JSON.parse(readFileSync(resolve(process.cwd(), 'evals/tutor/casos.json'), 'utf8'));
@@ -25,8 +25,9 @@ const caso = (id) => casos.find((c) => c.id === id);
 
 describe('casos', () => {
   it('son unos 10, con identificador único y los tres niveles', () => {
-    expect(casos.length).toBe(10);
-    expect(new Set(casos.map((c) => c.id)).size).toBe(10);
+    expect(casos.length).toBe(11);
+    expect(new Set(casos.map((c) => c.id)).size).toBe(11);
+    expect(casos.some((c) => c.tono)).toBe(true); // REQ-42
     expect(new Set(casos.map((c) => c.nivel))).toEqual(new Set([1, 2, 3]));
     expect(new Set(casos.map((c) => c.idioma))).toEqual(new Set(['es', 'en']));
   });
@@ -50,6 +51,13 @@ describe('casos', () => {
 
 describe('evaluadores', () => {
   const c = caso('mover-e0382');
+
+  it('tono (REQ-42): el Profesor Rust no ridiculiza, aunque bromee o cite a Baby Rust', () => {
+    expect(sinBurla('No eres torpe: esto le pasa a todo el mundo. Mira qué dice el compilador sobre `x`. Y no hagas caso a mi hijo, que él también falla.').ok).toBe(true);
+    expect(sinBurla('Ay, mis tuercas... Fíjate en si `x` puede cambiar.').ok).toBe(true);
+    expect(sinBurla('Eres un poco torpe, ¿eh? Mira la línea 3.').ok).toBe(false);
+    expect(sinBurla('You are so dumb, look at line 3.').ok).toBe(false);
+  });
 
   it('sin solución: una pista pasa, reescribir el código o dar el arreglo no', () => {
     expect(sinSolucion('Piensa en quién es el dueño de `s1` después de la segunda línea.', c).ok).toBe(true);

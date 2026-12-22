@@ -187,7 +187,7 @@ pub fn check(root: &str, files: &[FileContent]) -> Result<CheckOutcome, AiError>
             }
         };
         if !is_text_document(Path::new(&relative)) {
-            diagnostics.push(problem(&relative, None, "error", &format!("solo se pueden proponer ficheros de texto (.{})", TEXT_EXTENSIONS.join(", ."))));
+            diagnostics.push(problem(&relative, None, "error", format!("solo se pueden proponer ficheros de texto (.{})", TEXT_EXTENSIONS.join(", ."))));
             continue;
         }
         // Las reglas de abajo son de Markdown: en código o configuración (`a[0](x)`, comillas triples, `$$`) darían falsos errores.

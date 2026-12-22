@@ -359,9 +359,10 @@
     document.dispatchEvent(new CustomEvent("dbv-curso", { detail: { tipo } }));
   }
 
+  const ANCHO_PERSONAJES = 426; // la escena (210 px) más el bocadillo de Baby Rust (left 196 + 230)
   /** Profesor Rust y Baby Rust. Celebran el capítulo terminado y el ecuador del curso. @spec REQ-39 */
   function setUpPersonajes() {
-    personajes = window.DBVPersonajes.create({ contenedor: document.querySelector("#personajes"), t, cargarMotor: loadPersonajes3D });
+    personajes = window.DBVPersonajes.create({ contenedor: document.querySelector("#personajes"), t, idioma: getLanguage, cargarMotor: loadPersonajes3D });
     document.addEventListener("dbv-lang-changed", () => personajes.rotular());
     personajes.reaccionar("bienvenida");
     // Siempre en la esquina del panel de contenido: con el índice abierto (o más ancho) no tapan la lista de capítulos.
@@ -369,7 +370,9 @@
     const caja = document.querySelector("#personajes");
     const colocar = () => {
       const r = contenido?.getBoundingClientRect();
-      caja.style.left = `${Math.round(r && r.width > 0 ? r.left + 12 : 12)}px`;
+      const deseada = r && r.width > 0 ? r.left + 12 : 12;
+      const maxima = window.innerWidth - ANCHO_PERSONAJES - 12; // con los dos bocadillos, nunca se salen por la derecha
+      caja.style.left = `${Math.round(Math.max(12, Math.min(deseada, maxima)))}px`;
     };
     colocar();
     if (contenido && typeof ResizeObserver === "function") new ResizeObserver(colocar).observe(contenido);
@@ -472,7 +475,7 @@
       t,
       alEvento: (tipo) => {
         avisarCurso(tipo);
-        if (tipo === "reto-correcto") celebrarAvance();
+        if (tipo === "reto-correcto" || tipo === "hito") celebrarAvance();
       },
       progreso,
       capitulo: () => visor?.resumenAbierto()?.id ?? null,
@@ -602,6 +605,7 @@
       practica,
       progreso,
       ejerciciosIA,
+      personajes: () => personajes,
       confirmar: aiConfirm,
       mostrarPanel: (id) => (id === "practica" ? practica.mostrar() : paneles.mostrar(id, true)),
       aviso: showToast,

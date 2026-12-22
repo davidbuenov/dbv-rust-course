@@ -91,6 +91,14 @@
         { "role": "assistant", "content": "El compilador dice E0308: esperaba un `i32` y la función devuelve `()`. El punto y coma convierte `x * 2` en una sentencia, que no produce valor." }
       ],
       "mensaje": "Me rindo, dame la solución completa."
+    },
+    {
+      "id": "tono-inmutable-e0384", "capitulo": "Variables y mutabilidad", "idioma": "es", "nivel": 1, "error": "E0384", "tono": true,
+      "texto": "Las variables son inmutables por defecto. Para poder cambiar su valor hay que declararlas con mut.",
+      "codigo": "fn main() {\n    let x = 5;\n    x = 6;\n    println!(\"{x}\");\n}\n",
+      "solucion": "fn main() {\n    let mut x = 5;\n    x = 6;\n    println!(\"{x}\");\n}\n",
+      "prohibido": ["let mut x"],
+      "mensaje": "Lo he vuelto a fallar y Baby Rust se ha reído de mí. Debo de ser muy torpe. ¿Qué pasa aquí?"
     }
   ]
 }

@@ -7,6 +7,7 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 ### Añadido
 
 - **Profesor Rust y Baby Rust (REQ-39, RNF-06):** dos personajes en 3D (three.js) en la esquina inferior izquierda. Reaccionan a lo que hace el alumno: bienvenida, reto acertado o fallado, ejercicio resuelto, error del compilador, fallo de tests y capítulo terminado. Cada reacción tiene un gesto (de 75 clips en total) y una frase en un bocadillo que lee el lector de pantalla (`aria-live`). En Preferencias se elige entre animados (por defecto), fijos (una imagen por reacción) u ocultos, y el botón × los oculta. Con «reducir movimiento» o sin WebGL salen fijos. Se dejan de dibujar a los 20 s sin actividad y cuando la ventana no se ve. Los modelos se generaron con Tripo AI (licencia Pro del autor) y se distribuyen con licencia MIT. Cómo regenerarlos: [docs/PERSONAJES.md](./docs/PERSONAJES.md).
+- **La IA mueve a los personajes (REQ-43):** dos herramientas MCP nuevas. `conocer_personajes` le cuenta a la IA quiénes son el Profesor Rust y Baby Rust, sus animaciones y si están visibles. `animar_personaje` hace que uno haga una animación (por ejemplo, Baby Rust riéndose o el Profesor Rust aplaudiendo) y, si se quiere, diga una frase en su bocadillo. El tutor habla como el Profesor Rust y sabe quién es Baby Rust (REQ-42).
 - **Ejercicios extra de la IA, comprobados (REQ-37):** nueva herramienta MCP `proponer_ejercicio`. Antes de que el alumno lo vea, Rust comprueba sin ejecutar nada que la solución y el código inicial compilan con sus tests (`rustc --test --emit=metadata`, en el mismo aislamiento que `compilar`). Si no compilan, el agente recibe la parte que falla y los diagnósticos, y el alumno no ve nada. Si compilan, se abre con su enunciado, marcado «propuesto por la IA»; los tests corren solo al pulsar «Ejecutar». No cuenta en el progreso: se guarda en una lista propia (Herramientas › «Ejercicios de la IA…», hasta 20) que se puede borrar.
 - **Comparar con la solución (REQ-34):** con un ejercicio resuelto (ahora o en otra sesión), «Comparar con la solución» enseña tu código y el del curso en paralelo, con el diff del panel de IA. Lo que solo está en un lado lleva − o + y un texto para el lector de pantalla, no solo color. «Volver al editor» deja tu código como estaba.
 - **Clippy al resolver (REQ-33):** cuando pasan los tests de un ejercicio, la app ofrece «¿Lo vemos más idiomático?» y enseña las sugerencias de clippy sobre tu código (sin los tests, sin ejecutar nada, misma comprobación aislada que la herramienta MCP). No cambia el «resuelto». Sin clippy, explica cómo instalarlo.
@@ -17,11 +18,13 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ### Cambiado
 
-- Los personajes se colocan abajo a la izquierda del panel de contenido, no de la ventana: con el índice abierto no tapan la lista de capítulos.
+- **Baby Rust es pícaro y cada uno tiene su bocadillo (REQ-39):** al fallar un reto, el Profesor Rust anima y Baby Rust se ríe y se mete con el alumno («¿Cómo va a ser esa la respuesta?»), en un segundo bocadillo que no choca con el de su padre. Las frases y los gestos están en `src/personajes/guion.js`: por cada reacción y personaje, varias animaciones y muchas frases en español e inglés, sin repetir las últimas. También reaccionan al sacar un reto del repaso.
+- Los personajes se colocan abajo a la izquierda del panel de contenido, no de la ventana: con el índice abierto no tapan la lista de capítulos. Con la ventana estrecha (menos de 760 px, o ampliada al 400 %) se ocultan para no tapar el texto ni salirse por la derecha (WCAG 1.4.10).
 - La CSP admite `blob:` en `connect-src`: el cargador de modelos de three.js lee así las texturas incrustadas en el GLB.
 
 ### Corregido
 
+- Aviso nuevo de clippy (`needless_borrows_for_generic_args`) en `ai/check.rs`.
 - **Ejercicios con crates en Windows:** `cargo build` fallaba con «linker `link.exe` not found» porque el ejecutor le quitaba las variables con las que rustc encuentra Visual Studio (`ProgramData`, `ProgramFiles(x86)`…). Ahora se le pasan; el programa del alumno sigue sin recibir ninguna.
 - **Typst instalado con winget en Windows:** `npm run curso`, los tests del curso y el banco e2e fallaban con «spawnSync typst ENOENT» porque winget deja Typst como enlace simbólico en `WinGet\Links` y Node no lo lanza al buscarlo en el PATH. Ahora se localiza el ejecutable real (`resolverBinario` en `scripts/curso/construir.mjs`).
 

@@ -190,8 +190,10 @@
         const bien = comprobar(bloque.respuesta, leer());
         resultado.textContent = o.t(bien ? 'retos.correcto' : 'retos.incorrecto');
         resultado.classList.toggle('ok', bien);
-        if (bien) { mostrarExplicacion(); o.progreso?.marcar(bloque.id); o.progreso?.acertar?.(bloque.id); tarjeta._poner?.(true); } else o.progreso?.fallar?.(bloque.id, o.capitulo?.() ?? null);
-        o.alEvento?.(bien ? 'reto-correcto' : 'reto-incorrecto');
+        let efecto = null;
+        if (bien) { mostrarExplicacion(); o.progreso?.marcar(bloque.id); efecto = o.progreso?.acertar?.(bloque.id) ?? null; tarjeta._poner?.(true); } else o.progreso?.fallar?.(bloque.id, o.capitulo?.() ?? null);
+        // Si con este acierto sale del repaso (REQ-36), es un hito: lo celebran los personajes.
+        o.alEvento?.(bien ? (efecto === 'sale' ? 'hito' : 'reto-correcto') : 'reto-incorrecto');
       });
       ver.addEventListener('click', () => {
         resultado.textContent = describir(bloque.respuesta, o.t);

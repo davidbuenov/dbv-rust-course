@@ -59,7 +59,10 @@ un repositorio propio `homebrew-<nombre>` (un *tap*) con el cask dentro de `Cask
 1. Publicar la Release (el workflow `release-macos.yml` sube el `.dmg` universal).
 2. `npm run cask -- --dmg "<ruta al .dmg descargado>" --repo davidbuenov/dbv-rust-course` genera `dbv-rust-course.rb` con la
    versión y el SHA-256 reales.
-3. Copiarlo a `Casks/` del tap y subirlo. Los usuarios instalan con `brew install --cask davidbuenov/<nombre>/dbv-rust-course`.
+3. Copiarlo a `Casks/` del tap [davidbuenov/homebrew-dbv-rust-course](https://github.com/davidbuenov/homebrew-dbv-rust-course)
+   (creado el 2026-12-22 con el cask de la 0.1.0) y subirlo. Los usuarios instalan con
+   `brew install --cask davidbuenov/dbv-rust-course/dbv-rust-course`. El nombre del asset del `.dmg` (con puntos en vez
+   de espacios) ya está comprobado con la Release 0.1.0.
 4. **Sin comprobar:** el nombre exacto del asset en GitHub (el script supone que los espacios pasan a ser puntos), que el
    `postflight` quita la cuarentena y que `brew install` abre la app sin avisos de Gatekeeper.
 

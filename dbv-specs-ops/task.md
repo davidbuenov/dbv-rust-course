@@ -2,20 +2,20 @@
 
 ## Contexto del Proyecto (Context Snapshot)
 * **Objetivo**: app de escritorio (Tauri v2) para aprender Rust en español, para quien ya programa; v1 con los capítulos 1 a 4
-* **Estado actual**: versión 0.1.0 cerrada en local (commit y tag `v0.1.0`, sin push); la 0.0.1 tiene tag `v0.0.1` y su Release sigue en borrador
+* **Estado actual**: versión 0.1.0 publicada (Release *Latest*, web en GitHub Pages, tap de Homebrew); la 0.0.1 tiene tag `v0.0.1` y su Release sigue en borrador
 * **Última decisión técnica**: ver `memory.md`
 * **v2**: olas A, B y C hechas; ola D (REQ-27, certificados) en pausa. REQ-30 (sandbox real) y REQ-31 (temas nuevos) aplazados.
-* **Próximo paso**: el autor decide el push de la 0.1.0; después, Release, GitHub Pages y envío a la Microsoft Store
+* **Próximo paso**: envío a la Microsoft Store (reservar nombre e identidad) y página en davidbuenov.com
 
 ## Checklist de Tareas
 
 - [x] **`/spec`**, **`/plan`** y **`/build`** de la v1 y la v2 (olas A a C); la demo de la plantilla ya está sustituida.
 - [ ] **Pruebas previas** (ver `SPECIFICATIONS.md` §4): falta solo probar `rustc` dentro de un MSIX en Windows.
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
-- [ ] **Homebrew:** generar el cask con el .dmg real (`npm run cask`) y subirlo a un repositorio `homebrew-<nombre>`.
+- [x] **Homebrew:** tap `davidbuenov/homebrew-dbv-rust-course` con el cask de la 0.1.0 (2026-12-22). Falta probar `brew install` en un Mac; cada versión hay que regenerarlo con `npm run cask`.
 - [ ] **Revisión del autor** de los diálogos y comparaciones de la 0.1.0 (REQ-40: «la IA escribe borradores… y el autor los revisa y aprueba»).
 - [ ] **Pendientes menores de la 0.1.0:** marcar «defectuoso» un ejercicio de la IA cuya solución no pasa sus tests (REQ-37) y que «Borrar mi progreso» mencione el repaso.
-- [ ] **Push de la 0.1.0** (commits y tag `v0.1.0` en local): lo decide el autor. Después, publicar el Release como *Latest* con `release-notes.py v0.1.0 --publish` cuando acabe el CI, y activar GitHub Pages (`master`, carpeta `docs/`).
+- [x] **Push y Release de la 0.1.0** (2026-12-22): Release publicado como *Latest*; GitHub Pages activo (`master`, `docs/`). El Release de la 0.0.1 sigue en borrador.
 - [ ] **Microsoft Store:** reservar el nombre, copiar la identidad a las variables del repositorio, lanzar `release-windows-msix.yml`, probar el MSIX instalado (P2), WACK y enviar con `store/ficha.*.md` (ver `docs/PUBLICACION.md` §2).
 - [ ] **Página en davidbuenov.com** (`web/_projects/dbv-rust-course.md`), pedida por el autor el 2026-12-22.
 

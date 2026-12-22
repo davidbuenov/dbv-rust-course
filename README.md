@@ -22,6 +22,15 @@ El curso tiene 28 capítulos (del 0 al 27), en español y en inglés (la traducc
 
 El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos (ver «Fuentes» más abajo). El punto de partida está en [analisis.md](./analisis.md).
 
+## Instalar
+
+- **Windows, macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest).
+- **macOS con Homebrew:**
+
+  ```bash
+  brew install --cask davidbuenov/dbv-rust-course/dbv-rust-course
+  ```
+
 ## Requisitos
 
 - [Rust](https://www.rust-lang.org/tools/install) estable y las [dependencias de Tauri v2](https://v2.tauri.app/start/prerequisites/) de tu sistema.

@@ -26,7 +26,8 @@
    * @param {(donde: string) => void} [o.cambiar]
    * @param {(id: string) => string|null} [o.codigoGuardado]  último código del alumno en ese id
    * @param {(id: string, texto: string|null) => void} [o.guardarCodigo]  `null` para olvidarlo
-   * @param {() => void} [o.pedirAyuda]  si existe, el panel ofrece «Pedir una pista al tutor»
+   * @param {(modo: 'pista'|'explicar') => void} [o.pedirAyuda]  si existe, el panel ofrece «Pedir una pista al tutor» o,
+   *   si el código del editor acaba de ejecutarse sin errores, que el tutor lo explique (`explicar`)
    * @param {(id: string) => void} [o.alResolver]  se llama cuando pasan los tests de un ejercicio
    * @param {(base: string, nuevo: string) => Promise<object[]>} [o.diferencias]  zonas de `diffRegions` (src/ai/diff.js): con ellas, un ejercicio resuelto se puede comparar con su solución (REQ-34)
    * @param {(id: string) => boolean} [o.yaResuelto]  si el ejercicio ya estaba resuelto al abrirlo
@@ -96,9 +97,9 @@
       const contexto = boton('practica.verContexto', 'practica-contexto-btn', 'code');
       contexto.setAttribute('aria-expanded', 'false');
       acciones.append(ejecutar, detener, reiniciar, contexto, cambiar);
-      if (o.pedirAyuda) {
-        const ayuda = boton('practica.pedirAyuda', '', 'spark');
-        ayuda.addEventListener('click', () => o.pedirAyuda());
+      const ayuda = o.pedirAyuda ? boton('practica.pedirAyuda', 'practica-ayuda', 'spark') : null;
+      if (ayuda) {
+        ayuda.addEventListener('click', () => o.pedirAyuda(funciona() ? 'explicar' : 'pista'));
         acciones.append(ayuda);
       }
       const programa = document.createElement('div');
@@ -182,7 +183,7 @@
       clippy.append(clippyOferta, compararBtn, clippyResultado, comparar);
       contenido.append(donde, crates, avisoIA, enunciado, host, acciones, programa, estado, clippy, consola, ...(explicacion ? [explicacion.nodo] : []), entrada);
       o.panel.replaceChildren(cabecera, vacio, contenido);
-      refs = { titulo, cerrar, donde, avisoIA, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates, explicacion, enunciado, clippy, clippyOferta, clippyResultado, compararBtn, comparar, compararTitulo, compararCuerpo };
+      refs = { titulo, cerrar, donde, avisoIA, host, ayuda, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates, explicacion, enunciado, clippy, clippyOferta, clippyResultado, compararBtn, comparar, compararTitulo, compararCuerpo };
       clippyOferta.addEventListener('click', revisarConClippy);
       compararBtn.addEventListener('click', compararConSolucion);
       volver.addEventListener('click', () => {
@@ -388,6 +389,16 @@
       if (ejecucion === numero) refs.consola.textContent += evento.text;
     }
 
+    /**
+     * ¿El código del editor es el que acaba de ejecutarse sin errores? Entonces no hay pista que dar: el botón del tutor
+     * pide que se lo explique (el alumno quiere entenderlo, no arreglarlo).
+     */
+    const funciona = () => Boolean(actual?.funcionaCon != null && editor && editor.obtener() === actual.funcionaCon);
+    function rotularAyuda() {
+      const texto = refs?.ayuda?.querySelector('span');
+      if (texto) texto.textContent = o.t(funciona() ? 'practica.pedirExplicacion' : 'practica.pedirAyuda');
+    }
+
     /** Qué deben saber los personajes de una ejecución (REQ-39): resuelto, error de compilación, tests fallidos. */
     function eventoDe(resultado, resuelto) {
       let evento = null;
@@ -434,6 +445,7 @@
         ocupado(true);
         escribir('');
         refs.estado.textContent = o.t('practica.ejecutando');
+        const ejecutado = editor.obtener();
         let respuesta;
         try {
           respuesta = await o.ejecutar({ codigo: componer(), tests: Boolean(actual.tests), dependencias: actual.dependencias ?? [], alSalida: (evento) => alSalida(mia, evento) });
@@ -458,6 +470,8 @@
             if (resuelto) o.alResolver?.(actual.id);
             ofrecerTrasResolver(resuelto);
             o.alEvento?.(eventoDe(respuesta.value, resuelto));
+            actual.funcionaCon = respuesta.value.exito ? ejecutado : null;
+            rotularAyuda();
           } else {
             escribir(respuesta.error);
             refs.estado.textContent = o.t('practica.noSePudo');
@@ -528,11 +542,13 @@
           // El código de la IA no se guarda: cada vez que la IA muestra uno es un id nuevo y se acumularían.
           if (actual === mio && !mio.origenIA && texto !== mio.inicial) o.guardarCodigo?.(mio.id, texto);
           if (actual === mio && !refs.programa.classList.contains('hidden')) pintarContexto();
+          if (actual === mio) rotularAyuda();
         };
         if (editor) editor.poner(empezar);
         else editor = await o.crearEditor(refs.host, { doc: empezar, etiqueta: o.t('practica.etiquetaEditor'), alCambiar: (texto) => alCambiarActual?.(texto) });
         alCambiarActual = alCambiar;
         ofrecerTrasResolver(Boolean(o.yaResuelto?.(id))); // un ejercicio resuelto en otra sesión también se puede revisar
+        rotularAyuda();
       }
       mostrarDonde();
       if (!refs.programa.classList.contains('hidden')) pintarContexto();

@@ -456,7 +456,7 @@
       confirmar: aiConfirm,
       codigoGuardado: (id) => progreso.codigo(id),
       guardarCodigo: (id, texto) => (texto === null ? progreso.olvidarCodigo(id) : progreso.guardarCodigo(id, texto)),
-      pedirAyuda: () => askTutor(t("tutor.pedirPista")),
+      pedirAyuda: (modo) => askTutor(t(modo === "explicar" ? "tutor.pedirExplicacion" : "tutor.pedirPista")),
       alResolver: (id) => {
         // Un ejercicio de la IA no cuenta en el progreso del curso: se marca en su propia lista (REQ-37).
         if (window.DBVEjerciciosIA.esDeIA(id)) ejerciciosIA.marcar(id, "resuelto");

@@ -338,6 +338,35 @@ describe('estado para el tutor (REQ-16)', () => {
     [...document.querySelectorAll('#practica button')].find((b) => b.textContent === 'practica.pedirAyuda').click();
     expect(pedir).toHaveBeenCalled();
   });
+
+  it('con un código que acaba de funcionar, pide que se lo explique; si se toca, vuelve a pedir una pista', async () => {
+    const pedir = vi.fn();
+    document.body.innerHTML = '<aside id="practica"></aside>';
+    const otro = create({ panel: document.querySelector('#practica'), crearEditor, ejecutar: async () => ({ ok: true, value: { exito: true, salida: 'Demasiado grande' } }), donde: () => 'local', confirmar: async () => 'ok', pedirAyuda: pedir, t });
+    await otro.abrir({ id: 'adivinanza', titulo: 'Adivinanza', codigo: 'fn main() {}' });
+    const ayuda = document.querySelector('#practica .practica-ayuda');
+    ayuda.click();
+    expect(pedir).toHaveBeenLastCalledWith('pista');
+    await otro.ejecutar();
+    expect(ayuda.textContent).toBe('practica.pedirExplicacion');
+    ayuda.click();
+    expect(pedir).toHaveBeenLastCalledWith('explicar');
+    doc = 'fn main() { println!("otro"); }';
+    ayuda.click();
+    expect(pedir).toHaveBeenLastCalledWith('pista');
+  });
+
+  it('si la ejecución falla, sigue ofreciendo una pista', async () => {
+    const pedir = vi.fn();
+    document.body.innerHTML = '<aside id="practica"></aside>';
+    const otro = create({ panel: document.querySelector('#practica'), crearEditor, ejecutar: async () => ({ ok: true, value: { exito: false, error: 'error[E0308]: mismatched types' } }), donde: () => 'local', confirmar: async () => 'ok', pedirAyuda: pedir, t });
+    await otro.abrir({ id: 'b', titulo: 'B', codigo: 'fn main() { let x: i32 = "a"; }' });
+    await otro.ejecutar();
+    const ayuda = document.querySelector('#practica .practica-ayuda');
+    expect(ayuda.textContent).toBe('practica.pedirAyuda');
+    ayuda.click();
+    expect(pedir).toHaveBeenLastCalledWith('pista');
+  });
 });
 
 describe('programa completo', () => {

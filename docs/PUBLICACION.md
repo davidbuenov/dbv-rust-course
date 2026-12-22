@@ -26,9 +26,11 @@ Ese workflow compila el curso con `npm run curso:publicacion`: **solo entran los
 `makeappx pack` creó el paquete sin errores (manifiesto válido, versión `0.1.0.0`, unos 32 MB). Nadie ha instalado el
 paquete (hace falta firmarlo o subirlo a la Store) ni pasado la certificación.
 
-1. [ ] Reservar el nombre en la consola de la Store y copiar la identidad real (nombre del paquete y *publisher ID*) a la
-   configuración de empaquetado. El `DisplayName` del manifiesto tiene que coincidir con un nombre reservado
-   (guía §7). Producto actual: «Curso de Rust», identificador `com.davidbuenov.dbv-rust-course`.
+1. [x] Reservar el nombre en la consola de la Store: «DBV Rust desde Cero» (2026-12-22). Identidad de Partner Center:
+   `MSIX_IDENTITY_NAME=davidbuenov.DBVRustdesdeCero`, `MSIX_PUBLISHER=CN=13EE2A5D-F49E-48C9-8873-941069B15D63`,
+   `MSIX_PUBLISHER_DISPLAY_NAME=davidbuenov`. El `DisplayName` del manifiesto sale de `productName` y coincide con el
+   nombre reservado (guía §7); identificador de Tauri `com.davidbuenov.dbv-rust-course`.
+   [x] Copiados a las variables del repositorio en GitHub (2026-12-22).
 2. [ ] Iconos: `node scripts/publicar/comprobar-iconos.mjs` (falla si alguno es de un solo color) **y** abrir cada icono
    de `src-tauri/icons/` con los ojos (guía §3). Desde 0.1.0 son la cara de Baby Rust (REQ-41), generados
    con `npx tauri icon src-tauri/icons/fuente/baby-cara.png` (ver [PERSONAJES.md](./PERSONAJES.md)).

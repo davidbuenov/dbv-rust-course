@@ -588,7 +588,7 @@ body:has(#personajes:is([data-modo='ocultos'], [hidden], .personajes--sin-sitio)
 .logo--baby { background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
 .portada { position: relative; }
 .portada__mascota { position: absolute; top: 4px; right: 0; width: 180px; height: auto; pointer-events: none; }
-/* Con el panel estrecho (índice, editor e IA abiertos) taparía el título «Aprende Rust»: se oculta. */
+/* Con el panel estrecho (índice, editor e IA abiertos) taparía el título «Rust desde Cero»: se oculta. */
 .portada { container-type: inline-size; }
 @container (max-width: 760px) { .portada__mascota { display: none; } }
 /* Con la ventana estrecha (o ampliada al 400 %) taparían el texto: se ocultan. Los resultados siguen con icono y texto (REQ-13). */

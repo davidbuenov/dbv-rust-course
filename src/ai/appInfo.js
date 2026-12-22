@@ -11,7 +11,7 @@
 // `src-tauri/src/ai/files.rs` (`TEXT_EXTENSIONS`, la barrera de verdad).
 
 /** Nombre de la aplicación, tal como se lo presentamos a la IA. */
-export const APP_NAME = 'Curso de Rust';
+export const APP_NAME = 'Rust desde Cero';
 
 /** Con qué trabaja el usuario, en inglés (las instrucciones a los modelos van en inglés). */
 export const DOCUMENT_KIND = 'Markdown (.md) documents';

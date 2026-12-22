@@ -279,7 +279,7 @@ describe('contexto con presupuesto', () => {
     expect(systemPrompt({ tools: true })).toContain('propose_changes');
     expect(systemPrompt({ tools: false })).toContain('dbv-edit');
     expect(systemPrompt({ lang: 'en' })).toContain('Answer in English');
-    expect(systemPrompt()).toContain('Curso de Rust');
+    expect(systemPrompt()).toContain('Rust desde Cero');
     expect(systemPrompt()).not.toMatch(/typst/i);
   });
 

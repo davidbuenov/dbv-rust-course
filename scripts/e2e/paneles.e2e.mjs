@@ -35,7 +35,7 @@ try {
 
   // ── Portada ────────────────────────────────────────────────────────────────────────────────────
   const portada = await h.eval(`return { titulo: document.querySelector('.portada__titulo')?.textContent, capitulos: document.querySelectorAll('.portada__capitulo').length, bloques: document.querySelectorAll('#capitulo .bloque').length, cta: document.querySelector('.portada__cta .btn-primario')?.textContent }`);
-  ok('la app arranca en una portada con el título, una acción y los capítulos', portada.titulo === 'Aprende Rust' && portada.capitulos === 1 && portada.bloques === 0 && /Empezar/.test(portada.cta), JSON.stringify(portada));
+  ok('la app arranca en una portada con el título, una acción y los capítulos', portada.titulo === 'Rust desde Cero' && portada.capitulos === 1 && portada.bloques === 0 && /Empezar/.test(portada.cta), JSON.stringify(portada));
   await h.eval(`document.querySelector('.portada__cta .btn-primario').click()`);
   await h.sleep(900);
   ok('«Empezar» abre el primer capítulo, y 🏠 vuelve a la portada', await h.eval(`const a = document.querySelectorAll('#capitulo .bloque').length > 0; document.getElementById('btn-inicio').click(); return a && Boolean(document.querySelector('.portada'))`));

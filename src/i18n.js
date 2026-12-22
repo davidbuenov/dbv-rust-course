@@ -11,7 +11,7 @@
 (function () {
   const translations = {
     es: {
-      "app.title": "Curso de Rust",
+      "app.title": "Rust desde Cero",
       "modal.title": "¿Cerrar sin guardar?",
       "modal.body": "Hay cambios sin guardar. Si cierras ahora, se perderán.",
       "modal.confirm": "Cerrar de todas formas",
@@ -221,7 +221,7 @@
       "practica.contextoTests": "Al ejecutar, el curso añade a tu código los tests y compila todo con --test. Esto es lo que se compila:",
       "practica.contextoTuyo": "Tu código (el del editor)",
       "practica.contextoCurso": "Lo que añade el curso (tests y main)",
-      "portada.titulo": "Aprende Rust",
+      "portada.titulo": "Rust desde Cero",
       "portada.eyebrow": "Curso interactivo · para quien ya programa",
       "portada.lead": "Lo que Rust hace distinto, explicado desde lo que ya sabes de otros lenguajes. Lees un poco, resuelves un reto, ejecutas código de verdad.",
       "portada.adaptacion": "Adaptación libre de «The Rust Programming Language» y de su edición experimental de Brown University: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos. Fuentes y licencias en «Acerca de».",
@@ -289,7 +289,7 @@
       "glosario.noDisponible": "El glosario no está disponible.",
       "glosario.ir": "Ir a «{titulo}»",
       "visor.resueltos": "Retos resueltos en este capítulo: {hechos} de {total}.",
-      "about.title": "Acerca de Curso de Rust",
+      "about.title": "Acerca de Rust desde Cero",
       "fuentes.titulo": "Fuentes y licencias",
       "fuentes.intro": "El curso adapta y resume material de otros autores, que conserva su licencia:",
       "fuentes.licencia": "Licencia {licencia}.",
@@ -301,7 +301,7 @@
       "about.close": "Cerrar",
     },
     en: {
-      "app.title": "Curso de Rust",
+      "app.title": "Rust from Scratch",
       "modal.title": "Close without saving?",
       "modal.body": "There are unsaved changes. Closing now will discard them.",
       "modal.confirm": "Close anyway",
@@ -511,7 +511,7 @@
       "practica.contextoTests": "When you run it, the course adds the tests to your code and compiles everything with --test. This is what gets compiled:",
       "practica.contextoTuyo": "Your code (the editor's)",
       "practica.contextoCurso": "Added by the course (tests and main)",
-      "portada.titulo": "Learn Rust",
+      "portada.titulo": "Rust from Scratch",
       "portada.eyebrow": "Interactive course · for people who already program",
       "portada.lead": "What Rust does differently, explained from what you already know from other languages. Read a little, solve a challenge, run real code.",
       "portada.adaptacion": "A free adaptation of “The Rust Programming Language” and its Brown University experimental edition: rewritten content in Spanish, with our own exercises and our own or rewritten examples. Sources and licenses are under “About”.",
@@ -579,7 +579,7 @@
       "glosario.noDisponible": "The glossary is not available.",
       "glosario.ir": "Go to “{titulo}”",
       "visor.resueltos": "Challenges solved in this chapter: {hechos} of {total}.",
-      "about.title": "About Curso de Rust",
+      "about.title": "About Rust from Scratch",
       "fuentes.titulo": "Sources and licenses",
       "fuentes.intro": "The course adapts and summarizes material by other authors, who keep their license:",
       "fuentes.licencia": "{licencia} license.",

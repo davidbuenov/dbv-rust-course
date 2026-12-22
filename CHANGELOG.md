@@ -4,6 +4,10 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Nuevo nombre: «DBV Rust desde Cero».** Es el nombre reservado en la Microsoft Store y el `productName` de Tauri, así que coincide con el `DisplayName` del MSIX. Dentro de la app se lee «Rust desde Cero» (en inglés, «Rust from Scratch»), también en el título de la portada, que antes decía «Aprende Rust». El identificador no cambia, así que el progreso guardado se conserva.
+
 ### Corregido
 
 - `verificar-curso` fallaba en Linux: los tests de `resolverBinario` (Typst instalado con winget) buscaban `typst.EXE` porque `PATHEXT` viene en mayúsculas, y el disco de Linux sí las distingue. Ahora se prueba también la extensión en minúsculas.

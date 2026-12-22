@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Curso de Rust",
+  "productName": "DBV Rust desde Cero",
   "version": "0.1.0",
   "identifier": "com.davidbuenov.dbv-rust-course",
   "build": {
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Curso de Rust",
+        "title": "Rust desde Cero",
         "width": 1280,
         "height": 860,
         "minWidth": 960,

@@ -28,6 +28,7 @@
     <script src="practica/comparar.js" defer></script>
     <script src="practica/practica.js" defer></script>
     <script src="retos/retos.js" defer></script>
+    <script src="comparaciones/comparacion.js" defer></script>
     <script src="mcp/ejerciciosIA.js" defer></script>
     <script src="mcp/mcpBridge.js" defer></script>
     <script src="personajes/guion.js" defer></script>
@@ -86,6 +87,14 @@
             <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-personajes="animados"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.personajes.animados">Animados</span></button>
             <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-personajes="fijos"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.personajes.fijos">Quietos</span></button>
             <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-personajes="ocultos"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.personajes.ocultos">Ocultos</span></button>
+            <div class="menu-separator" role="separator"></div>
+            <div class="menu-heading" role="presentation" data-i18n="menu.vengoDe">Vengo de…</div>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-vengo-de=""><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.vengoDe.ninguno">Ninguno (empiezo con Rust)</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-vengo-de="python"><span class="menu-item__check" aria-hidden="true"></span><span>Python</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-vengo-de="javascript"><span class="menu-item__check" aria-hidden="true"></span><span>JavaScript / TypeScript</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-vengo-de="csharp"><span class="menu-item__check" aria-hidden="true"></span><span>C#</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-vengo-de="java"><span class="menu-item__check" aria-hidden="true"></span><span>Java</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-vengo-de="cpp"><span class="menu-item__check" aria-hidden="true"></span><span>C++</span></button>
             <div class="menu-separator" role="separator"></div>
             <button id="btn-always-on-top" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="toolbar.alwaysOnTop">Mantener siempre visible</span></button>
             <button id="pref-restablecer" class="menu-item" type="button" role="menuitem"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.restablecer">Restablecer paneles y zoom</span></button>

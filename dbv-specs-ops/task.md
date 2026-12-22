@@ -19,7 +19,7 @@
   - [x] Ola 1 · Personajes (REQ-39, REQ-41, RNF-06): T40 preparar GLB · T41 empaquetar three · T42 módulo de personajes · T43 bocadillo · T44 preferencias · T45 poses fijas · T46 logo · T47 créditos. Queda para la ola 2: el evento `pista-error` (con T48), el `hito` (con T51) y la mirada con los huesos de los ojos
   - [x] Ola 2 · Práctica: T48 errores pulsables (REQ-32) · T49 clippy (REQ-33) · T50 comparar solución (REQ-34) · T51 repaso y progreso v2 (REQ-36) · T52 exportar/importar (REQ-35) · T53 `proponer_ejercicio` (REQ-37) · T54 tutor Profesor Rust (REQ-42, caso de tono en las evals). Pendiente menor: marcar «defectuoso» un ejercicio de la IA (REQ-37) y que «Borrar mi progreso» mencione el repaso
   - [x] Petición del autor (2026-12-22): Baby Rust pícaro con su propio bocadillo, guion con variaciones (`src/personajes/guion.js`) y REQ-43 (`conocer_personajes`, `animar_personaje`)
-  - [ ] Ola 3 · Bloques: T55 `#comparacion` · T56 pestañas y «Vengo de…» · T57 verificación por lenguaje (REQ-38) · T58 `#dialogo` (REQ-40)
+  - [x] Ola 3 · Bloques: T55 `#comparacion` · T56 pestañas y «Vengo de…» (portada y Preferencias) · T57 `verificar --comparaciones [--sin-omitir]` y CI con Python, .NET 10, Java 21 y g++ · T58 `#dialogo` y cara en la nota del profe (REQ-38, REQ-40)
   - [ ] Ola 4 · Contenido por tandas con revisión del autor: T59 capítulos 0-5 · T60-T64 resto · T65 inglés Sin push hasta cerrar la 0.1.0.
 
 ## 📚 Ciclos cerrados
@@ -52,4 +52,4 @@
 > **Last update / Última actualización:** 2026-12-22 (Windows): ola 1 de la 0.1.0 (personajes, logo, créditos) hecha y en commit local, sin push
 > **Exact point / Punto exacto:** `/build` de la 0.1.0, ola 2 (práctica)
 > **Pending / Pendiente:** olas 2, 3 y 4; push al cerrar la 0.1.0; antes, CI de los tres sistemas, Release, Homebrew
-> **Next step / Próximo paso:** Ola 3 · T55 `#comparacion` en bloques.typ y construir.mjs
+> **Next step / Próximo paso:** Ola 4 · T59 comparaciones y diálogos en los capítulos 0-5

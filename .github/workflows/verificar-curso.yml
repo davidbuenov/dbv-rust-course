@@ -1,5 +1,6 @@
 # Construye el curso y comprueba con rustc que lo que afirma es verdad (REQ-12, REQ-13):
 # la solución de cada ejercicio pasa sus tests y el código inicial no; predecir y señalar coinciden con el compilador.
+# Las comparaciones (REQ-38) se ejecutan con Python, Node, .NET (script de un fichero, .NET 10+), Java y g++ (ya en Ubuntu).
 name: verificar-curso
 
 on:
@@ -22,7 +23,7 @@ env:
 jobs:
   verificar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,10 +39,21 @@ jobs:
           mkdir -p "$RUNNER_TEMP/typst"
           curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ --strip-components=1 -C "$RUNNER_TEMP/typst"
           echo "$RUNNER_TEMP/typst" >> "$GITHUB_PATH"
+      - name: Python, .NET y Java para las comparaciones
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
       - run: npm ci --ignore-scripts
       - name: Tests del constructor y del verificador
         run: npx vitest run tests/curso
       - name: Construir el curso
         run: npm run curso
-      - name: Verificar contra rustc
-        run: npm run verificar
+      - name: Verificar contra rustc y ejecutar las comparaciones
+        run: npm run verificar -- --comparaciones --sin-omitir

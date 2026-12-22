@@ -166,7 +166,8 @@ try {
     await h.sleep(300);
     const wide = await h.eval(`const bad = [...document.querySelectorAll('body, body *')].filter((n) => {
         const box = n.getBoundingClientRect();
-        const scroller = n.parentElement?.closest('pre, .md-table-wrap, .ai-guide__body pre');
+        // .solo-lectores mide 1 px y recorta: lo que hay dentro no se ve ni desplaza la página.
+        const scroller = n.parentElement?.closest('pre, .md-table-wrap, .ai-guide__body pre, .solo-lectores');
         return box.width > 0 && box.height > 0 && box.right > innerWidth + 1 && !scroller;
       });
       return bad.slice(0, 5).map((n) => n.tagName + '.' + n.className + ' ' + Math.round(n.getBoundingClientRect().right))`);

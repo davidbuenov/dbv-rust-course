@@ -7,13 +7,14 @@
 //
 // Se omiten si no hay `rustc` en el equipo (el CI sí lo instala).
 //
-// @spec REQ-12, REQ-13
+// @spec REQ-12, REQ-13, REQ-38
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hayRustc, primeraLineaConError, verificar, verificarBloque, verificarCodigo, verificarConCrates } from '../../scripts/curso/verificar.mjs';
+import { hayRustc, primeraLineaConError, verificar, verificarBloque, verificarCodigo, verificarComparacion, verificarConCrates } from '../../scripts/curso/verificar.mjs';
+import { EJECUTORES, ejecutarEjemplo, normalizar, programaDe } from '../../scripts/curso/lenguajes.mjs';
 
 const conRustc = hayRustc() ? it : it.skip;
 const tests = '#[cfg(test)]\nmod t {\n    use super::*;\n    #[test]\n    fn a() { assert_eq!(doble(2), 4); }\n}\n';
@@ -76,7 +77,7 @@ describe('verificar', () => {
       writeFileSync(join(salida, 'es/c1/manifest.json'), JSON.stringify({ bloques: [{ tipo: 'teoria' }, ejercicio({}), { tipo: 'reto', modalidad: 'explicar', id: 'x' }] }));
       const r = verificar({ salida });
       expect(r.ok).toBe(true);
-      expect(r.value).toEqual({ problemas: [], comprobados: 1, sinComprobar: 0 });
+      expect(r.value).toEqual({ problemas: [], comprobados: 1, sinComprobar: 0, omitidos: [] });
       writeFileSync(join(salida, 'es/c1/manifest.json'), JSON.stringify({ bloques: [ejercicio({ solucion: 'fn doble(x: i32) -> i32 { 0 }' })] }));
       expect(verificar({ salida }).value.problemas[0]).toContain('[es/c1] e1');
     } finally {
@@ -95,4 +96,46 @@ describe('bloques con crates (REQ-23)', () => {
     const p = verificarConCrates({ id: 'x', codigo: 'fn main() {}', dependencias: {} }, { cargo: 'cargo-que-no-existe' });
     expect(p[0]).toContain('no se pudo lanzar cargo');
   });
+});
+
+describe('comparaciones (REQ-38)', () => {
+  const k = (rust, lenguajes = []) => ({ tipo: 'comparacion', id: 'k1', rust, lenguajes });
+  const mueve = 'fn main() {\n    let v = vec![1];\n    let w = v;\n    println!("{:?} {:?}", v, w);\n}\n';
+
+  conRustc('el Rust tiene que compilar o no como dice el bloque, e imprimir su salida', () => {
+    expect(verificarComparacion('rustc', k({ codigo: mueve, compila: false })).problemas).toEqual([]);
+    expect(verificarComparacion('rustc', k({ codigo: 'fn main() { println!("1"); }', compila: false })).problemas[0]).toMatch(/dice que no compila y compila/);
+    expect(verificarComparacion('rustc', k({ codigo: mueve, compila: true })).problemas[0]).toMatch(/no compila/);
+    expect(verificarComparacion('rustc', k({ codigo: 'fn main() { println!("1"); }', compila: true, salida: '1\n' })).problemas).toEqual([]);
+    expect(verificarComparacion('rustc', k({ codigo: 'fn main() { println!("1"); }', compila: true, salida: '2' })).problemas[0]).toMatch(/imprime «1»/);
+  }, 60_000);
+
+  conRustc('los otros lenguajes solo con --comparaciones; lo que no se puede ejecutar queda omitido, no es un problema', () => {
+    const lenguajes = [{ lenguaje: 'python', codigo: 'a', salida: '1' }, { lenguaje: 'cpp', codigo: 'b', salida: '2' }, { lenguaje: 'java', codigo: 'c', salida: '3' }];
+    const ejecutar = ({ lenguaje }) => ({ python: { estado: 'ok' }, cpp: { estado: 'omitido', motivo: 'no está instalado' }, java: { estado: 'fallo', motivo: 'imprime «4»' } })[lenguaje];
+    const bloque = k({ codigo: mueve, compila: false }, lenguajes);
+    expect(verificarComparacion('rustc', bloque, { ejecutar })).toEqual({ problemas: [], omitidos: [], comprobados: 1 });
+    const con = verificarComparacion('rustc', bloque, { otros: true, ejecutar });
+    expect(con.comprobados).toBe(3);
+    expect(con.omitidos).toEqual(['k1 (cpp): no está instalado']);
+    expect(con.problemas).toEqual(['k1 (java): imprime «4»']);
+  }, 60_000);
+});
+
+describe('ejecutores de los otros lenguajes (REQ-38)', () => {
+  it('hay uno por lenguaje de las pestañas', () => {
+    expect(Object.keys(EJECUTORES)).toEqual(['python', 'javascript', 'csharp', 'java', 'cpp']);
+    expect(normalizar('a  \r\nb\n\n')).toBe('a\nb');
+  });
+
+  it('un lenguaje desconocido es un fallo, no se omite', () => {
+    expect(ejecutarEjemplo({ lenguaje: 'cobol', codigo: '', salida: '' }).estado).toBe('fallo');
+  });
+
+  it('JavaScript (node siempre está, es el de los tests): compara la salida', () => {
+    expect(programaDe('javascript')).toBe('node');
+    expect(ejecutarEjemplo({ lenguaje: 'javascript', codigo: 'console.log([1, 2]);', salida: '[ 1, 2 ]\n' })).toEqual({ estado: 'ok' });
+    expect(ejecutarEjemplo({ lenguaje: 'javascript', codigo: 'console.log(1);', salida: '2' }).motivo).toMatch(/imprime «1»/);
+    expect(ejecutarEjemplo({ lenguaje: 'javascript', codigo: 'throw new Error("x")', salida: '' }).motivo).toMatch(/termina con error/);
+  }, 30_000);
 });

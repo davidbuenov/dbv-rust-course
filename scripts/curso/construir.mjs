@@ -19,7 +19,7 @@
 // textual (los SVG solo tienen trazados) sale de exportar la misma fuente a HTML con una marca por elemento.
 // Typst se fija en 0.15.x: la exportación HTML todavía es experimental.
 //
-// @spec REQ-02, REQ-03, REQ-04, REQ-07, REQ-32, RNF-03
+// @spec REQ-02, REQ-03, REQ-04, REQ-07, REQ-32, REQ-38, RNF-03
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -124,12 +124,15 @@ export function trocearAlternativa(html) {
   return texto.split(/<hr data-bloque="[^"]*">/).map((tramo) => tramo.trim());
 }
 
+/** Elementos que cortan la página y la app pinta como componente (no como SVG). */
+export const WIDGETS = ['reto', 'ejercicio', 'comparacion'];
+
 /** Ordena el capítulo en bloques: teoría, elemento, teoría, elemento… */
 export function ensamblar(elementos, paginas, alternativas) {
   const cabecera = elementos.find((e) => e.valor.clase === 'capitulo');
   const codigos = elementos.filter((e) => e.valor.clase === 'codigo');
   const pasos = elementos.filter((e) => e.valor.clase === 'paso');
-  const widgets = elementos.filter((e) => ['reto', 'ejercicio'].includes(e.valor.clase));
+  const widgets = elementos.filter((e) => WIDGETS.includes(e.valor.clase));
   let result = err('el capítulo no declara #capitulo(id, titulo)');
   if (cabecera) {
     const bloques = [];

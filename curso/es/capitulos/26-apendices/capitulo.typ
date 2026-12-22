@@ -80,3 +80,7 @@ Este curso en español es una obra de síntesis y adaptación. Reconoce el traba
 + Crichton y Krishnamurthi (2024). #emph[Profiling Programming Language Learning.] OOPSLA 2024.
 
 *Para seguir aprendiendo:* la edición 2024 en #emph[The Rust Edition Guide]; la biblioteca estándar en #emph[doc.rust-lang.org/std] (sin conexión con `rustup doc --std`); #emph[Rust by Example]; #emph[The Cargo Book]; #emph[The Rustonomicon] (para `unsafe`) y #emph[Rustlings] (ejercicios en terminal).
+
+*Comparaciones con otros lenguajes («Si vienes de…»):* los ejemplos de Python, JavaScript y TypeScript, C\#, Java y C++ están escritos desde cero para este curso y se ejecutan con su intérprete o compilador antes de publicarse. Se contrastan con la documentación oficial de cada lenguaje: #emph[docs.python.org] (Python Software Foundation), #emph[MDN Web Docs] y la especificación ECMAScript (Ecma International), #emph[Microsoft Learn] para C\#, la documentación de Java de Oracle y la #emph[Java Language Specification], y #emph[cppreference.com] para C++.
+
+*Personajes:* el Profesor Rust y Baby Rust los creó el autor del curso con Tripo AI (licencia Pro, que le da la propiedad de lo generado) y se distribuyen con la misma licencia MIT que el código. Se dibujan en la app con three.js (MIT).

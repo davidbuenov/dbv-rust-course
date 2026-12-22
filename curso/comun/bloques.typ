@@ -11,7 +11,7 @@
 //
 // Entradas (`--input`): tema = claro | oscuro, escala = normal | ampliada.
 //
-// @spec REQ-02, REQ-03, REQ-04, REQ-05
+// @spec REQ-02, REQ-03, REQ-04, REQ-05, REQ-38, REQ-40
 
 #let _tema = sys.inputs.at("tema", default: "claro")
 #let _escala = sys.inputs.at("escala", default: "normal")
@@ -171,6 +171,38 @@
   [#metadata((clase: "ejercicio", id: id, titulo: titulo, enunciado: enunciado, pistas: pistas)) <bloque>]
 }
 
+/// Lenguajes de las comparaciones (REQ-38), en el orden de las pestañas.
+#let _lenguajes = ("python", "javascript", "csharp", "java", "cpp")
+
+/// Un ejemplo de otro lenguaje: `(```python ...```, "salida esperada")` o `(codigo: ```python ...```, salida: "...")`.
+#let _ejemplo(lenguaje, valor) = {
+  let (codigo, salida) = if type(valor) == array { (valor.at(0), valor.at(1, default: none)) } else { (valor.at("codigo"), valor.at("salida", default: none)) }
+  assert(type(codigo) == content and codigo.func() == raw, message: "#comparacion: el código de «" + lenguaje + "» va entre ``` ```")
+  assert(salida != none, message: "#comparacion: falta la salida esperada de «" + lenguaje + "» (REQ-38: se ejecuta para comprobarla)")
+  (lenguaje: lenguaje, codigo: codigo.text, salida: salida)
+}
+
+/// Comparación con otros lenguajes (REQ-38): a la izquierda el código de Rust; a la derecha una pestaña por lenguaje
+/// (`python`, `javascript`, `csharp`, `java`, `cpp`; no hace falta traerlos todos) y debajo, en texto, la trampa.
+/// Cada ejemplo lleva su salida esperada: `npm run verificar -- --comparaciones` los ejecuta y la compara.
+/// En Rust, `compila: false` cuando el ejemplo existe para enseñar el error del compilador (entonces `salida` es none).
+/// Corta la página como un reto: en la app es un componente con pestañas, no un dibujo.
+#let comparacion(id, titulo, rust, trampa: none, salida: none, compila: true, python: none, javascript: none, csharp: none, java: none, cpp: none) = {
+  assert(type(rust) == content and rust.func() == raw, message: "#comparacion: el código de Rust va entre ``` ```")
+  assert(trampa != none, message: "#comparacion «" + id + "»: falta la trampa (la frase que explica la diferencia)")
+  let dados = (python: python, javascript: javascript, csharp: csharp, java: java, cpp: cpp)
+  let lenguajes = _lenguajes.filter(l => dados.at(l) != none).map(l => _ejemplo(l, dados.at(l)))
+  assert(lenguajes.len() > 0, message: "#comparacion «" + id + "»: hace falta al menos un lenguaje")
+  _marca(id)
+  pagebreak(weak: true)
+  _ancla
+  [#metadata((
+    clase: "comparacion", id: id, titulo: titulo,
+    rust: (codigo: rust.text, salida: salida, compila: compila),
+    lenguajes: lenguajes, trampa: trampa,
+  )) <bloque>]
+}
+
 /// Bloque de código de la teoría (REQ-04): se ve igual que un `raw`, pero además deja su texto en el manifiesto para
 /// poder copiarlo y, si `ejecutable`, abrirlo en el editor. El código va como argumento: `#codigo("id", ```rust ... ```)`.
 /// `dependencias` (REQ-23): crates que necesita, por ejemplo `("rand": "0.10")`. La app los descarga con `cargo` solo
@@ -243,8 +275,60 @@
   block(width: 100%, inset: (y: 2pt), text(size: 0.8em, style: "italic", fill: _colores.gris)[#_r.adaptado #f.nombre (#f.licencia): #detalle.])
 }
 
-/// Nota del profe (REQ-05): se queda dentro de la teoría, con borde y rótulo propios.
-#let nota-profe(cuerpo) = block(
-  width: 100%, inset: (left: 8pt, y: 4pt), stroke: (left: 2pt + _colores.nota),
-  [#text(font: _sans, size: 0.8em, weight: "bold", fill: _colores.nota, tracking: 0.06em)[#if _esHtml [#_r.nota] else [#upper[#_r.nota]]] \ #cuerpo],
+/// Personajes de los diálogos (REQ-40): el nombre que se lee y los gestos que tienen cara (`curso/comun/personajes/`,
+/// generadas con `npm run personajes:fotos`).
+#let _personajes = (
+  rust: (nombre: (es: "Profesor Rust", en: "Professor Rust"), lado: left),
+  baby: (nombre: (es: "Baby Rust", en: "Baby Rust"), lado: right),
 )
+#let _gestos = ("normal", "contento", "duda", "serio", "susto")
+#let _nombre(quien) = _personajes.at(quien).nombre.at(_idioma, default: _personajes.at(quien).nombre.es)
+#let _cara(quien, gesto, alto) = box(
+  width: alto, height: alto, clip: true, radius: 50%, fill: _colores.codigo, stroke: 0.6pt + _colores.borde,
+  image("/comun/personajes/" + quien + "-" + gesto + ".webp", width: 100%, height: 100%, fit: "cover", alt: ""),
+)
+
+/// Nota del profe (REQ-05): se queda dentro de la teoría, con borde, rótulo y la cara del Profesor Rust (REQ-40).
+#let nota-profe(cuerpo) = if _esHtml {
+  par[*#_r.nota:* #cuerpo]
+} else {
+  block(width: 100%, inset: (left: 8pt, y: 4pt), stroke: (left: 2pt + _colores.nota), grid(
+    columns: (auto, 1fr), gutter: 8pt, align: (top, top),
+    _cara("rust", "normal", 2.3em),
+    [#text(font: _sans, size: 0.8em, weight: "bold", fill: _colores.nota, tracking: 0.06em)[#upper[#_r.nota]] \ #cuerpo],
+  ))
+}
+
+/// Diálogo entre el Profesor Rust y Baby Rust (REQ-40). Cada turno es `("baby", [texto])` o `("rust", "duda", [texto])`,
+/// con un gesto de `_gestos`. Se dibuja como una viñeta (el Profesor Rust a la izquierda, Baby Rust a la derecha) y en
+/// la alternativa textual queda «Nombre: texto», sin imágenes: se entiende sin verlas.
+#let dialogo(..turnos) = {
+  let turnos = turnos.pos().map(t => {
+    assert(type(t) == array and t.len() in (2, 3), message: "#dialogo: cada turno es (\"rust\" o \"baby\", [texto]) o (quién, gesto, [texto])")
+    let quien = t.at(0)
+    assert(quien in _personajes, message: "#dialogo: «" + str(quien) + "» no es un personaje (rust o baby)")
+    let gesto = if t.len() == 3 { t.at(1) } else { "normal" }
+    assert(gesto in _gestos, message: "#dialogo: el gesto «" + str(gesto) + "» no existe; hay " + _gestos.join(", "))
+    (quien: quien, gesto: gesto, cuerpo: t.last())
+  })
+  [#metadata((clase: "dialogo", turnos: turnos.len())) <bloque>]
+  if _esHtml {
+    for t in turnos { par[*#_nombre(t.quien):* #t.cuerpo] }
+  } else {
+    block(width: 100%, above: 1em, below: 1.1em, {
+      for t in turnos {
+        let izquierda = _personajes.at(t.quien).lado == left
+        let color = if t.quien == "rust" { _colores.marca } else { _colores.nota }
+        let bocadillo = block(
+          width: 100%, inset: (x: 9pt, y: 6pt), radius: 7pt, fill: _colores.codigo, stroke: 0.6pt + color,
+          [#text(font: _sans, size: 0.78em, weight: "bold", fill: color)[#_nombre(t.quien)] \ #t.cuerpo],
+        )
+        let cara = _cara(t.quien, t.gesto, 2.6em)
+        block(breakable: false, below: 0.55em, grid(
+          columns: if izquierda { (auto, 1fr, 2.2em) } else { (2.2em, 1fr, auto) }, gutter: 7pt, align: horizon,
+          ..if izquierda { (cara, bocadillo, []) } else { ([], bocadillo, cara) },
+        ))
+      }
+    })
+  }
+}

@@ -7,7 +7,7 @@
 //
 // Compila de verdad un capítulo de prueba con Typst; sin Typst 0.15 instalado se omiten (el CI lo instala).
 //
-// @spec REQ-02, REQ-03, REQ-05, REQ-07, RNF-03
+// @spec REQ-02, REQ-03, REQ-05, REQ-07, REQ-38, REQ-40, RNF-03
 
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -71,7 +71,7 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
   }, 120_000);
 
   it('intercala teoría y elementos en orden (REQ-02, REQ-03)', () => {
-    expect(manifiesto.bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto', 'teoria', 'ejercicio', 'teoria', 'diagrama', 'teoria']);
+    expect(manifiesto.bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto', 'teoria', 'ejercicio', 'teoria', 'diagrama', 'teoria', 'comparacion', 'teoria']);
     expect(manifiesto.bloques[1]).toMatchObject({ id: 'ejemplo-r1', modalidad: 'predecir' });
     expect(manifiesto.bloques[3]).toMatchObject({ id: 'ejemplo-e1', titulo: 'Arregla el movimiento' });
   });
@@ -137,6 +137,38 @@ describe.skipIf(!hayTypst)('capítulo de prueba con Typst 0.15', () => {
     const hecho = construir({ raiz, salida: join(carpeta, 'salida-final') });
     expect(hecho.ok).toBe(true);
     expect(hecho.value[0].bloques.map((b) => b.tipo)).toEqual(['teoria', 'reto']);
+  }, 120_000);
+
+  it('la comparación lleva Rust, los lenguajes en el orden de las pestañas y la trampa (REQ-38)', () => {
+    const k = manifiesto.bloques.find((b) => b.tipo === 'comparacion');
+    expect(k).toMatchObject({ id: 'ejemplo-k1', titulo: 'Asignar una colección', rust: { compila: false } });
+    expect(k.rust.codigo).toContain('let w = v;');
+    expect(k.lenguajes.map((l) => l.lenguaje)).toEqual(['python', 'javascript']);
+    expect(k.lenguajes[0]).toEqual({ lenguaje: 'python', codigo: 'v = [1, 2, 3]\nw = v\nw.append(4)\nprint(v)', salida: '[1, 2, 3, 4]\n' });
+    expect(k.trampa).toMatch(/en Rust, `v` ya no vale/);
+  });
+
+  it('el diálogo se lee en la alternativa textual con el nombre de quien habla (REQ-40)', () => {
+    const teoria = manifiesto.bloques.filter((b) => b.tipo === 'teoria').map((b) => b.alternativa).join('\n');
+    expect(teoria).toMatch(/Baby Rust:[\s\S]*En Python yo hacía/);
+    expect(teoria).toMatch(/Profesor Rust:[\s\S]*dos nombres para la misma lista/);
+    expect(teoria).not.toMatch(/<img/);
+  });
+
+  it('una comparación sin salida esperada o sin trampa no se construye y dice qué falta (REQ-38)', () => {
+    for (const [nombre, llamada, falta] of [
+      ['sin-salida', '#comparacion("s-k1", "T", ```rust\nfn main() {}\n```, trampa: "x", python: (```python\nprint(1)\n```,))', 'salida esperada'],
+      ['sin-trampa', '#comparacion("s-k1", "T", ```rust\nfn main() {}\n```, python: (```python\nprint(1)\n```, "1\\n"))', 'trampa'],
+      ['gesto', '#dialogo(("baby", "bostezo", [Hola]))', 'bostezo'],
+    ]) {
+      const raiz = nuevaRaiz(`raiz-${nombre}`);
+      const dir = join(raiz, 'es/capitulos/s');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'capitulo.typ'), `#import "/comun/bloques.typ": *\n#show: base\n#capitulo("s", "S")\nTexto.\n${llamada}\n`);
+      const hecho = construir({ raiz, salida: join(carpeta, `salida-${nombre}`) });
+      expect(hecho.ok, nombre).toBe(false);
+      expect(hecho.error, nombre).toContain(falta);
+    }
   }, 120_000);
 
   it('un ejercicio sin sus ficheros .rs es un error que dice cuál falta (REQ-12)', () => {

@@ -23,6 +23,7 @@
   let progreso;
   let ejerciciosIA = null; // ejercicios que propone la IA por MCP (REQ-37), aparte del progreso
   let personajes;
+  let comparaciones; // bloques #comparacion con pestañas (REQ-38)
   let paneles;
   let themeDialog;
   let ejecutorPlayground;
@@ -469,6 +470,16 @@
     });
   }
 
+  /** «Vengo de…» (REQ-38): el lenguaje de origen del alumno, '' si ninguno. Marca la pestaña de las comparaciones. */
+  const vengoDe = () => window.DBVComparacion.leerPreferencia(localStorage);
+  function elegirVengoDe(lenguaje) {
+    const valor = window.DBVComparacion.LENGUAJES.includes(lenguaje) ? lenguaje : "";
+    localStorage.setItem(window.DBVComparacion.CLAVE, valor);
+    if (valor) comparaciones?.preferir(document.querySelector("#capitulo"), valor);
+    for (const radio of document.querySelectorAll('input[name="vengo-de"]')) radio.checked = radio.value === valor; // la portada, si está abierta
+    document.dispatchEvent(new CustomEvent("dbv-vengo-de", { detail: { lenguaje: valor } }));
+  }
+
   // Visor de capítulos (src/visor/visor.js): el contenido lo construye `npm run curso` en `src/curso/`.
   function setUpVisor() {
     retos = window.DBVRetos.create({
@@ -483,6 +494,7 @@
       confirmar: aiConfirm,
       abrirEjercicio: (ejercicio) => practica.abrir(ejercicio).catch(() => showToast(t("ai.loadFailed"), "error")),
     });
+    comparaciones = window.DBVComparacion.create({ t, preferido: vengoDe });
     visor = window.DBVVisor.create({
       indice: document.querySelector("#indice"),
       articulo: document.querySelector("#capitulo"),
@@ -493,7 +505,8 @@
       idioma: getLanguage,
       alCopiar: copyCode,
       progreso,
-      tarjeta: (bloque) => retos.tarjeta(bloque),
+      tarjeta: (bloque) => (bloque.tipo === "comparacion" ? comparaciones.pintar(bloque) : retos.tarjeta(bloque)),
+      vengoDe: { valor: vengoDe, elegir: elegirVengoDe, lenguajes: window.DBVComparacion.LENGUAJES, nombres: window.DBVComparacion.NOMBRES },
       alAbrirCodigo: (code) => practica.abrir(code).catch(() => showToast(t("ai.loadFailed"), "error")),
       conPortada: true,
       t,
@@ -636,6 +649,7 @@
     const refrescarMenus = () => {
       const actual = donde();
       for (const radio of document.querySelectorAll("[data-personajes]")) radio.setAttribute("aria-checked", String(radio.dataset.personajes === personajes?.modo()));
+      for (const radio of document.querySelectorAll("[data-vengo-de]")) radio.setAttribute("aria-checked", String(radio.dataset.vengoDe === vengoDe()));
       for (const radio of document.querySelectorAll("[data-ejecutor]")) {
         radio.setAttribute("aria-checked", String(radio.dataset.ejecutor === actual));
         radio.disabled = radio.dataset.ejecutor === "local" && !ejecutorLocal.disponible();
@@ -647,9 +661,11 @@
     window.DBVMenus.init(document.querySelector(".topbar"), { alAbrir: refrescarMenus });
     // El modo cambia desde el menú, desde la × de la esquina o desde la IA: el tick siempre al día.
     document.addEventListener("dbv-personajes-modo", refrescarMenus);
+    document.addEventListener("dbv-vengo-de", refrescarMenus);
 
     for (const radio of document.querySelectorAll("[data-ejecutor]")) radio.addEventListener("click", () => elegirEjecutor(radio.dataset.ejecutor));
     for (const radio of document.querySelectorAll("[data-personajes]")) radio.addEventListener("click", () => personajes?.cambiarModo(radio.dataset.personajes));
+    for (const radio of document.querySelectorAll("[data-vengo-de]")) radio.addEventListener("click", () => elegirVengoDe(radio.dataset.vengoDe));
     document.querySelector("#mi-asistente").addEventListener("click", toggleAssistant);
     document.querySelector("#mi-instalar-rust").addEventListener("click", () => mostrarGuiaRust());
     document.querySelector("#mi-ejercicios-ia").addEventListener("click", () => mostrarEjerciciosIA());

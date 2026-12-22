@@ -43,3 +43,31 @@ One owner, many readers *or* one writer.
 ))
 
 Text after the diagram.
+
+#dialogo(
+  ("baby", "duda", [In Python I did `w = v` and that was it.]),
+  ("rust", [And you had *two names for the same list*. Here, `v` stops being valid.]),
+)
+
+#comparacion("ejemplo-k1", "Assigning a collection", ```rust
+fn main() {
+    let v = vec![1, 2, 3];
+    let w = v;
+    println!("{:?}", v);
+}
+```, compila: false,
+  python: (```python
+v = [1, 2, 3]
+w = v
+w.append(4)
+print(v)
+```, "[1, 2, 3, 4]\n"),
+  javascript: (codigo: ```javascript
+const v = [1, 2, 3];
+const w = v;
+w.push(4);
+console.log(v);
+```, salida: "[ 1, 2, 3, 4 ]\n"),
+  trampa: "In Python and JavaScript, `w` and `v` are the same list; in Rust, `v` is no longer valid.")
+
+After the comparison.

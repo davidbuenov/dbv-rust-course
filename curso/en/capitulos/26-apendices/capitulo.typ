@@ -80,3 +80,7 @@ This course is a work of synthesis and adaptation, written in Spanish and transl
 + Crichton and Krishnamurthi (2024). #emph[Profiling Programming Language Learning.] OOPSLA 2024.
 
 *To keep learning:* the 2024 edition in #emph[The Rust Edition Guide]; the standard library at #emph[doc.rust-lang.org/std] (offline with `rustup doc --std`); #emph[Rust by Example]; #emph[The Cargo Book]; #emph[The Rustonomicon] (for `unsafe`) and #emph[Rustlings] (exercises in the terminal).
+
+*Comparisons with other languages ("If you come from…"):* the Python, JavaScript and TypeScript, C\#, Java and C++ examples are written from scratch for this course and are run with their interpreter or compiler before publishing. They are checked against each language's official documentation: #emph[docs.python.org] (Python Software Foundation), #emph[MDN Web Docs] and the ECMAScript specification (Ecma International), #emph[Microsoft Learn] for C\#, Oracle's Java documentation and the #emph[Java Language Specification], and #emph[cppreference.com] for C++.
+
+*Characters:* Professor Rust and Baby Rust were created by the course author with Tripo AI (Pro license, which grants ownership of what is generated) and are distributed under the same MIT license as the code. The app draws them with three.js (MIT).

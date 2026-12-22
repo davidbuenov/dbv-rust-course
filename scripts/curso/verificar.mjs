@@ -6,22 +6,25 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// Uso: node scripts/curso/verificar.mjs [--salida src/curso] [--rustc rustc]
+// Uso: node scripts/curso/verificar.mjs [--salida src/curso] [--rustc rustc] [--crates] [--comparaciones [--sin-omitir]]
 //
 // Lee los manifiestos que deja `npm run curso` y comprueba, con `rustc`, que lo que el curso afirma es verdad:
 //   - ejercicio y reto «arreglar»: la solución pasa los tests y el código inicial no (REQ-12).
 //   - predecir: ¿compila? / ¿qué imprime? coinciden con el compilador (REQ-13).
 //   - señalar: el código no compila y el primer error cae en la línea indicada (REQ-13).
 //   - bloques de código `ejecutable` de la teoría: compilan y terminan bien (si se ofrece «Ejecutar», tiene que funcionar).
+//   - comparaciones (REQ-38): el Rust compila o no, como dice el bloque, e imprime su salida; con `--comparaciones`, además
+//     cada ejemplo de Python, JavaScript, C#, Java o C++ se ejecuta con su programa y se compara con su salida esperada.
 // Solo usa `std` (los ejercicios no necesitan `cargo`). Cada idioma se verifica por separado.
 //
-// @spec REQ-12, REQ-13
+// @spec REQ-12, REQ-13, REQ-38
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ejecutarEjemplo, normalizar } from './lenguajes.mjs';
 
 const ok = (value) => ({ ok: true, value });
 const err = (error) => ({ ok: false, error });
@@ -61,7 +64,6 @@ export function primeraLineaConError(stderr) {
   return m ? Number(m[1]) : null;
 }
 
-const normalizar = (texto) => String(texto).replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd()).join('\n').trim();
 
 /**
  * Problemas de un bloque del manifiesto (lista vacía si todo cuadra).
@@ -129,14 +131,39 @@ export function verificarConCrates(codigo, { cargo = 'cargo' } = {}) {
   return problemas;
 }
 
+/**
+ * Problemas de una comparación. El Rust se comprueba siempre; los otros lenguajes, solo con `otros` (`--comparaciones`):
+ * los que no se pueden ejecutar porque falta su programa van a `omitidos`, no a `problemas`.
+ * @returns {{problemas: string[], omitidos: string[], comprobados: number}}
+ * @spec REQ-38
+ */
+export function verificarComparacion(bin, bloque, { otros = false, ejecutar = ejecutarEjemplo } = {}) {
+  const problemas = [];
+  const omitidos = [];
+  let comprobados = 1;
+  const rust = bloque.rust ?? {};
+  const r = probar(bin, rust.codigo ?? '');
+  if (rust.compila === false && r.compila) problemas.push(`${bloque.id}: el Rust dice que no compila y compila`);
+  else if (rust.compila !== false && !r.compila) problemas.push(`${bloque.id}: el Rust no compila\n${r.stderr.slice(0, 500)}`);
+  else if (rust.compila !== false && rust.salida != null && normalizar(r.stdout) !== normalizar(rust.salida)) problemas.push(`${bloque.id}: el Rust imprime «${normalizar(r.stdout)}» y el curso dice «${normalizar(rust.salida)}»`);
+  for (const ejemplo of otros ? bloque.lenguajes ?? [] : []) {
+    const hecho = ejecutar(ejemplo);
+    if (hecho.estado === 'omitido') omitidos.push(`${bloque.id} (${ejemplo.lenguaje}): ${hecho.motivo}`);
+    else comprobados += 1;
+    if (hecho.estado === 'fallo') problemas.push(`${bloque.id} (${ejemplo.lenguaje}): ${hecho.motivo}`);
+  }
+  return { problemas, omitidos, comprobados };
+}
+
 /** Verifica todos los manifiestos de `salida`. Devuelve los problemas y cuántos bloques se comprobaron. */
-export function verificar({ salida, bin = 'rustc', crates = false }) {
+export function verificar({ salida, bin = 'rustc', crates = false, comparaciones = false }) {
   let result = err(`no existe ${join(salida, 'indice.json')}: ejecuta antes «npm run curso»`);
   if (hayRustc(bin) && existsSync(join(salida, 'indice.json'))) {
     const indice = JSON.parse(readFileSync(join(salida, 'indice.json'), 'utf8'));
     const problemas = [];
     let comprobados = 0;
     let sinComprobar = 0;
+    const omitidos = [];
     for (const [idioma, capitulos] of Object.entries(indice.idiomas)) {
       for (const c of capitulos) {
         const manifiesto = JSON.parse(readFileSync(join(salida, idioma, c.id, 'manifest.json'), 'utf8'));
@@ -144,6 +171,12 @@ export function verificar({ salida, bin = 'rustc', crates = false }) {
           const suyos = verificarBloque(bin, bloque);
           if (!['explicar'].includes(bloque.modalidad)) comprobados += 1;
           problemas.push(...suyos.map((p) => `[${idioma}/${c.id}] ${p}`));
+        }
+        for (const bloque of manifiesto.bloques.filter((b) => b.tipo === 'comparacion')) {
+          const hecho = verificarComparacion(bin, bloque, { otros: comparaciones });
+          comprobados += hecho.comprobados;
+          problemas.push(...hecho.problemas.map((p) => `[${idioma}/${c.id}] ${p}`));
+          omitidos.push(...hecho.omitidos.map((p) => `[${idioma}/${c.id}] ${p}`));
         }
         for (const bloque of manifiesto.bloques.filter((b) => b.tipo === 'teoria')) {
           for (const codigo of bloque.codigos ?? []) {
@@ -155,19 +188,21 @@ export function verificar({ salida, bin = 'rustc', crates = false }) {
         }
       }
     }
-    result = ok({ problemas, comprobados, sinComprobar });
+    result = ok({ problemas, comprobados, sinComprobar, omitidos });
   } else if (!hayRustc(bin)) result = err(`no se encuentra «${bin}»: instala Rust (rustup.rs)`);
   return result;
 }
 
 function principal(argv) {
   const opcion = (nombre, defecto) => (argv.includes(nombre) ? argv[argv.indexOf(nombre) + 1] : defecto);
-  const hecho = verificar({ salida: resolve(opcion('--salida', 'src/curso')), bin: opcion('--rustc', 'rustc'), crates: argv.includes('--crates') });
+  const hecho = verificar({ salida: resolve(opcion('--salida', 'src/curso')), bin: opcion('--rustc', 'rustc'), crates: argv.includes('--crates'), comparaciones: argv.includes('--comparaciones') });
   let codigo = 1;
   if (!hecho.ok) console.error(`verificar: ${hecho.error}`);
+  else if (argv.includes('--sin-omitir') && hecho.value.omitidos.length) console.error(`verificar: ${hecho.value.omitidos.length} ejemplo(s) sin comprobar y se pidió --sin-omitir:\n  ${hecho.value.omitidos.join('\n  ')}`);
   else if (hecho.value.problemas.length) console.error(`verificar: ${hecho.value.problemas.length} problema(s) en ${hecho.value.comprobados} bloque(s)\n\n${hecho.value.problemas.join('\n\n')}`);
   else {
     console.log(`verificar: ${hecho.value.comprobados} bloque(s) comprobados con rustc, todo correcto`);
+    if (hecho.value.omitidos.length) console.log(`verificar: ${hecho.value.omitidos.length} ejemplo(s) de otros lenguajes SIN comprobar:\n  ${hecho.value.omitidos.join('\n  ')}`);
     if (hecho.value.sinComprobar) console.log(`verificar: ${hecho.value.sinComprobar} bloque(s) con crates SIN comprobar (necesitan red): usa «npm run verificar -- --crates»`);
     codigo = 0;
   }

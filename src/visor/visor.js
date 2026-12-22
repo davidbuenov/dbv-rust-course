@@ -445,6 +445,27 @@
       return seccion;
     }
 
+    /** «¿De qué lenguaje vienes?» (REQ-38): elige qué pestaña abren primero las comparaciones. */
+    function selectorVengoDe(el) {
+      const v = o.vengoDe;
+      const grupo = el('fieldset', 'portada__vengo');
+      grupo.append(el('legend', 'portada__sub', o.t('portada.vengoDe')), el('p', 'portada__vengo-texto', o.t('portada.vengoDeTexto')));
+      const opciones = el('div', 'portada__vengo-opciones');
+      for (const lenguaje of ['', ...v.lenguajes]) {
+        const etiqueta = el('label', 'portada__vengo-opcion');
+        const radio = el('input');
+        radio.type = 'radio';
+        radio.name = 'vengo-de';
+        radio.value = lenguaje;
+        radio.checked = v.valor() === lenguaje;
+        radio.addEventListener('change', () => { if (radio.checked) v.elegir(lenguaje); });
+        etiqueta.append(radio, el('span', '', lenguaje ? v.nombres[lenguaje] : o.t('menu.vengoDe.ninguno')));
+        opciones.append(etiqueta);
+      }
+      grupo.append(opciones);
+      return grupo;
+    }
+
     /** Portada: lo primero que ve el alumno. Poco texto, una acción clara y el mapa del curso. */
     function portada() {
       const capitulos = datos.idiomas[idiomaContenido] ?? [];
@@ -483,6 +504,7 @@
       if (capitulos.length) raiz.append(barrasProgreso(capitulos, el));
       const repasar = capitulos.length ? repaso(capitulos, el) : null;
       if (repasar) raiz.append(repasar);
+      if (o.vengoDe) raiz.append(selectorVengoDe(el));
 
       const rasgos = el('ul', 'portada__rasgos');
       for (const [clave, trazos] of RASGOS) {
@@ -683,6 +705,7 @@
         const trozos = manifiesto.bloques.map((b) => {
           if (b.tipo === 'teoria') return sanitizar(b.alternativa).textContent.trim();
           if (b.tipo === 'diagrama') return `[diagrama] ${b.titulo}: ${b.pasos.map((p, i) => `${i + 1}. ${p.leyenda}`).join(' ')}`;
+          if (b.tipo === 'comparacion') return `[comparación] ${b.titulo}\n\`\`\`rust\n${b.rust?.codigo ?? ''}\n\`\`\`\n${(b.lenguajes ?? []).map((l) => `\`\`\`${l.lenguaje}\n${l.codigo}\n\`\`\``).join('\n')}\n${b.trampa ?? ''}`;
           return `[${b.tipo}${b.modalidad ? ` ${b.modalidad}` : ''}] ${b.enunciado ?? b.titulo ?? ''}`.trim();
         });
         result = { id: manifiesto.id, titulo: manifiesto.titulo, texto: `# ${manifiesto.titulo}\n\n${trozos.join('\n\n')}\n` };

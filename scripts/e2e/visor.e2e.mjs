@@ -43,8 +43,8 @@ try {
     alto: document.querySelector('.bloque-teoria .bloque-svg svg').getBoundingClientRect().height,
   }`);
   ok('el índice lista el capítulo y lo marca como abierto', base.indice.length === 1 && base.actual.startsWith('Ownership de prueba'), JSON.stringify(base.indice));
-  ok('teoría y elementos salen en orden', JSON.stringify(base.tipos) === JSON.stringify(['bloque-teoria', 'bloque-reto', 'bloque-teoria', 'bloque-ejercicio', 'bloque-teoria', 'bloque-diagrama', 'bloque-teoria']), JSON.stringify(base.tipos));
-  ok('cada bloque de teoría pinta su SVG y lo oculta a los lectores', base.svgs === 4 && base.ocultos);
+  ok('teoría y elementos salen en orden', JSON.stringify(base.tipos) === JSON.stringify(['bloque-teoria', 'bloque-reto', 'bloque-teoria', 'bloque-ejercicio', 'bloque-teoria', 'bloque-diagrama', 'bloque-teoria', 'bloque-comparacion', 'bloque-teoria']), JSON.stringify(base.tipos));
+  ok('cada bloque de teoría pinta su SVG y lo oculta a los lectores', base.svgs === 5 && base.ocultos);
   ok('la alternativa textual está en la página', base.alt);
   ok('se anuncia el capítulo abierto', base.anuncio.includes('Ownership de prueba'), base.anuncio);
   ok('el SVG tiene altura real (los glifos compartidos se resuelven)', base.alto > 20, String(base.alto));
@@ -69,6 +69,20 @@ try {
   await h.eval(`[...document.querySelectorAll('.bloque-diagrama button')].find((b) => /siguiente|next/i.test(b.textContent)).click()`);
   const d2 = await h.eval(`const d = document.querySelector('.bloque-diagrama'); return { leyenda: d.querySelector('.diagrama-leyenda').textContent, cuenta: d.querySelector('.diagrama-cuenta').textContent, siguiente: [...d.querySelectorAll('button')][1].disabled }`);
   ok('«Paso siguiente» cambia la leyenda y se desactiva en el último', /s2 apunta/.test(d2.leyenda) && /2/.test(d2.cuenta) && d2.siguiente === true, JSON.stringify(d2));
+  // Comparación con pestañas (REQ-38): sin «Vengo de…», la primera; con flechas reales, la siguiente; al elegir JavaScript en
+  // Preferencias, cambia la pestaña abierta y se recuerda.
+  const k1 = await h.eval(`const k = document.querySelector('.bloque-comparacion'); return { tabs: [...k.querySelectorAll('[role=tab]')].map((b) => b.textContent + ':' + b.getAttribute('aria-selected')), visibles: [...k.querySelectorAll('[role=tabpanel]')].filter((p) => !p.hidden).length, trampa: k.querySelector('.comparacion__trampa').textContent, rust: k.querySelector('.comparacion__rust').textContent }`);
+  ok('la comparación enseña Rust, una pestaña por lenguaje (abierta la primera) y la trampa', k1.tabs.join() === 'Python:true,JavaScript / TypeScript:false' && k1.visibles === 1 && /la misma lista/.test(k1.trampa) && /let w = v/.test(k1.rust), JSON.stringify(k1));
+  await h.eval(`document.querySelector('.bloque-comparacion [role=tab]').focus()`);
+  await h.key('ArrowRight', 'ArrowRight', 39);
+  const k2 = await h.eval(`const b = document.activeElement; return { foco: b.textContent, sel: b.getAttribute('aria-selected') }`);
+  ok('la flecha derecha selecciona y enfoca la pestaña siguiente', k2.foco === 'JavaScript / TypeScript' && k2.sel === 'true', JSON.stringify(k2));
+  await h.eval(`document.querySelector('[role=tab]').click(); document.querySelector('[data-vengo-de="javascript"]').click()`);
+  const k3 = await h.eval(`return { sel: document.querySelector('.bloque-comparacion [aria-selected=true]').dataset.lenguaje, guardado: localStorage.getItem('dbv-rust-course.vengo-de'), tick: document.querySelector('[data-vengo-de="javascript"]').getAttribute('aria-checked') }`);
+  ok('«Vengo de… JavaScript» en Preferencias abre esa pestaña, se guarda y marca el tick', k3.sel === 'javascript' && k3.guardado === 'javascript' && k3.tick === 'true', JSON.stringify(k3));
+  // Diálogo (REQ-40): en la alternativa textual, con el nombre de quien habla.
+  const dlg = await h.eval(`return [...document.querySelectorAll('.capitulo .solo-lectores')].map((n) => n.textContent).join(' ')`);
+  ok('el diálogo se lee con el nombre de quien habla', /Baby Rust:\s*En Python yo hacía/.test(dlg) && /Profesor Rust:/.test(dlg), dlg.slice(0, 200));
   // Cambio de idioma: el capítulo de prueba en inglés se carga sin tocar código y el progreso se conserva.
   await h.eval(`const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="no-compila"]').click(); [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click()`);
   await h.eval(`const s = document.getElementById('lang-select'); s.value = 'en'; s.dispatchEvent(new Event('change', { bubbles: true }))`);

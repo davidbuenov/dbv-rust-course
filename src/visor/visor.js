@@ -417,6 +417,10 @@
       raiz.setAttribute('aria-labelledby', 'portada-titulo');
       const titulo = el('h2', 'portada__titulo', o.t('portada.titulo'));
       titulo.id = 'portada-titulo';
+      const mascota = el('img', 'portada__mascota');
+      mascota.src = 'assets/portada-baby.webp';
+      mascota.alt = '';
+      raiz.append(mascota);
       raiz.append(el('p', 'portada__eyebrow', o.t('portada.eyebrow')), titulo, el('div', 'portada__regla'), el('p', 'portada__lead', o.t('portada.lead')), el('p', 'portada__adaptacion', o.t('portada.adaptacion')));
 
       if (capitulos.length) {
@@ -618,6 +622,11 @@
       observadores.push(() => tema.disconnect());
     }
 
+    /** Retos y ejercicios resueltos del capítulo abierto ({id, hechos, total}) o null. @spec REQ-39 */
+    function resumenAbierto() {
+      return manifiesto && o.progreso ? { id: manifiesto.id, ...o.progreso.resumen(manifiesto.bloques) } : null;
+    }
+
     /** Lo que sabe la IA del capítulo abierto: su texto plano (solo lectura). */
     function contexto() {
       let result = null;
@@ -637,7 +646,7 @@
       observadores = [];
     }
 
-    return { cargarIndice, abrir, abrirPortada, refrescar, observar, contexto, destruir, actualizarProgreso, capitulos, capituloAbierto, buscarEnCurso, bloquePorId, buscarGlosario };
+    return { cargarIndice, abrir, abrirPortada, refrescar, observar, contexto, resumenAbierto, destruir, actualizarProgreso, capitulos, capituloAbierto, buscarEnCurso, bloquePorId, buscarGlosario };
   }
 
   window.DBVVisor = { create, sanitizar, varianteDe };

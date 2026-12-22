@@ -27,13 +27,14 @@
     <script src="practica/practica.js" defer></script>
     <script src="retos/retos.js" defer></script>
     <script src="mcp/mcpBridge.js" defer></script>
+    <script src="personajes/personajes.js" defer></script>
     <script src="main.js" defer></script>
   </head>
 
   <body>
     <header class="topbar">
       <div class="topbar__marca">
-        <span class="logo" aria-hidden="true">R</span>
+        <img class="logo logo--baby" src="assets/logo-baby.webp" alt="" width="26" height="26" />
         <h1 data-i18n="app.title">Curso de Rust</h1>
       </div>
 
@@ -73,6 +74,11 @@
             <div class="menu-heading" role="presentation" data-i18n="menu.ejecutarEn">Ejecutar el código en</div>
             <button id="pref-ejecutar-local" class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-ejecutor="local"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="practica.donde.local">tu equipo (rustc)</span></button>
             <button id="pref-ejecutar-playground" class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-ejecutor="playground"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.playground">el Rust Playground</span></button>
+            <div class="menu-separator" role="separator"></div>
+            <div class="menu-heading" role="presentation" data-i18n="menu.personajes">Personajes</div>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-personajes="animados"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.personajes.animados">Animados</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-personajes="fijos"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.personajes.fijos">Quietos</span></button>
+            <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-personajes="ocultos"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.personajes.ocultos">Ocultos</span></button>
             <div class="menu-separator" role="separator"></div>
             <button id="btn-always-on-top" class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="toolbar.alwaysOnTop">Mantener siempre visible</span></button>
             <button id="pref-restablecer" class="menu-item" type="button" role="menuitem"><span class="menu-item__check" aria-hidden="true"></span><span data-i18n="menu.restablecer">Restablecer paneles y zoom</span></button>
@@ -188,6 +194,9 @@
         <div id="ai-connect-body" class="ai-form"></div>
       </div>
     </div>
+
+    <!-- Profesor Rust y Baby Rust (src/personajes/personajes.js, REQ-39) -->
+    <aside id="personajes" hidden></aside>
 
     <!-- Confirmación de la IA (aviso de nube, borrar conversación) -->
     <div id="ai-confirm-modal" class="modal-overlay hidden">

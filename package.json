@@ -15,16 +15,23 @@
     "test": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
     "test:ai": "vitest run",
     "test:e2e": "node scripts/e2e/run-all.mjs",
-    "vendor:editor": "node scripts/editor/empaquetar.mjs"
+    "vendor:editor": "node scripts/editor/empaquetar.mjs",
+    "vendor:personajes": "node scripts/personajes/empaquetar.mjs",
+    "personajes": "node scripts/personajes/preparar.mjs",
+    "personajes:fotos": "node scripts/personajes/fotos.mjs"
   },
   "devDependencies": {
     "@codemirror/lang-rust": "^6.0.2",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@lezer/highlight": "^1.2.5",
     "@tauri-apps/cli": "^2",
     "axe-core": "^4.14.1",
     "codemirror": "^6.0.2",
     "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
+    "sharp": "^0.35.5",
+    "three": "^0.188.0",
     "vitest": "^5.0.5"
   }
 }

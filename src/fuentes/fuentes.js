@@ -21,6 +21,8 @@
     { id: 'brown', nombre: 'The Rust Programming Language: Experimental Edition (Brown University)', autoria: 'Cognitive Engineering Lab, Brown University', licencia: 'MIT / Apache-2.0', url: 'https://rust-book.cs.brown.edu/' },
     { id: 'aquascope', nombre: 'Aquascope', autoria: 'Cognitive Engineering Lab, Brown University', licencia: 'MIT', url: 'https://github.com/cognitive-engineering-lab/aquascope' },
     { id: 'codemirror', nombre: 'CodeMirror 6 y Lezer', autoria: 'Marijn Haverbeke y colaboradores', licencia: 'MIT', url: 'https://codemirror.net/' },
+    { id: 'threejs', nombre: 'three.js', autoria: 'three.js authors', licencia: 'MIT', url: 'https://threejs.org/' },
+    { id: 'tripo', nombre: 'Profesor Rust y Baby Rust (modelos 3D y animaciones hechos con Tripo AI)', autoria: 'David Bueno Vallejo', licencia: 'MIT', url: 'https://www.tripo3d.ai/' },
   ]);
 
   /**

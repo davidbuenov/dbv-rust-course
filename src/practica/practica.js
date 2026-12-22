@@ -269,6 +269,15 @@
       if (ejecucion === numero) refs.consola.textContent += evento.text;
     }
 
+    /** Qué deben saber los personajes de una ejecución (REQ-39): resuelto, error de compilación, tests fallidos. */
+    function eventoDe(resultado, resuelto) {
+      let evento = null;
+      if (resuelto) evento = 'resuelto';
+      else if (/error\[E\d{4}\]|^error(\[|:)/m.test(resultado.error ?? '')) evento = 'error-compilador';
+      else if (!resultado.exito && actual.tests) evento = 'fallo';
+      return evento;
+    }
+
     /** Texto de la consola a partir del resultado de una ejecución. */
     function formatear(resultado) {
       const { salida = '', error = '', detalle = '' } = resultado;
@@ -327,6 +336,7 @@
             const resuelto = Boolean(respuesta.value.exito && actual.tests);
             refs.estado.textContent = o.t(resuelto ? 'practica.resuelto' : respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
             if (resuelto) o.alResolver?.(actual.id);
+            o.alEvento?.(eventoDe(respuesta.value, resuelto));
           } else {
             escribir(respuesta.error);
             refs.estado.textContent = o.t('practica.noSePudo');

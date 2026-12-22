@@ -55,6 +55,10 @@ La base pedagógica del Capítulo 4, los inventarios de Ownership y las autoeval
 + *Crichton, W., y Krishnamurthi, S. (2024).* *«Profiling Programming Language Learning».* Proceedings of the ACM on Programming Languages (OOPSLA 2024), Distinguished Paper. DOI: #link("https://dl.acm.org/doi/10.1145/3649812").
 + *Aquascope (Cognitive Engineering Lab).* Herramienta interactiva de visualización de ejecución y permisos de Ownership en Rust: #link("https://cognitive-engineering-lab.github.io/aquascope/").
 
+== Personajes del curso
+
+Los personajes *Profesor Rust* y *Baby Rust* (modelos 3D, esqueleto y animaciones) los ha generado el autor con *Tripo AI* (#link("https://www.tripo3d.ai/")) bajo licencia Pro, y se distribuyen con la licencia MIT del curso. La app los anima con *three.js* (#link("https://threejs.org/"), licencia MIT).
+
 == Documentación oficial complementaria de Rust
 
 Para profundizar tras completar este curso, se recomienda consultar la documentación oficial del proyecto Rust:

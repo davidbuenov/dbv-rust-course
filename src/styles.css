@@ -491,3 +491,69 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 
 /* Código que propone la IA (REQ-29): se dice quién lo escribió y que hay que leerlo antes de ejecutarlo. */
 .practica-aviso-ia { margin: 0 0 8px; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; color: var(--text-primary); background: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: var(--radius); }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Personajes: Profesor Rust y Baby Rust (src/personajes/personajes.js, REQ-39). Esquina inferior izquierda, sobre el
+   índice: no tapan ni el editor ni la consola. La escena no recibe el ratón; el bocadillo y el botón sí.
+   --------------------------------------------------------------------------------------------------------------- */
+.personajes {
+  position: fixed;
+  left: 12px;
+  bottom: 10px;
+  z-index: 40;
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.personajes[hidden] { display: none; }
+.personajes-escena { position: relative; width: 210px; height: 190px; }
+.personajes-lienzo, .personajes-fijas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.personajes-lienzo[hidden], .personajes-fijas[hidden] { display: none; }
+.personajes-fijas { display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.personajes-fija--rust { height: 100%; }
+.personajes-fija--baby { height: 62%; }
+.personajes-bocadillo {
+  pointer-events: auto;
+  position: relative;
+  margin: 0 0 8px;
+  max-width: 280px;
+  width: max-content;
+  padding: 8px 12px;
+  border: 1px solid var(--border, var(--control-border));
+  border-radius: var(--radius);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 4px 14px var(--shadow);
+  font: 13px/1.4 var(--font-ui);
+}
+.personajes-bocadillo::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 40px;
+  width: 12px;
+  height: 12px;
+  background: var(--bg-primary);
+  border-right: 1px solid var(--border, var(--control-border));
+  border-bottom: 1px solid var(--border, var(--control-border));
+  transform: rotate(45deg);
+}
+.personajes-bocadillo[data-quien="baby"]::after { left: 150px; }
+.personajes-bocadillo[hidden] { display: none; }
+.personajes-cerrar {
+  pointer-events: auto;
+  position: absolute;
+  right: 0;
+  bottom: 140px;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.personajes:hover .personajes-cerrar, .personajes-cerrar:focus-visible { opacity: 1; }
+
+/* Logo y portada con Baby Rust (REQ-41). */
+.logo--baby { background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+.portada { position: relative; }
+.portada__mascota { position: absolute; top: 4px; right: 0; width: 180px; height: auto; pointer-events: none; }
+@media (max-width: 760px) { .portada__mascota { display: none; } }

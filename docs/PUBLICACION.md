@@ -28,8 +28,8 @@ sin marcadores), pero nadie ha ejecutado `makeappx`, instalado el paquete ni pas
    configuración de empaquetado. El `DisplayName` del manifiesto tiene que coincidir con un nombre reservado
    (guía §7). Producto actual: «Curso de Rust», identificador `com.davidbuenov.dbv-rust-course`.
 2. [ ] Iconos: `node scripts/publicar/comprobar-iconos.mjs` (falla si alguno es de un solo color) **y** abrir cada icono
-   de `src-tauri/icons/` con los ojos (guía §3). Los actuales son el logotipo de la marca DBV de la plantilla: decidir si
-   el curso lleva uno propio.
+   de `src-tauri/icons/` con los ojos (guía §3). Desde 0.1.0 son la cara de Baby Rust (REQ-41), generados
+   con `npx tauri icon src-tauri/icons/fuente/baby-cara.png` (ver [PERSONAJES.md](./PERSONAJES.md)).
 3. [ ] **Probar el MSIX instalado de verdad** (no `tauri dev`), preferiblemente en un equipo donde ya exista
    `AppData\Roaming\com.davidbuenov.dbv-rust-course` (guía §7.1). Es la prueba **P2** de `SPECIFICATIONS.md`:
    - El ejecutor local usa `%TEMP%` para compilar y se resuelve con `canonicalize` (sin el prefijo `\\?\`) antes de lanzar

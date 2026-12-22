@@ -4,8 +4,18 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Profesor Rust y Baby Rust (REQ-39, RNF-06):** dos personajes en 3D (three.js) en la esquina inferior izquierda. Reaccionan a lo que hace el alumno: bienvenida, reto acertado o fallado, ejercicio resuelto, error del compilador, fallo de tests y capítulo terminado. Cada reacción tiene un gesto (de 75 clips en total) y una frase en un bocadillo que lee el lector de pantalla (`aria-live`). En Preferencias se elige entre animados (por defecto), fijos (una imagen por reacción) u ocultos, y el botón × los oculta. Con «reducir movimiento» o sin WebGL salen fijos. Se dejan de dibujar a los 20 s sin actividad y cuando la ventana no se ve. Los modelos se generaron con Tripo AI (licencia Pro del autor) y se distribuyen con licencia MIT. Cómo regenerarlos: [docs/PERSONAJES.md](./docs/PERSONAJES.md).
+- **Baby Rust es el logo (REQ-41):** iconos de la app y de la Microsoft Store, logo de la cabecera y mascota en la portada.
+
+### Cambiado
+
+- La CSP admite `blob:` en `connect-src`: el cargador de modelos de three.js lee así las texturas incrustadas en el GLB.
+
 ### Corregido
 
+- **Ejercicios con crates en Windows:** `cargo build` fallaba con «linker `link.exe` not found» porque el ejecutor le quitaba las variables con las que rustc encuentra Visual Studio (`ProgramData`, `ProgramFiles(x86)`…). Ahora se le pasan; el programa del alumno sigue sin recibir ninguna.
 - **Typst instalado con winget en Windows:** `npm run curso`, los tests del curso y el banco e2e fallaban con «spawnSync typst ENOENT» porque winget deja Typst como enlace simbólico en `WinGet\Links` y Node no lo lanza al buscarlo en el PATH. Ahora se localiza el ejecutable real (`resolverBinario` en `scripts/curso/construir.mjs`).
 
 ## [0.0.1] - 2026-12-21

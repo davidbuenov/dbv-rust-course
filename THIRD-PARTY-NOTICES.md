@@ -128,3 +128,35 @@ THE SOFTWARE.
 
 - <https://rsms.me/inter/> · © 2016 The Inter Project Authors.
 - Licencia SIL Open Font License 1.1. El texto completo está en [`curso/comun/fuentes/Inter-OFL.txt`](./curso/comun/fuentes/Inter-OFL.txt), junto a los ficheros de la fuente.
+
+## 5. three.js (motor 3D de los personajes)
+
+- <https://threejs.org/> · incluido en `src/vendor/personajes.js` (GLTFLoader incluido).
+
+```text
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## 6. Profesor Rust y Baby Rust (personajes 3D)
+
+- Modelos, esqueleto y animaciones generados por David Bueno Vallejo con [Tripo AI](https://www.tripo3d.ai/) bajo licencia Pro, que le cede el uso de lo generado. Se distribuyen con la licencia MIT del curso. Cómo se regeneran: [`docs/PERSONAJES.md`](./docs/PERSONAJES.md).

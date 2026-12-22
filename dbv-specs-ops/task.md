@@ -14,9 +14,9 @@
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
 - [ ] **Homebrew:** generar el cask con el .dmg real (`npm run cask`) y subirlo a un repositorio `homebrew-<nombre>`.
 - [ ] **Windows:** MSIX, Microsoft Store y la 0.1.0.
-- [ ] **`/spec` de la 0.1.0** (`SPECIFICATIONS.md` §10, REQ-32 a REQ-41 y RNF-06): validado el 2026-12-22.
-- [ ] **`/plan` de la 0.1.0** (`implementation_plan.md`), pendiente de aprobación del autor:
-  - [ ] Ola 1 · Personajes (REQ-39, REQ-41, RNF-06): T40 preparar GLB · T41 empaquetar three · T42 módulo de personajes · T43 bocadillo · T44 preferencias · T45 poses fijas · T46 logo · T47 créditos
+- [x] **`/spec` de la 0.1.0** (`SPECIFICATIONS.md` §10, REQ-32 a REQ-41 y RNF-06): validado el 2026-12-22.
+- [ ] **`/plan` de la 0.1.0** (`implementation_plan.md`), aprobado el 2026-12-22; en `/build`:
+  - [x] Ola 1 · Personajes (REQ-39, REQ-41, RNF-06): T40 preparar GLB · T41 empaquetar three · T42 módulo de personajes · T43 bocadillo · T44 preferencias · T45 poses fijas · T46 logo · T47 créditos. Queda para la ola 2: el evento `pista-error` (con T48), el `hito` (con T51) y la mirada con los huesos de los ojos
   - [ ] Ola 2 · Práctica: T48 errores pulsables (REQ-32) · T49 clippy (REQ-33) · T50 comparar solución (REQ-34) · T51 repaso y progreso v2 (REQ-36) · T52 exportar/importar (REQ-35) · T53 `proponer_ejercicio` (REQ-37) · T54 tutor Profesor Rust (REQ-42)
   - [ ] Ola 3 · Bloques: T55 `#comparacion` · T56 pestañas y «Vengo de…» · T57 verificación por lenguaje (REQ-38) · T58 `#dialogo` (REQ-40)
   - [ ] Ola 4 · Contenido por tandas con revisión del autor: T59 capítulos 0-5 · T60-T64 resto · T65 inglés Sin push hasta cerrar la 0.1.0.
@@ -48,8 +48,7 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-22 (Windows): arreglo de Typst con winget (commit `473adaa`, sin push) y `/spec` de la 0.1.0 validado
-> **Prueba de Baby Rust con Tripo:** esqueleto v3.0 y 35 animaciones en `C:\Users\bueno\DBV Unreal AI\Library\baby_rust_rig_v3-tripo\` (fuera del repo)
-> **Exact point / Punto exacto:** 0.0.1 entregada (commit, tag `v0.0.1`), pendiente el push y el Release
-> **Pending / Pendiente:** CI de los tres sistemas, Release *Latest*, Homebrew, Windows
-> **Next step / Próximo paso:** subir `master` y el tag `v0.0.1` y mirar los workflows
+> **Last update / Última actualización:** 2026-12-22 (Windows): ola 1 de la 0.1.0 (personajes, logo, créditos) hecha y en commit local, sin push
+> **Exact point / Punto exacto:** `/build` de la 0.1.0, ola 2 (práctica)
+> **Pending / Pendiente:** olas 2, 3 y 4; push al cerrar la 0.1.0; antes, CI de los tres sistemas, Release, Homebrew
+> **Next step / Próximo paso:** T51 (progreso v2) y el resto de la ola 2

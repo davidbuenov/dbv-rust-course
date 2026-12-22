@@ -21,6 +21,7 @@
   let retos;
   let tutor;
   let progreso;
+  let personajes;
   let paneles;
   let themeDialog;
   let ejecutorPlayground;
@@ -334,6 +335,48 @@
     return editorLoading;
   }
 
+  /** Carga la escena 3D de los personajes (three.js, ~0,6 MB) solo si se van a ver animados. @spec REQ-39 */
+  let personajesLoading = null;
+  function loadPersonajes3D() {
+    if (!personajesLoading) {
+      personajesLoading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "vendor/personajes.js";
+        script.onload = () => resolve(window.DBVPersonajes3D);
+        script.onerror = () => reject(new Error("vendor/personajes.js"));
+        document.head.append(script);
+      }).catch((error) => {
+        personajesLoading = null;
+        throw error;
+      });
+    }
+    return personajesLoading;
+  }
+
+  /** Aviso a los personajes de lo que pasa en el curso (evento `dbv-curso`). @spec REQ-39 */
+  function avisarCurso(tipo) {
+    document.dispatchEvent(new CustomEvent("dbv-curso", { detail: { tipo } }));
+  }
+
+  /** Profesor Rust y Baby Rust. Celebran el capítulo terminado y el ecuador del curso. @spec REQ-39 */
+  function setUpPersonajes() {
+    personajes = window.DBVPersonajes.create({ contenedor: document.querySelector("#personajes"), t, cargarMotor: loadPersonajes3D });
+    document.addEventListener("dbv-lang-changed", () => personajes.rotular());
+    personajes.reaccionar("bienvenida");
+    window.__personajes = personajes; // para las pruebas e2e y la consola de desarrollo
+  }
+
+  /** Tras un acierto: ¿se ha completado el capítulo abierto o se ha pasado la mitad del curso? */
+  const capitulosCelebrados = new Set();
+  function celebrarAvance() {
+    const resumen = visor?.resumenAbierto();
+    if (resumen && resumen.total > 0 && resumen.hechos === resumen.total && !capitulosCelebrados.has(resumen.id)) {
+      capitulosCelebrados.add(resumen.id);
+      // Después de la reacción al último acierto (aplauso, salto), el baile.
+      setTimeout(() => avisarCurso("capitulo-terminado"), 2500);
+    }
+  }
+
   function copyCode(text) {
     navigator.clipboard.writeText(text).then(
       () => showToast(t("visor.copiado")),
@@ -370,7 +413,11 @@
       codigoGuardado: (id) => progreso.codigo(id),
       guardarCodigo: (id, texto) => (texto === null ? progreso.olvidarCodigo(id) : progreso.guardarCodigo(id, texto)),
       pedirAyuda: () => askTutor(t("tutor.pedirPista")),
-      alResolver: (id) => retos?.resuelto(id),
+      alResolver: (id) => {
+        retos?.resuelto(id);
+        celebrarAvance();
+      },
+      alEvento: avisarCurso,
       t,
     });
   }
@@ -379,6 +426,10 @@
   function setUpVisor() {
     retos = window.DBVRetos.create({
       t,
+      alEvento: (tipo) => {
+        avisarCurso(tipo);
+        if (tipo === "reto-correcto") celebrarAvance();
+      },
       progreso,
       pedirTutor: (bloque, texto) => askTutor(tutor.peticionExplicar(bloque, texto)),
       confirmar: aiConfirm,
@@ -469,7 +520,8 @@
     };
     const refrescarMenus = () => {
       const actual = donde();
-      for (const radio of document.querySelectorAll("[data-ejecutor]")) {
+      for (const radio of document.querySelectorAll("[data-personajes]")) radio.setAttribute("aria-checked", String(radio.dataset.personajes === personajes?.modo()));
+    for (const radio of document.querySelectorAll("[data-ejecutor]")) {
         radio.setAttribute("aria-checked", String(radio.dataset.ejecutor === actual));
         radio.disabled = radio.dataset.ejecutor === "local" && !ejecutorLocal.disponible();
       }
@@ -480,6 +532,7 @@
     window.DBVMenus.init(document.querySelector(".topbar"), { alAbrir: refrescarMenus });
 
     for (const radio of document.querySelectorAll("[data-ejecutor]")) radio.addEventListener("click", () => elegirEjecutor(radio.dataset.ejecutor));
+    for (const radio of document.querySelectorAll("[data-personajes]")) radio.addEventListener("click", () => personajes?.cambiarModo(radio.dataset.personajes));
     document.querySelector("#mi-asistente").addEventListener("click", toggleAssistant);
     document.querySelector("#mi-instalar-rust").addEventListener("click", () => mostrarGuiaRust());
     document.querySelector("#mi-conectar").addEventListener("click", () => loadAi().then((app) => app.openConnect()).catch(() => {}));
@@ -616,6 +669,7 @@
     setUpVisor();
     setUpPaneles();
     setUpMcp();
+    setUpPersonajes();
     setAlwaysOnTopButtonState(await currentWindow.isAlwaysOnTop());
     workspaceRoot = await invoke("exercise_workspace").catch(() => null);
     await visor.cargarIndice();

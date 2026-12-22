@@ -525,11 +525,18 @@ pub fn cargo_manifest(dependencies: &[Dependency]) -> Result<String, String> {
     Ok(manifest)
 }
 
-/// Variables que `cargo` necesita para funcionar (encontrar `rustup`, el registro y el enlazador). El programa del
-/// alumno no recibe ninguna: se ejecuta con [`sandbox_env`].
+/// Variables que `cargo` necesita para funcionar (encontrar `rustup`, el registro y el enlazador). En Windows, rustc
+/// localiza el `link.exe` de Visual Studio con `ProgramData` (instancias registradas) y `ProgramFiles(x86)` (vswhere):
+/// sin ellas falla con «linker `link.exe` not found». El programa del alumno no recibe ninguna: se ejecuta con
+/// [`sandbox_env`].
+const CARGO_ENV: [&str; 18] = [
+    "PATH", "HOME", "USERPROFILE", "CARGO_HOME", "RUSTUP_HOME", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "APPDATA", "LOCALAPPDATA",
+    "WINDIR", "SYSTEMDRIVE", "COMSPEC", "PATHEXT", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)",
+];
+
 fn cargo_env(command: &mut Command) -> &mut Command {
     command.env_clear();
-    for key in ["PATH", "HOME", "USERPROFILE", "CARGO_HOME", "RUSTUP_HOME", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "APPDATA", "LOCALAPPDATA"] {
+    for key in CARGO_ENV {
         if let Some(value) = std::env::var_os(key) {
             command.env(key, value);
         }

@@ -188,6 +188,7 @@
         resultado.textContent = o.t(bien ? 'retos.correcto' : 'retos.incorrecto');
         resultado.classList.toggle('ok', bien);
         if (bien) { mostrarExplicacion(); o.progreso?.marcar(bloque.id); tarjeta._poner?.(true); }
+        o.alEvento?.(bien ? 'reto-correcto' : 'reto-incorrecto');
       });
       ver.addEventListener('click', () => {
         resultado.textContent = describir(bloque.respuesta, o.t);

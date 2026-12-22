@@ -1,0 +1,88 @@
+// =============================================================================
+// dbv-rust-course — Curso interactivo de Rust en español
+// Copyright (c) 2026 David Bueno Vallejo
+// Licensed under the MIT License. See LICENSE for details.
+// Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+// =============================================================================
+//
+// Personajes (REQ-39) en Chromium con Tauri simulado: la escena 3D carga los dos GLB y dibuja, reaccionan a un
+// reto acertado, el bocadillo se anuncia, «ocultos» no carga three.js y sin WebGL salen las imágenes fijas.
+// Con E2E_FOTOS=<carpeta> guarda capturas para revisarlas a ojo.
+//
+// @spec REQ-39
+
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { appConContenido, findEdge, launch } from './harness.mjs';
+
+if (!findEdge()) {
+  console.log('Sin Edge/Chromium: se omite este banco (define EDGE_PATH para indicarlo).');
+  process.exit(0);
+}
+const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
+const appDir = appConContenido(root);
+if (!appDir) {
+  console.log('Sin Typst 0.15: se omite este banco (necesita construir el capítulo de prueba).');
+  process.exit(0);
+}
+
+let failed = 0;
+const ok = (name, cond, detail = '') => { console.log(`${cond ? '  ok ' : '  FALLA'} ${name}${cond || !detail ? '' : ' — ' + detail}`); if (!cond) failed++; };
+const fotos = process.env.E2E_FOTOS;
+const extraInvoke = JSON.stringify({ exercise_workspace: 'C:/ejercicios' });
+
+let h = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraInvoke, width: 1280, height: 800 });
+try {
+  await h.eval(`localStorage.removeItem('dbv-rust-course.personajes'); location.reload(); return true`);
+  await h.sleep(1500);
+  const espera = await h.eval(`for (let i = 0; i < 100 && !window.DBVPersonajes3D; i++) await new Promise((r) => setTimeout(r, 100)); return { motor: Boolean(window.DBVPersonajes3D), modo: document.querySelector('#personajes').dataset.modo }`);
+  ok('empiezan animados y se carga three.js', espera.motor && espera.modo === 'animados', JSON.stringify(espera));
+  const bienvenida = await h.eval(`const b = document.querySelector('.personajes-bocadillo'); return { texto: b.textContent, live: b.getAttribute('aria-live'), visible: !b.hidden }`);
+  ok('dan la bienvenida en un bocadillo que se anuncia', bienvenida.visible && /Profesor Rust:/.test(bienvenida.texto) && bienvenida.live === 'polite', JSON.stringify(bienvenida));
+  await h.eval(`const p = window.__personajes; for (let i = 0; i < 150 && !p?.motor(); i++) await new Promise((r) => setTimeout(r, 100)); return Boolean(p?.motor())`);
+  const pinta = await h.eval(`window.__personajes.motor().pose('rust', 'idle', 0); const c = document.querySelector('.personajes-lienzo'); const g = c.getContext('webgl2') || c.getContext('webgl'); const px = new Uint8Array(4 * 64 * 64); g.readPixels(Math.floor(c.width / 2) - 32, Math.floor(c.height / 3), 64, 64, g.RGBA, g.UNSIGNED_BYTE, px); let opacos = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 0) opacos++; return { w: c.width, h: c.height, opacos, oculto: document.querySelector('.personajes-escena').getAttribute('aria-hidden') }`);
+  ok('la escena dibuja a los personajes (píxeles opacos en el centro del lienzo)', pinta.w > 0 && pinta.opacos > 50, JSON.stringify(pinta));
+  ok('la escena es decoración (aria-hidden)', pinta.oculto === 'true');
+  if (fotos) await h.screenshot(path.join(fotos, 'personajes-bienvenida.png'));
+
+  await h.abrirCapitulo();
+  await h.eval(`const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="no-compila"]').click(); [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click(); return true`);
+  await h.sleep(1200);
+  const reaccion = await h.eval(`return document.querySelector('.personajes-bocadillo').textContent`);
+  ok('al acertar un reto reaccionan (habla Baby Rust)', /^Baby Rust:/.test(reaccion), reaccion);
+  if (fotos) await h.screenshot(path.join(fotos, 'personajes-acierto.png'));
+
+  await h.eval(`document.querySelector('.personajes-cerrar').click(); return true`);
+  const oculto = await h.eval(`return { hidden: document.querySelector('#personajes').hidden, guardado: localStorage.getItem('dbv-rust-course.personajes') }`);
+  ok('el botón de la esquina los oculta y se recuerda', oculto.hidden && oculto.guardado === 'ocultos', JSON.stringify(oculto));
+  await h.eval(`location.reload(); return true`);
+  await h.sleep(2500);
+  const sinMotor = await h.eval(`return { motor: Boolean(window.DBVPersonajes3D), hidden: document.querySelector('#personajes').hidden, script: Boolean(document.querySelector('script[src="vendor/personajes.js"]')) }`);
+  ok('ocultos: no se carga three.js', !sinMotor.motor && !sinMotor.script && sinMotor.hidden, JSON.stringify(sinMotor));
+
+  await h.eval(`[...document.querySelectorAll('[data-personajes]')].find((b) => b.dataset.personajes === 'fijos').click(); return true`);
+  await h.sleep(800);
+  const fijos = await h.eval(`const imgs = [...document.querySelectorAll('.personajes-fija')]; return { modo: document.querySelector('#personajes').dataset.modo, srcs: imgs.map((i) => i.getAttribute('src')), lienzo: document.querySelector('.personajes-lienzo').hidden, motor: Boolean(window.DBVPersonajes3D) }`);
+  ok('«Quietos» desde Preferencias: imágenes fijas, sin lienzo ni three.js', fijos.modo === 'fijos' && fijos.lienzo && !fijos.motor && fijos.srcs.every((s) => /poses\/(rust|baby)-bienvenida\.webp$/.test(s)), JSON.stringify(fijos));
+  const errs = h.errors().filter((e) => !/poses\//.test(e));
+  ok('sin excepciones ni console.error', errs.length === 0, JSON.stringify(errs.slice(0, 3)));
+} finally {
+  await h.close();
+}
+
+// Sin WebGL y sin preferencia guardada: imágenes fijas.
+h = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraInvoke, width: 1280, height: 800 });
+try {
+  await h.eval(`localStorage.removeItem('dbv-rust-course.personajes'); HTMLCanvasElement.prototype.getContext = () => null; return true`);
+  await h.eval(`document.querySelector('#personajes').replaceChildren(); window.__p = window.DBVPersonajes.create({ contenedor: document.querySelector('#personajes'), t: (k) => k, cargarMotor: () => Promise.reject(new Error('no')) }); return true`);
+  const modo = await h.eval(`return window.__p.modo()`);
+  ok('sin WebGL empiezan quietos', modo === 'fijos', modo);
+} finally {
+  await h.close();
+}
+
+if (failed) {
+  console.log(`\n${failed} comprobación(es) fallida(s)`);
+  process.exit(1);
+}
+console.log('\npersonajes: todo bien');

@@ -69,6 +69,8 @@ El curso adapta y resume material de otros autores, que conserva su licencia:
 | [Aquascope](https://github.com/cognitive-engineering-lab/aquascope) | Cognitive Engineering Lab | MIT |
 | [Inter](https://rsms.me/inter/) (tipografía de los títulos de la teoría, en `curso/comun/fuentes/`) | Rasmus Andersson | SIL OFL 1.1 |
 | [CodeMirror 6](https://codemirror.net/) y [Lezer](https://lezer.codemirror.net/) (editor de código, en `src/vendor/editor.js`) | Marijn Haverbeke y colaboradores | MIT |
+| [three.js](https://threejs.org/) (motor 3D de los personajes, en `src/vendor/personajes.js`) | three.js authors | MIT |
+| Profesor Rust y Baby Rust (modelos y animaciones en `src/personajes/`, generados con [Tripo AI](https://www.tripo3d.ai/) con licencia Pro; ver [docs/PERSONAJES.md](./docs/PERSONAJES.md)) | David Bueno Vallejo | MIT |
 
 El curso es una **adaptación libre**: contenido reescrito en español, con ejercicios propios y ejemplos propios o reescritos. El detalle de lo tomado de cada fuente está en `curso_inicial/capitulos/referencias.typ`, y los avisos de copyright y licencias que exigen esas fuentes, en [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
 

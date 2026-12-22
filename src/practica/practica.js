@@ -389,6 +389,13 @@
       if (ejecucion === numero) refs.consola.textContent += evento.text;
     }
 
+    /** Texto con `código` entre comillas invertidas → nodos de texto y `<code>` (nunca HTML). @spec REQ-37 */
+    function conCodigo(texto) {
+      return String(texto ?? '').split('`')
+        .map((trozo, i) => (i % 2 ? Object.assign(document.createElement('code'), { textContent: trozo }) : document.createTextNode(trozo)))
+        .filter((nodo) => nodo.textContent);
+    }
+
     /**
      * ¿El código del editor es el que acaba de ejecutarse sin errores? Entonces no hay pista que dar: el botón del tutor
      * pide que se lo explique (el alumno quiere entenderlo, no arreglarlo).
@@ -529,7 +536,7 @@
         actual = { id, titulo, inicial: codigo, tests, dependencias, solucion, origenIA: origen === 'ia', avisado: false };
         refs.avisoIA.classList.toggle('hidden', !actual.origenIA);
         refs.avisoIA.textContent = o.t(actual.origenIA && tests ? 'practica.avisoEjercicioIA' : 'practica.avisoIA');
-        refs.enunciado.textContent = enunciado;
+        refs.enunciado.replaceChildren(...conCodigo(enunciado));
         refs.enunciado.classList.toggle('hidden', !enunciado);
         const lista = dependencias.map((d) => `${d.name} ${d.version}`).join(', ');
         refs.crates.textContent = lista ? o.t('practica.usaCrates', { crates: lista }) : '';

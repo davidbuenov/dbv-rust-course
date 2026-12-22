@@ -356,6 +356,14 @@ describe('estado para el tutor (REQ-16)', () => {
     expect(pedir).toHaveBeenLastCalledWith('pista');
   });
 
+  it('el enunciado de un ejercicio de la IA pinta el `código` como código, nunca como HTML (REQ-37)', async () => {
+    await practica.abrir({ id: 'ia-ej-1', titulo: 'Vocales', codigo: 'fn main() {}', origen: 'ia', enunciado: 'Completa `contar` sin crear un `String`. <b>no</b>' });
+    const enunciado = panel.querySelector('.practica-enunciado');
+    expect([...enunciado.querySelectorAll('code')].map((c) => c.textContent)).toEqual(['contar', 'String']);
+    expect(enunciado.querySelector('b')).toBeNull();
+    expect(enunciado.textContent).toBe('Completa contar sin crear un String. <b>no</b>');
+  });
+
   it('si la ejecución falla, sigue ofreciendo una pista', async () => {
     const pedir = vi.fn();
     document.body.innerHTML = '<aside id="practica"></aside>';

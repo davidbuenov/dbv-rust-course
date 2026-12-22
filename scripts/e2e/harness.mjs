@@ -62,7 +62,7 @@ export function appConContenido(root) {
 
 export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', customInvoke = '(() => undefined)', width = 1400, height = 900, port = Number(process.env.E2E_PORT) || 9333 }) {
   // Se sirve src/ por HTTP, como lo sirve la app real (tauri://localhost): desde file:// Chromium bloquea import() de módulos.
-  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
   const server = http.createServer(async (req, res) => {
     try {
       const file = path.join(appDir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -197,9 +197,9 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
         await sleep(100);
       }
     },
-    /** Cambia el tamaño de la página sin el mínimo que impone la ventana. */
-    async viewport(width, height) {
-      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    /** Cambia el tamaño de la página sin el mínimo que impone la ventana; `escala` > 1 da capturas más grandes. */
+    async viewport(width, height, escala = 1) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: escala, mobile: false });
     },
     async screenshot(file) {
       const r = await send('Page.captureScreenshot', { format: 'png' });

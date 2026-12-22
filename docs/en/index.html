@@ -1,0 +1,452 @@
+<!--
+  Curso de Rust — Project landing page (GitHub Pages), English
+  Copyright (c) 2026 David Bueno Vallejo
+  Licensed under the MIT License. See LICENSE for details.
+  Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+  Screenshots come from scripts/capturas/capturas.mjs (npm run capturas).
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Course — Learn Rust with a tutor that gets you</title>
+  <meta name="description" content="An interactive Rust course as a desktop app: 28 chapters, 199 challenges and exercises checked by the compiler, Professor Rust and Baby Rust, comparisons with the language you already know and an optional AI tutor that gives hints instead of answers. Free and open source." />
+
+  <meta property="og:title" content="Rust Course — Learn Rust with a tutor that gets you" />
+  <meta property="og:description" content="28 chapters, 199 challenges and exercises, compiler errors explained, &quot;I come from…&quot; Python, JavaScript, C#, Java or C++, and an optional AI tutor. Free, local and open source." />
+  <meta property="og:image" content="https://davidbuenov.github.io/dbv-rust-course/screenshots/01-portada_en.png" />
+  <meta property="og:image:width" content="1920" />
+  <meta property="og:image:height" content="1080" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://davidbuenov.github.io/dbv-rust-course/screenshots/01-portada_en.png" />
+
+  <link rel="icon" type="image/png" href="../assets/icono.png" />
+  <link rel="stylesheet" href="../styles.css?v=20261222" />
+  <link rel="alternate" hreflang="es" href="https://davidbuenov.github.io/dbv-rust-course/" />
+  <link rel="alternate" hreflang="en" href="https://davidbuenov.github.io/dbv-rust-course/en/" />
+</head>
+<body>
+
+  <!-- ─── Nav ─────────────────────────────────────────────────────────────── -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <img src="../assets/icono.png" alt="" class="nav-logo" width="28" height="28" /> Rust Course
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#tutor">The tutor</a>
+        <a href="#ai">AI</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/davidbuenov/dbv-rust-course" class="nav-github" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+        <a href="../" class="nav-lang" hreflang="es" lang="es">ES</a>
+      </nav>
+      <a href="#download" class="btn btn-primary btn-nav">Download</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ─── Hero ─────────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-eyebrow"><span class="badge-version">v0.1.0</span> Free · Open source · Windows, macOS and Linux · English/Español</p>
+        <h1>Learn Rust with a tutor that gets you</h1>
+        <p class="hero-sub">
+          A complete Rust course as a desktop app. You read the theory, solve challenges and
+          exercises against the real compiler output, and Professor Rust and his son Baby Rust
+          keep you company in every topic. If you come from another language, the course puts it
+          right next to Rust.
+        </p>
+        <div class="hero-ctas">
+          <a href="https://github.com/davidbuenov/dbv-rust-course/releases/latest" class="btn btn-primary btn-lg" target="_blank" rel="noopener">
+            ⬇️ Download (Windows, macOS, Linux)
+          </a>
+          <a href="#tutor" class="btn btn-ghost btn-lg">
+            What makes it different
+          </a>
+          <a href="https://github.com/davidbuenov/dbv-rust-course" class="btn btn-ghost btn-lg" target="_blank" rel="noopener">
+            View code on GitHub
+          </a>
+        </div>
+        <p class="hero-note">No accounts, no ads, no telemetry · Your progress stays on your computer · Runs with your installed Rust or, if you don't have it, with the official Playground · AI is optional · The English course is an AI translation and says so</p>
+      </div>
+
+      <div class="hero-shot">
+        <div class="window-frame">
+          <div class="window-titlebar">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <span class="window-title">Rust Course</span>
+          </div>
+          <img
+            src="../screenshots/01-portada_en.png"
+            alt="Rust Course home: progress, today's review and &quot;Which language do you come from?&quot;, with Professor Rust and Baby Rust"
+            class="hero-screenshot"
+            width="1920"
+            height="1080"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Stats ────────────────────────────────────────────────────────── -->
+    <section class="stats">
+      <div class="stats-inner">
+        <div class="stat"><span class="stat-num">28</span><span class="stat-label">Chapters, 0 to 27</span></div>
+        <div class="stat"><span class="stat-num">199</span><span class="stat-label">Challenges and exercises checked with rustc</span></div>
+        <div class="stat"><span class="stat-num">5</span><span class="stat-label">Languages in "I come from…"</span></div>
+        <div class="stat"><span class="stat-num">0</span><span class="stat-label">Telemetry</span></div>
+        <div class="stat"><span class="stat-num">MIT</span><span class="stat-label">Open-source licence</span></div>
+      </div>
+    </section>
+
+    <!-- ─── Why ──────────────────────────────────────────────────────────── -->
+    <section class="why">
+      <div class="why-inner">
+        <h2>Rust has a reputation for being hard. Usually the problem is learning it alone.</h2>
+        <p>
+          The Rust compiler is strict, and its messages, good as they are, can be scary at first.
+          A book won't tell you when you get something wrong, and an AI chat hands you the whole
+          answer before you've had a chance to think. <strong>Rust Course</strong> sits in between:
+          it lets you make mistakes, explains the error in the compiler's own words and gives you a
+          hint, not the answer.
+        </p>
+        <p>
+          Everything you see is real. Program output, errors and <code>clippy</code> advice come
+          from the actual compiler, and the course's 199 challenges and exercises are checked with
+          <code>rustc</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── The tutor ────────────────────────────────────────────────────── -->
+    <section class="features" id="tutor">
+      <div class="features-inner">
+        <h2>What makes this tutor unique</h2>
+        <p class="section-sub">It isn't a book with buttons. It's a course that watches what you do and responds to it.</p>
+        <div class="feature-grid">
+
+          <article class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>Professor Rust and Baby Rust</h3>
+            <p>Two 3D characters that react to what you do: the professor cheers you on when you get it right and gives you a hint when you don't. His son, Baby Rust, is cheekier: he laughs at your mistakes and asks what you didn't dare to. Show them animated, still, or hide them.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3>A chat in every topic</h3>
+            <p>Each chapter includes a dialogue between the two characters about the topic's hardest idea, with the questions a beginner would ask and no needless jargon.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔀</div>
+            <h3>"I come from…"</h3>
+            <p>Tell it which language you know (Python, JavaScript/TypeScript, C#, Java or C++) and you'll see it side by side with Rust, with the real output of both programs and the classic trap for people coming from there.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Challenges with instant feedback</h3>
+            <p>Four kinds of challenge (predict, spot the line, fix and explain) plus exercises with tests. Each one tells you right away whether you got it, with step-by-step hints before showing the answer.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔁</div>
+            <h3>Spaced review</h3>
+            <p>Challenges you miss come back after 1, 3, 7 and 14 days, marked "Time to review", until you master them. The home screen tells you how many are due today.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🩺</div>
+            <h3>Clickable errors</h3>
+            <p>Every compiler error code (<code>E0382</code>, <code>E0502</code>…) is a link: it opens the official <code>rustc --explain</code> text and takes you to the chapter of the course that covers that error.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Step-by-step memory diagrams</h3>
+            <p>The stack, the heap, moves and borrows drawn line by line. Step through with "Next step" and watch what happens to each value.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📎</div>
+            <h3>clippy, and your code next to the solution</h3>
+            <p>When you solve an exercise, the course runs <code>clippy</code> on your code and shows its advice, and you can view your version next to the reference solution.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">▶️</div>
+            <h3>It really runs</h3>
+            <p>With Rust installed, everything compiles on your computer. Without it, programs go to the official Rust Playground, only when you press "Run" and after asking you the first time.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h3>Your progress is yours</h3>
+            <p>No accounts, no server: progress is saved on your computer and you can export it to a file to take it to another one.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>Ten themes, two languages</h3>
+            <p>Light, dark, sepia, high contrast and more, with the theory and diagrams adapted to each. Course and interface in English and Spanish.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">♿</div>
+            <h3>Built for everyone</h3>
+            <p>Keyboard navigation, a text alternative for every figure and a reduce-motion option. Measured with axe against WCAG 2.2 AA; screen-reader testing is still pending.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── AI ────────────────────────────────────────────────────────────── -->
+    <section class="features" id="ai">
+      <div class="features-inner">
+        <h2>An AI tutor that won't do your homework</h2>
+        <p class="section-sub">It's optional: without any AI connected, the course works just the same. With a local AI, nothing leaves your computer.</p>
+        <div class="feature-grid">
+
+          <article class="feature-card">
+            <div class="feature-icon">💡</div>
+            <h3>Hints, not answers</h3>
+            <p>The tutor sees your code and the exact compiler output, quotes your error and gives you the next hint. The full solution only comes if you explicitly ask for it, and the tutor never sees the exercise's reference solution.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>It explains code that already works</h3>
+            <p>If your code already compiles and passes the tests, the tutor button changes: instead of another hint, it explains what your program does and why it works.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🧪</div>
+            <h3>New exercises, checked</h3>
+            <p>An AI agent can propose extra exercises tailored to you. Before showing them, the course checks with <code>rustc</code> that the statement, solution and tests compile, without running anything.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔌</div>
+            <h3>Its own MCP server</h3>
+            <p>Claude Code, Codex, Gemini CLI and other agents can open chapters, show you a program in the editor, check it with <code>rustc</code> and <code>clippy</code> or make the characters talk. They never run anything: only you press "Run".</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3>The AI you choose</h3>
+            <p>Local (Ollama, LM Studio, llama.cpp), in the cloud with your API key (Anthropic, OpenAI, Gemini, OpenRouter) or with your subscription through its agent (Claude Code, Codex, Gemini CLI, Copilot, Antigravity).</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Private by design</h3>
+            <p>Keys go to the system credential store, never to a file. With a cloud AI, the course asks you before the first send.</p>
+          </article>
+
+        </div>
+        <p class="section-sub">
+          <a href="https://github.com/davidbuenov/dbv-rust-course/blob/master/docs/IA.en.md" class="btn btn-ghost btn-lg" target="_blank" rel="noopener">📖 Guide: what to install for each AI</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── Gallery ──────────────────────────────────────────────────────── -->
+    <section class="showcase" id="gallery">
+      <div class="showcase-inner">
+        <h2>Real screenshots of the app</h2>
+        <p class="section-sub">Click an image to enlarge it. Compiler and <code>clippy</code> output is real; the tutor's replies are examples, since they depend on the AI you connect. The exercise code keeps its original Spanish names.</p>
+        <div class="showcase-grid">
+
+          <article class="showcase-card">
+            <img src="../screenshots/02-dialogo_en.png" alt="Each topic includes a chat between Professor Rust and Baby Rust" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>A chat in every topic</h3>
+              <p>Professor Rust and Baby Rust discuss the chapter's key idea before getting into it.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/03-vengo-de_en.png" alt="&quot;I come from…&quot;: your language next to Rust, with the real output and the classic trap" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>"I come from…" JavaScript</h3>
+              <p>The same program in your language and in Rust, the output of each, and what usually trips people up.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/04-reto-baby_en.png" alt="Challenges with instant feedback… and Baby Rust laughing when you miss" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>Challenges with instant feedback</h3>
+              <p>A challenge due for review, the professor giving a hint and Baby Rust laughing at the miss.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/05-error-explicado_en.png" alt="Compiler errors are clickable: the official explanation and where the course covers it" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>Errors explained</h3>
+              <p>Clicking <code>E0382</code> opens the official <code>rustc --explain</code> text and a link to the ownership chapter.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/06-tutor-pista_en.png" alt="The AI tutor gives a hint, not the solution, and quotes the exact error" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>The tutor gives a hint</h3>
+              <p>It sees your code and the exact error, and points you in the right direction without writing the solution.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/07-tutor-explica_en.png" alt="If your code already works, the tutor explains it instead of giving you another hint" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>…or explains it once it works</h3>
+              <p>With the program already solved, the button asks for an explanation of what each part does.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/08-clippy-comparar_en.png" alt="When you solve an exercise: clippy tips and your code next to the solution" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>clippy and compare with the solution</h3>
+              <p>Exercise passed: real <code>clippy</code> advice and your version next to the reference one.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/09-ejercicio-ia_en.png" alt="Your AI agent proposes new exercises over MCP; the app checks that they compile" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>Exercises proposed by the AI</h3>
+              <p>An agent proposes "Count the vowels" over MCP; the course checks it before showing it to you.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/10-diagrama-memoria_en.png" alt="Step-by-step memory diagrams, in ten colour themes" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>Memory diagrams</h3>
+              <p>Stack and heap step by step, shown here in the light theme.</p>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <img src="../screenshots/01-portada_en.png" alt="Home: progress, today's review and &quot;Which language do you come from?&quot;" class="zoomable" loading="lazy" width="1920" height="1080" />
+            <div class="showcase-body">
+              <h3>Your progress at a glance</h3>
+              <p>Topics seen, challenges solved, today's reviews and the language you come from.</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Getting started ──────────────────────────────────────────────── -->
+    <section class="steps">
+      <div class="steps-inner">
+        <h2>Get started in three steps</h2>
+        <div class="step-grid">
+          <div class="step">
+            <span class="step-num">1</span>
+            <h3>Download and install</h3>
+            <p>Packages for Windows, macOS and Linux on GitHub Releases. You don't need Rust installed to get started.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <h3>Say where you come from</h3>
+            <p>Pick your language on the home screen, or none if Rust is your first. The comparisons follow your choice.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <h3>Learn by doing</h3>
+            <p>Read, solve, get it wrong and try again. The course remembers where you left off and what's due for review.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Final CTA ────────────────────────────────────────────────────── -->
+    <section class="cta" id="download">
+      <div class="cta-inner">
+        <h2>Give it a try: it's free</h2>
+        <p>Free, open source and account-free. For Windows, macOS and Linux. Coming soon to the Microsoft Store.</p>
+        <div class="hero-ctas">
+          <a href="https://github.com/davidbuenov/dbv-rust-course/releases/latest" class="btn btn-primary btn-lg" target="_blank" rel="noopener">
+            ⬇️ Download (Windows, macOS, Linux)
+          </a>
+          <a href="https://github.com/davidbuenov/dbv-rust-course/releases" class="btn btn-ghost btn-lg" target="_blank" rel="noopener">
+            All releases
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Support ─────────────────────────────────────────────────────── -->
+    <section class="cta" id="support" style="padding-top: 24px; padding-bottom: 56px; border-top: 1px solid rgba(148, 163, 184, 0.16);">
+      <div class="cta-inner" style="max-width: 660px; margin: 0 auto;">
+        <h2 style="font-size: 1.45rem;">☕ Is it helping you learn Rust?</h2>
+        <p>This course is and will remain <strong>100% free and open source</strong>. If you find it useful, a <strong>⭐ star on GitHub</strong> or a recommendation to someone who wants to learn Rust helps a lot.</p>
+        <p style="margin-top: 10px; opacity: 0.9;">And if Baby Rust doesn't laugh at your mistakes so much any more and you'd like to thank the developer… here's the button 😄:</p>
+        <div class="hero-ctas" style="margin-top: 18px; justify-content: center;">
+          <a href="https://github.com/davidbuenov/dbv-rust-course" class="btn btn-ghost" target="_blank" rel="noopener">
+            ⭐ Star on GitHub
+          </a>
+          <a href="https://www.paypal.com/donate?hosted_button_id=J5DXQN5VCBTVE" class="btn btn-ghost" target="_blank" rel="noopener">
+            ☕ Donate with PayPal
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── Footer ───────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/icono.png" alt="" class="nav-logo" width="28" height="28" /> Rust Course
+        <p>An interactive Rust course as a desktop app. Rust + Tauri v2.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Project</h4>
+          <a href="https://github.com/davidbuenov/dbv-rust-course" target="_blank" rel="noopener">Source code</a>
+          <a href="https://github.com/davidbuenov/dbv-rust-course/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/davidbuenov/dbv-rust-course/issues" target="_blank" rel="noopener">Report an issue</a>
+          <a href="https://github.com/davidbuenov/dbv-rust-course/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <h4>Author</h4>
+          <a href="https://davidbuenov.com" target="_blank" rel="noopener">davidbuenov.com</a>
+          <a href="https://github.com/davidbuenov" target="_blank" rel="noopener">github.com/davidbuenov</a>
+          <a href="https://www.paypal.com/donate?hosted_button_id=J5DXQN5VCBTVE" target="_blank" rel="noopener">☕ Donate with PayPal</a>
+          <a href="../privacy.html">Privacy</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>MIT License · © 2026 David Bueno Vallejo · Rust and the Rust logo are trademarks of the Rust Foundation; this course is not affiliated with it.</p>
+    </div>
+  </footer>
+
+  <!-- ─── Lightbox ─────────────────────────────────────────────────────── -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+    <div class="lightbox-container">
+      <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+      <img id="lightbox-img" class="lightbox-img" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="../lightbox.js"></script>
+
+</body>
+</html>

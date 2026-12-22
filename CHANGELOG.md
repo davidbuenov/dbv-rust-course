@@ -19,6 +19,8 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 - **Exportar e importar el progreso (REQ-35):** en Herramientas, «Exportar mi progreso…» guarda en un `.json` lo resuelto, lo visitado, el código de los ejercicios, el repaso y la preferencia de los personajes. «Importar un progreso…» lo recupera y pregunta si combina con lo que hay (gana lo de este equipo) o lo sustituye. Un fichero ajeno, dañado o de una versión más nueva se rechaza sin tocar nada. El diálogo de ficheros lo abre Rust (`progreso_fichero.rs`, tope de 1 MB): la ventana no recibe permisos de ficheros.
 - **Repaso de lo fallado (REQ-36):** un reto fallado vuelve a la sección «Para repasar» de la portada al día siguiente, y después a los 3, 7 y 14 días, cada vez que se acierta en el repaso; un fallo lo reinicia. El botón lleva al capítulo con el foco en el reto, y la lista se puede vaciar. El progreso pasa a la versión 2; el de la versión 1 se lee sin perder nada.
 - **Baby Rust es el logo (REQ-41):** iconos de la app y de la Microsoft Store, logo de la cabecera y mascota en la portada.
+- **Web del proyecto (GitHub Pages):** `docs/index.html` y `docs/en/index.html`, con la misma familia visual que las demás apps DBV y acento naranja (contraste de 6,0:1 a 9,9:1). Cuenta lo que hace único al tutor y enseña diez capturas reales con su pie. Incluye la política de privacidad en los dos idiomas (`docs/privacidad.html`, `docs/privacy.html`), basada en `docs/PUBLICACION.md` §4. El visor de capturas se abre también con el teclado y devuelve el foco al cerrarse.
+- **Capturas para la web y la Microsoft Store:** `npm run capturas` genera las diez en `docs/screenshots/` a 1920×1080, en español e inglés, sobre la app real con el puente de Tauri simulado. Las salidas del compilador, de `rustc --explain` y de `clippy` se calculan con el Rust instalado; solo las respuestas del tutor son de ejemplo.
 
 ### Cambiado
 
@@ -31,6 +33,9 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 
 ### Corregido
 
+- Con el editor o la IA abiertos, el Profesor Rust y Baby Rust tapaban el texto del capítulo, porque solo se apartaban con la *ventana* estrecha. Ahora miran el ancho del panel de contenido: por debajo de 760 px se ocultan y, por encima, el capítulo se estrecha lo justo para no quedar nunca debajo de ellos (WCAG 1.4.10). Vuelven al cerrar los paneles.
+- La mascota de la portada tapaba el título «Aprende Rust» cuando el panel de contenido era estrecho. Ahora se oculta por debajo de 760 px de ancho del panel (consulta de contenedor).
+- El enunciado de un ejercicio propuesto por la IA enseñaba las comillas invertidas tal cual (`` `código` ``). Ahora ese texto sale como código, construido nodo a nodo y nunca como HTML.
 - El tick de Preferencias › Personajes no se movía al cambiar de modo hasta volver a abrir el menú. Ahora sigue al modo siempre, también cuando se ocultan con la × o los cambia la IA.
 - Aviso nuevo de clippy (`needless_borrows_for_generic_args`) en `ai/check.rs`.
 - **Ejercicios con crates en Windows:** `cargo build` fallaba con «linker `link.exe` not found» porque el ejecutor le quitaba las variables con las que rustc encuentra Visual Studio (`ProgramData`, `ProgramFiles(x86)`…). Ahora se le pasan; el programa del alumno sigue sin recibir ninguna.

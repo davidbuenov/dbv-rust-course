@@ -4,6 +4,8 @@
 
 > Curso interactivo de Rust en español, como aplicación de escritorio.
 
+**Web del proyecto:** [davidbuenov.github.io/dbv-rust-course](https://davidbuenov.github.io/dbv-rust-course/), con capturas de todo lo que hace el tutor.
+
 ## Estado
 
 **Versión 0.0.1: primera versión de pruebas.** Sirve para comprobar la distribución (GitHub Actions, Homebrew) antes de la 0.1.0, que se preparará desde Windows.
@@ -43,6 +45,7 @@ npm run tauri dev
 | `npm test` | Tests de Rust |
 | `npm run test:ai` | Tests de la interfaz (Vitest) |
 | `npm run test:e2e` | Recorrido de la interfaz en Edge o Chromium (necesita Typst 0.15 para construir el capítulo de prueba) |
+| `npm run capturas` | Regenera las capturas de la web y de la Microsoft Store en `docs/screenshots/` (1920×1080, español e inglés; `-- --solo 05` para una, `-- --idioma en` para un idioma). Necesita `npm run curso` antes, Edge o Chromium y Rust con clippy |
 | `npm run tauri build` | Genera los instaladores en `src-tauri/target/release/bundle/` |
 | `typst compile curso_inicial/curso-rust.typ curso-rust.pdf` | Genera el PDF del prototipo |
 
@@ -54,6 +57,7 @@ npm run tauri dev
 | `src-tauri/` | Backend en Rust y configuración de Tauri v2 |
 | `curso_inicial/` | Prototipo del curso en Typst |
 | `docs/IA.md` | Cómo conectar una IA (opcional) |
+| `docs/index.html` | Web del proyecto (GitHub Pages), en español; `docs/en/` en inglés, con su política de privacidad y las capturas |
 | `docs/ACCESIBILIDAD.md` | Qué se ha comprobado de accesibilidad y qué no |
 | `docs/PUBLICACION.md` | Lista de comprobación para publicar en GitHub y en la Microsoft Store |
 | `dbv-specs-ops/` | Especificaciones, arquitectura, tareas y memoria del proyecto |

@@ -361,6 +361,7 @@
   }
 
   const ANCHO_PERSONAJES = 426; // la escena (210 px) más el bocadillo de Baby Rust (left 196 + 230)
+  const PANEL_MINIMO_PERSONAJES = 760; // por debajo, el capítulo no cabe a su lado: se ocultan, como con la ventana estrecha
   /** Profesor Rust y Baby Rust. Celebran el capítulo terminado y el ecuador del curso. @spec REQ-39 */
   function setUpPersonajes() {
     personajes = window.DBVPersonajes.create({ contenedor: document.querySelector("#personajes"), t, idioma: getLanguage, cargarMotor: loadPersonajes3D });
@@ -374,6 +375,9 @@
       const deseada = r && r.width > 0 ? r.left + 12 : 12;
       const maxima = window.innerWidth - ANCHO_PERSONAJES - 12; // con los dos bocadillos, nunca se salen por la derecha
       caja.style.left = `${Math.round(Math.max(12, Math.min(deseada, maxima)))}px`;
+      // Con el editor y la IA abiertos el panel de contenido se estrecha: si no hay sitio para el capítulo y para
+      // ellos, se apartan en vez de tapar el texto (WCAG 1.4.10).
+      caja.classList.toggle("personajes--sin-sitio", Boolean(r && r.width > 0 && r.width < PANEL_MINIMO_PERSONAJES));
     };
     colocar();
     if (contenido && typeof ResizeObserver === "function") new ResizeObserver(colocar).observe(contenido);

@@ -303,12 +303,12 @@ body.arrastrando iframe, body.arrastrando .cm-editor { pointer-events: none; }
 /* El hueco que sobra va primero a la izquierda, hasta dejar sitio al Profesor Rust y a Baby Rust (abajo a la izquierda),
    luego a la derecha; con sitio de sobra para los dos lados, centrada. (REQ-39) */
 .capitulo {
-  --ancho-capitulo: calc(min(100%, 820px) * var(--z));
+  --ancho-capitulo: calc(min(100% - var(--reserva-personajes), 820px) * var(--z)); /* nunca debajo de los personajes */
   --reserva-personajes: 206px; /* escena de 210 px a 12 px del borde, más un respiro, menos el relleno de .contenido */
   display: flex; flex-direction: column; gap: 18px; width: var(--ancho-capitulo);
   margin: 0 auto 0 max(0px, (100% - var(--ancho-capitulo)) / 2, min(100% - var(--ancho-capitulo), var(--reserva-personajes)));
 }
-body:has(#personajes[data-modo='ocultos']) .capitulo { --reserva-personajes: 0px; }
+body:has(#personajes:is([data-modo='ocultos'], [hidden], .personajes--sin-sitio)) .capitulo { --reserva-personajes: 0px; }
 .capitulo > :is(.bloque-reto, .bloque-ejercicio, .bloque-diagrama, .bloque-comparacion, .bloque-codigos, .visor-progreso, .visor-mensaje, .portada) { zoom: var(--z); }
 .bloque-svg { overflow-x: auto; }
 .bloque-svg svg { display: block; width: 100%; height: auto; }
@@ -521,7 +521,7 @@ body:has(#personajes[data-modo='ocultos']) .capitulo { --reserva-personajes: 0px
   align-items: flex-start;
   pointer-events: none;
 }
-.personajes[hidden] { display: none; }
+.personajes[hidden], .personajes--sin-sitio { display: none; }
 .personajes-escena { position: relative; width: 210px; height: 190px; }
 .personajes-lienzo, .personajes-fijas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .personajes-lienzo[hidden], .personajes-fijas[hidden] { display: none; }
@@ -588,6 +588,9 @@ body:has(#personajes[data-modo='ocultos']) .capitulo { --reserva-personajes: 0px
 .logo--baby { background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
 .portada { position: relative; }
 .portada__mascota { position: absolute; top: 4px; right: 0; width: 180px; height: auto; pointer-events: none; }
+/* Con el panel estrecho (índice, editor e IA abiertos) taparía el título «Aprende Rust»: se oculta. */
+.portada { container-type: inline-size; }
+@container (max-width: 760px) { .portada__mascota { display: none; } }
 /* Con la ventana estrecha (o ampliada al 400 %) taparían el texto: se ocultan. Los resultados siguen con icono y texto (REQ-13). */
 @media (max-width: 760px) { .portada__mascota, .personajes { display: none; } .capitulo { --reserva-personajes: 0px; } }
 
@@ -629,6 +632,7 @@ body:has(#personajes[data-modo='ocultos']) .capitulo { --reserva-personajes: 0px
 /* Ejercicio propuesto por la IA (REQ-37) */
 .practica-enunciado { margin: 4px 0 8px; padding: 8px 10px; white-space: pre-wrap; background: var(--accent-subtle, var(--bg-secondary)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 6px; }
 .practica-enunciado.hidden { display: none; }
+.practica-enunciado code { padding: 0 4px; font-family: var(--font-mono, monospace); font-size: 0.92em; background: var(--bg-tertiary, var(--bg-secondary)); border-radius: 4px; }
 
 /* Comparaciones con otros lenguajes (src/comparaciones/comparacion.js, REQ-38) */
 .bloque-comparacion { margin: 0; padding: 16px 20px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 3px var(--shadow); }

@@ -56,6 +56,17 @@ try {
   const crece = reparto.every((r, i) => i === 0 || (r.izq >= reparto[i - 1].izq && r.der >= reparto[i - 1].der));
   const primeroIzq = reparto.every((r) => r.der <= reparto[0].der + 2 || r.libre >= 0);
   ok('al ensanchar, el texto deja sitio a los personajes antes de crecer por la derecha', crece && primeroIzq, JSON.stringify(reparto));
+  ok('a ningún ancho el texto queda debajo de los personajes', reparto.every((r) => r.libre >= 0), JSON.stringify(reparto));
+  // Con el índice y el editor abiertos el panel de contenido baja de 760 px: se apartan y el texto recupera ese hueco.
+  await h.viewport(1400, 900);
+  await h.eval(`for (const p of ['practica']) document.querySelector('.mode-switcher__button[data-panel=' + p + ']').click()`);
+  await h.sleep(400);
+  const estrecho = await h.eval(`const caja = document.getElementById('personajes'); const c = document.querySelector('.capitulo').getBoundingClientRect(); const p = document.querySelector('.panel[data-panel=contenido] .panel-cuerpo').getBoundingClientRect(); return { panel: Math.round(p.width), sinSitio: caja.classList.contains('personajes--sin-sitio'), display: getComputedStyle(caja).display, izq: Math.round(c.left - p.left) }`);
+  ok('con el panel de contenido estrecho se apartan y el capítulo ocupa su hueco', estrecho.panel < 760 && estrecho.sinSitio && estrecho.display === 'none' && estrecho.izq < 60, JSON.stringify(estrecho));
+  await h.eval(`for (const p of ['practica']) document.querySelector('.mode-switcher__button[data-panel=' + p + ']').click()`);
+  await h.sleep(400);
+  const vuelven = await h.eval(`const caja = document.getElementById('personajes'); return { sinSitio: caja.classList.contains('personajes--sin-sitio'), display: getComputedStyle(caja).display }`);
+  ok('al cerrar los paneles vuelven', !vuelven.sinSitio && vuelven.display !== 'none', JSON.stringify(vuelven));
   await h.viewport(1280, 800);
 
   await h.abrirCapitulo();

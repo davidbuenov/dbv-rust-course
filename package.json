@@ -18,7 +18,8 @@
     "vendor:editor": "node scripts/editor/empaquetar.mjs",
     "vendor:personajes": "node scripts/personajes/empaquetar.mjs",
     "personajes": "node scripts/personajes/preparar.mjs",
-    "personajes:fotos": "node scripts/personajes/fotos.mjs"
+    "personajes:fotos": "node scripts/personajes/fotos.mjs",
+    "capturas": "node scripts/capturas/capturas.mjs"
   },
   "devDependencies": {
     "@codemirror/lang-rust": "^6.0.2",

@@ -2,7 +2,7 @@
 
 > **Fase:** `/spec` (Especificación)
 > **Estado:** Validado
-> **Última Revisión:** 2026-12-20
+> **Última Revisión:** 2026-12-22 (§10, versión 0.1.0, validada)
 
 ---
 
@@ -168,6 +168,65 @@ Conjunto de unos 10 casos (código erróneo de cada capítulo y su error):
 - **Seguridad de la ejecución (REQ-22, REQ-24):** conectar una entrada y descargar herramientas amplía la superficie de ataque; hay que repetir la revisión de RNF-05 y el análisis de cadena de suministro.
 - **Traducción:** las cifras y las afirmaciones de las fuentes deben ser idénticas en ambos idiomas; hay que automatizar esa comprobación.
 - **Dependencia de terceros:** el Playground sigue siendo un servicio ajeno sin garantía conocida de condiciones de uso para terceros (prueba P4); sin Rust local es el único ejecutor.
+
+## 🦀 10. Versión 0.1.0 (borrador de `/spec`, 2026-12-22)
+
+> **Estado:** VALIDADO por el autor el 2026-12-22 (decisiones en §10.4). Recoge lo que pidió tras probar la app en Windows: siete mejoras de práctica y los personajes **Rust** (el Profesor Rust) y **Baby Rust**.
+
+### 10.1. Requisitos de práctica
+
+- [ ] **REQ-32 · Errores del compilador que se pueden pulsar:** en la consola, cada código de error de `rustc` (`E0382`…) es un enlace. Al pulsarlo se abre un panel con la explicación oficial (`rustc --explain`, sin red; con el Playground o sin Rust, un texto que dice cómo verla) y, si el curso trata ese error, el capítulo y los retos donde se explica (índice generado al construir el curso a partir de los códigos que citan la teoría y los retos). *Aceptación:* un error E0382 en un ejercicio del capítulo 4 lleva a su explicación y al apartado de *ownership*; sin Rust local, el enlace no falla.
+- [ ] **REQ-33 · Clippy al aprobar un ejercicio:** cuando pasan los tests, la app ofrece «¿Lo vemos más idiomático?» y muestra las sugerencias de `clippy` (misma comprobación aislada que la herramienta `revisar_con_clippy` de REQ-29: `--emit=metadata`, carpeta temporal vacía, sin ejecutar nada). Es opcional y no cambia el estado de «resuelto». *Aceptación:* un ejercicio resuelto con un `for i in 0..v.len()` muestra la sugerencia de clippy; sin clippy instalado, la app lo dice y explica cómo instalarlo (`rustup component add clippy`).
+- [ ] **REQ-34 · Comparar con la solución:** con un ejercicio resuelto (o tras pedir la solución), vista en paralelo del código del alumno y la solución del curso, con las diferencias marcadas; se reutiliza el diff del panel de IA. *Aceptación:* las diferencias se distinguen sin depender del color (marca y texto), y se puede volver al editor sin perder el código.
+- [ ] **REQ-35 · Exportar e importar el progreso:** el progreso de REQ-14 (y las preferencias de REQ-38 y REQ-39) se guarda en un fichero `.json` elegido por el alumno y se recupera desde él. La importación valida el formato y la versión, y pregunta si sustituye o combina con el progreso actual. *Aceptación:* exportar en un equipo e importar en otro deja el mismo estado; un fichero ajeno o dañado se rechaza con un mensaje claro, sin tocar nada.
+- [ ] **REQ-36 · Repaso de lo fallado:** los retos que el alumno falla vuelven a la sección «Repasar» de la portada pasados unos días (intervalos crecientes, [ASUNCIÓN: 1, 3, 7 y 14 días]; un acierto en el repaso alarga el intervalo y un fallo lo reinicia). No es una nota (REQ-14 y REQ-27 siguen igual) y se puede vaciar. *Aceptación:* un reto fallado hoy aparece en «Repasar» dentro de un día (comprobado con un reloj simulado en los tests) y desaparece tras acertarlo las veces previstas.
+- [ ] **REQ-37 · Ejercicios extra de la IA, comprobados:** nueva herramienta MCP `proponer_ejercicio(titulo, enunciado, inicial, solucion, tests)`. La app lo comprueba **sin ejecutar nada** (decisión del autor, §10.4): la solución y el código inicial deben compilar con sus tests (`rustc --test --emit=metadata`, mismo aislamiento que REQ-29), y los tests se ejecutan solo cuando el alumno pulsa «Ejecutar» sobre la solución o su código. Si no compila, devuelve al agente el motivo y la salida del compilador. El ejercicio se marca «propuesto por la IA», no cuenta en el progreso del curso y se guarda en una lista propia que se puede borrar. Mismas defensas que REQ-29 (texto con tope de tamaño, sin rutas, confirmación si sustituye código del alumno). Si al ejecutarlo la solución no pasa sus tests, la app lo dice y lo marca como defectuoso. *Aceptación:* pidiendo «dame otro ejercicio como este», el agente propone uno que la app comprueba y abre; uno que no compila no llega al alumno; ninguna herramienta ejecuta código.
+
+### 10.2. «Vengo de…» (comparaciones con otros lenguajes)
+
+- [ ] **REQ-38 · Comparaciones con pestañas:** nuevo bloque de Typst, `#comparacion(...)`, que corta la teoría igual que los retos y se muestra como componente: a la izquierda el código de Rust, fijo; a la derecha una pestaña por lenguaje (**Python, JavaScript/TypeScript, C#, Java y C++**), y debajo, una frase con la trampa («en Python, `w` y `v` son la misma lista; en Rust, `v` ya no vale»). La pestaña marcada al abrir es el lenguaje de origen del alumno, que se elige en la bienvenida y se cambia en Preferencias. Un bloque puede no traer todos los lenguajes; si falta el del alumno, se marca el primero que haya.
+  - *Fuentes:* la documentación oficial de cada lenguaje (docs.python.org, MDN y ECMAScript, Microsoft Learn, la documentación de Java de Oracle y la especificación del lenguaje Java, cppreference) y las del curso para Rust; textos y ejemplos escritos desde cero, citadas en `referencias.typ`.
+  - *Comprobación:* cada ejemplo lleva su salida esperada; `npm run verificar` lo ejecuta con `python`, `node`, `dotnet`, `java` o `g++` si están instalados (si no, lo dice y lo omite) y el CI los instala para comprobarlos todos.
+  - *Accesibilidad:* pestañas con el patrón de ARIA (flechas del teclado, `aria-selected`), y la trampa en texto, no solo en el código.
+  - *Alcance:* todos los capítulos, en español y en inglés (traducción por IA, marcada como REQ-21).
+  - *Aceptación:* todos los capítulos traen al menos una comparación por apartado donde Rust choca con otros lenguajes (ownership, préstamos, mutabilidad, errores, nulos…); con «Vengo de C#» elegido, todas abren en C#; los ejemplos pasan la comprobación.
+
+### 10.3. Personajes: Rust y Baby Rust
+
+- [ ] **REQ-39 · Los personajes en la app (3D en directo):** **Rust**, el profe, llamado **«Profesor Rust»** cuando pueda confundirse con el lenguaje (droide de chatarrería sarcástico y gruñón por fuera, bueno por dentro; personalidad adaptada de Holo-Companion sin lo del marco ni el concurso), y **Baby Rust**, el novato curioso e impaciente que pregunta lo que pensaría el alumno, aparecen en una esquina de la app, dibujados con three.js, y reaccionan a lo que pasa:
+  - Bienvenida y despedida: saludan. Tests superados: saltan o aplauden. Error del compilador: se dan un golpe en la cabeza o se asustan, con humor y sin culpar al alumno. Capítulo terminado: bailan. Sobre un error pulsable (REQ-32): Rust se ríe. En reposo: animación de espera, con algún gesto de vez en cuando.
+  - *Material:* Baby Rust con esqueleto v3.0 de Tripo y 35 animaciones; Rust con su esqueleto y sus 11 animaciones. Comparten nombres de huesos, así que se pueden intercambiar clips. Los GLB originales no entran en git: un script los prepara (texturas a 1024 px, clips en un solo fichero, corrección de la deriva del hueso Hip) y en el repositorio queda solo el resultado.
+  - *Rendimiento:* solo dibuja cuando hay animación, se para con la ventana oculta y no carga three.js hasta que hace falta (como el editor).
+  - *Preferencias:* empiezan animados, y el alumno elige en Preferencias si los mantiene animados, fijos (una imagen por reacción) u ocultos; también se pueden ocultar desde la propia esquina. Única excepción: si el sistema pide reducir movimiento (`prefers-reduced-motion`), empiezan fijos.
+  - *Accesibilidad:* los personajes son decoración (`aria-hidden`); lo que dicen sale en un bocadillo de texto que se anuncia con una región `aria-live` educada, y nunca es la única forma de recibir un resultado (REQ-13 sigue mostrando correcto/incorrecto con icono y texto).
+  - *Sin WebGL:* se muestran las imágenes fijas.
+  - *Aceptación:* resolver un ejercicio hace que salten; un error del compilador, que reaccionen; con «ocultos» no se carga three.js; con WebGL desactivado se ven las imágenes fijas; el consumo en reposo no pasa del [ASUNCIÓN: 2 % de CPU] en un portátil medio.
+- [ ] **REQ-40 · Diálogos en la teoría:** nuevo bloque de Typst, `#dialogo(...)`, con turnos de Rust y Baby Rust (Baby pregunta lo que pensaría el alumno, a menudo desde «Vengo de…»: «en Python yo hacía…»; Rust responde con su humor seco). En la teoría sale como viñeta en SVG con la pose fija de cada uno, también en la alternativa textual. La «nota del profe» (REQ-05) pasa a llevar la cara de Rust. Cuando no está claro de quién se habla, el padre aparece como «Profesor Rust». *Redacción:* la IA escribe borradores con la personalidad de cada uno y el autor los revisa y aprueba, como los capítulos (REQ-19); la «nota del profe» la sigue escribiendo el autor. *Alcance:* todos los capítulos, en español y en inglés (traducción por IA). *Aceptación:* cada capítulo tiene al menos un diálogo; el texto es legible sin las imágenes; ningún diálogo contradice la teoría.
+- [ ] **REQ-41 · Baby Rust como logo:** el icono de la app, los mosaicos de la Microsoft Store y la portada usan a Baby Rust, renderizado con el mismo three.js a 1024 px con fondo transparente; `npm run tauri icon` genera el resto de tamaños. Para 16 y 32 px, un recorte de la cabeza con el ojo. *Aceptación:* el icono se reconoce en la barra de tareas de Windows a 16 px y en el menú Inicio; los mosaicos cumplen los tamaños de la Store (`docs/PUBLICACION.md`).
+- [ ] **REQ-42 · El tutor habla como el Profesor Rust:** el tutor de IA (REQ-16) adopta la personalidad de Rust (humor seco, quejas de sus articulaciones oxidadas, bueno en el fondo) sin que el humor tape la pista ni cambie los niveles de ayuda. Las evals de §8 añaden un caso de tono: nunca ridiculiza al alumno. *Aceptación:* las evals del tutor siguen pasando y el caso de tono también.
+- [ ] **RNF-06 · Personajes bajo MIT:** los modelos y animaciones de Rust y Baby Rust los generó el autor con Tripo (plan Pro, que le da la propiedad de lo generado) y se publican bajo la **misma licencia MIT** que el código (decisión del autor). Se citan como hechos con Tripo en `referencias.typ`, en «Fuentes» del README y en `THIRD-PARTY-NOTICES.md`.
+
+### 10.4. Decisiones del autor (2026-12-22)
+- [x] **REQ-37:** la app no ejecuta el código de la IA para comprobarlo; solo comprueba que compila, y los tests se ejecutan cuando el alumno pulsa «Ejecutar».
+- [x] **Licencia de los personajes:** MIT, como el código (RNF-06).
+- [x] **Diálogos:** borradores de la IA revisados y aprobados por el autor.
+- [x] **Tutor:** habla con la personalidad del Profesor Rust (REQ-42).
+- [x] **Nombre:** «Profesor Rust» cuando haya duda con el lenguaje.
+- [x] **Rust con el esqueleto v3.0 de Tripo** (dedos, ojos y las mismas animaciones que Baby Rust).
+- [x] **Alcance:** comparaciones y diálogos en todos los capítulos, en español y en inglés traducido por IA.
+- [x] **Personajes:** empiezan animados; el alumno decide si los mantiene, los deja fijos o los oculta.
+
+### 10.5. Fuera de alcance de la 0.1.0
+- Voz y sincronización de labios (Holo-Companion las tiene con Piper, pero aquí añadirían cientos de MB).
+- Personajes en el tutor que hablen sin texto.
+- Comparaciones con Go, Kotlin, Swift u otros lenguajes (el bloque admite añadirlos después sin cambiar código).
+
+### 10.6. Riesgos
+- **Contenido otra vez:** comparaciones y diálogos en los 28 capítulos y dos idiomas son mucho texto que revisar; conviene hacerlos por tandas de capítulos y que el autor apruebe cada tanda.
+- **Rendimiento del 3D** en equipos modestos y en WebView2/WKWebView/WebKitGTK: medir antes de cerrar REQ-39 y tener el modo «fijos».
+- **Peso de la app:** three.js (~600 KB) y los personajes (~4 MB con texturas a 1024 px); se cargan solo si hacen falta.
+- **Comparaciones incorrectas** sobre otros lenguajes: por eso se ejecutan sus ejemplos (REQ-38).
+- **Tono:** el humor de Rust no debe ridiculizar al alumno; los diálogos pasan por el autor.
 
 ---
 **Instrucción para la IA:** No pases a la fase `/plan` hasta que el autor haya validado este documento.

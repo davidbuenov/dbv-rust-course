@@ -25,3 +25,8 @@ dist-ssr
 
 # Contenido del curso generado por scripts/curso/construir.mjs (no se versiona)
 /src/curso/
+
+# Claves locales (TRIPO_API_KEY…): nunca se versionan
+.env
+.env.*
+!.env.example

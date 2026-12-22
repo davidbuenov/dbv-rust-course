@@ -14,6 +14,7 @@
 - [ ] **Publicar el Release 0.0.1** como *Latest* cuando acabe el CI (hoy se crea como borrador).
 - [ ] **Homebrew:** generar el cask con el .dmg real (`npm run cask`) y subirlo a un repositorio `homebrew-<nombre>`.
 - [ ] **Windows:** MSIX, Microsoft Store y la 0.1.0.
+- [ ] **`/spec` de la 0.1.0** (`SPECIFICATIONS.md` §10, REQ-32 a REQ-41 y RNF-06): validado el 2026-12-22; siguiente fase `/plan`. Sin push hasta cerrar la 0.1.0.
 
 ## 📚 Ciclos cerrados
 *Índice: una línea por ciclo entregado. El detalle (tareas hechas, notas) vive en `dbv-specs-ops/tasks/` y solo se abre si el tema coincide con la petición. Lo archiva `/ship`.*
@@ -42,7 +43,8 @@
 
 ## 🔄 Context Snapshot / Snapshot de Contexto
 
-> **Last update / Última actualización:** 2026-12-21
+> **Last update / Última actualización:** 2026-12-22 (Windows): arreglo de Typst con winget (commit `473adaa`, sin push) y `/spec` de la 0.1.0 validado
+> **Prueba de Baby Rust con Tripo:** esqueleto v3.0 y 35 animaciones en `C:\Users\bueno\DBV Unreal AI\Library\baby_rust_rig_v3-tripo\` (fuera del repo)
 > **Exact point / Punto exacto:** 0.0.1 entregada (commit, tag `v0.0.1`), pendiente el push y el Release
 > **Pending / Pendiente:** CI de los tres sistemas, Release *Latest*, Homebrew, Windows
 > **Next step / Próximo paso:** subir `master` y el tag `v0.0.1` y mirar los workflows

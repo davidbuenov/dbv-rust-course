@@ -83,10 +83,10 @@ fn main() {
 `#[derive(Debug)]` genera el código para mostrar la estructura con `{:?}` (en una línea) o `{:#?}` (con sangrías). La macro `dbg!` imprime el valor con su fichero y línea en la salida de errores; _toma_ la propiedad y la devuelve, así que para no mover una estructura usa `dbg!(&r)`.
 
 #dialogo(
-  ("baby", "susto", [¡`println!("{}", p)` no compila! ¡Si solo quiero ver qué tiene dentro!]),
+  ("baby", "susto", [¡`println!("{}", p)` no compila! ¡Solo quiero ver qué tiene dentro mi estructura!]),
   ("rust", [Pídeselo: `#[derive(Debug)]` encima del `struct` y `{:?}` en el formato. En Rust no se genera nada que no hayas pedido.]),
-  ("baby", "contento", [Como los `record` de Java, pero apuntándolo.]),
-  ("rust", "contento", [Eso. Y si se te olvida, el compilador te lo recuerda. Con mucha paciencia. Más que yo.]),
+  ("baby", "contento", [Como los `record` de Java, que te lo dan hecho, pero apuntándolo. Bah, eso ya lo sabía.]),
+  ("rust", "contento", [Claro. Y si se te olvida, el compilador te lo recuerda. Con mucha paciencia. Más que yo.]),
 )
 
 #comparacion("es-k1", "Imprimir un objeto para depurar", ```rust

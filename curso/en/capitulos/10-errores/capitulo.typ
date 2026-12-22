@@ -53,10 +53,10 @@ fn main() {
   pistas: ("What is the maximum of a `u8`?",))
 
 #dialogo(
-  ("baby", [I do not write `try`. If it fails, I will find out.]),
+  ("baby", "contento", [In Python I do not write `try`. If something fails, I will find out.]),
   ("rust", "serio", [You and the user will find out at the same time, with a forty-line stack trace.]),
-  ("baby", "duda", [And how do I find out in Rust?]),
-  ("rust", [From the signature: if it returns `Result`, it can fail, and you cannot use the value without deciding what to do with the error. Even if what you decide is `?`.]),
+  ("baby", "duda", [And how do I find out sooner in Rust?]),
+  ("rust", [From the signature: if it returns `Result`, it can fail, and you cannot use the value without deciding what to do with the error. Even if what you decide is to pass it up with `?`.]),
 )
 
 #comparacion("er-k1", "Reading a file that does not exist", ```rust

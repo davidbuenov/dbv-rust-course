@@ -53,10 +53,10 @@ fn main() {
   pistas: ("¿Cuál es el máximo de un `u8`?",))
 
 #dialogo(
-  ("baby", [Yo no pongo `try`. Si falla, ya me enteraré.]),
+  ("baby", "contento", [En Python yo no pongo `try`. Si algo falla, ya me enteraré.]),
   ("rust", "serio", [Te enterarás tú y el usuario, a la vez, con una traza de cuarenta líneas.]),
-  ("baby", "duda", [¿Y en Rust cómo me entero?]),
-  ("rust", [Por la firma: si devuelve `Result`, puede fallar, y no puedes usar el valor sin decidir qué haces con el error. Aunque lo que decidas sea `?`.]),
+  ("baby", "duda", [¿Y en Rust cómo me entero antes?]),
+  ("rust", [Por la firma: si devuelve `Result`, puede fallar, y no puedes usar el valor sin decidir qué haces con el error. Aunque lo que decidas sea pasarlo hacia arriba con `?`.]),
 )
 
 #comparacion("er-k1", "Leer un fichero que no existe", ```rust

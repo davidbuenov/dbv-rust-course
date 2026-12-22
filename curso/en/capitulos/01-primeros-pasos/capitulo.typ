@@ -90,8 +90,8 @@ fn main() {
   pistas: ("`format!` takes the same arguments as `println!`.", "`format!(\"Hola, {nombre}!\")`. Notice that the last expression of the function has no semicolon."))
 
 #dialogo(
-  ("baby", [In JavaScript I put whatever I want inside `${}` and that is it.]),
-  ("rust", "serio", [And if you get a name wrong, you print `undefined` in production. Here, if the variable does not exist, it does not compile.]),
+  ("baby", "contento", [In JavaScript I put whatever I want in a template, `${user.name}`, and done.]),
+  ("rust", "serio", [And if you type `user.nmae`, you print "undefined" and nobody notices until a customer sees it. Here, if you put a variable that does not exist in `println!`, it does not compile.]),
   ("baby", "duda", [It will not even let me try?]),
   ("rust", "contento", [It lets you try as many times as you like. What it does not let you do is get it _wrong_ without noticing.]),
 )

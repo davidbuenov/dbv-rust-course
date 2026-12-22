@@ -181,10 +181,10 @@ fn main() {
   pistas: ("Parte de la función `leer_edad` de la teoría.", "Con `u8`, un texto como «-1» ya falla al convertir; falta comprobar el máximo."))
 
 #dialogo(
-  ("baby", "contento", [La IA me ha arreglado el error: ha puesto `v[10]` y ya compila. ¡Soy un genio!]),
-  ("rust", "serio", [Compila. Y en cuanto la lista tenga menos de once elementos, entra en pánico. Que compile no quiere decir que esté bien.]),
+  ("baby", "contento", [`v.get(10)` me daba un error y la IA lo ha arreglado: lo ha cambiado por `v[10]` y ya compila. ¡Somos un equipo imparable!]),
+  ("rust", "serio", [Compila, sí. Y en cuanto la lista tenga menos de once elementos, entra en pánico. Que compile no quiere decir que esté bien.]),
   ("baby", "duda", [¿Y qué le pido entonces?]),
-  ("rust", [Que use `get`, que te devuelve un `Option`, y que trate el caso de que no exista. Ese caso es justo el que la IA se salta.]),
+  ("rust", [Que deje el `get`, que devuelve un `Option`, y trate el caso de que no exista. Ese caso es justo el que la IA se salta.]),
 )
 
 #comparacion("ia-k1", "Pedir un elemento que no existe", ```rust

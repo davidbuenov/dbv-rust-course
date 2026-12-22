@@ -102,10 +102,10 @@ fn main() {
   explicacion: "`Perro` redefines `sonido`; `Pez` uses the default method. With `dyn Animal` different types can be mixed in the same `Vec`.")
 
 #dialogo(
-  ("baby", "contento", [In JavaScript my `largest` function works for anything. Numbers, strings, whatever you throw at it.]),
+  ("baby", "contento", [In JavaScript my `largest` function works for anything: numbers, strings, whatever you throw at it. Yours surely does not.]),
   ("rust", "duda", [And what does it return if you throw `[3, "a"]` at it?]),
   ("baby", "duda", […The numbers win?]),
-  ("rust", "serio", [It returns 3 and says nothing. Here the generic states what it needs, `T: PartialOrd`, and the compiler checks every call. Like Java or C\#, but without erasing the types at compile time.]),
+  ("rust", "serio", [It returns 3 and does not warn you that it makes no sense. Here the generic states what it needs, `T: PartialOrd`, and the compiler checks every call: with `[3, "a"]` it does not even compile.]),
 )
 
 #comparacion("ge-k1", "A function for any comparable type", ```rust

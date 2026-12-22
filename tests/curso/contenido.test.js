@@ -30,6 +30,11 @@ describe('diálogos (REQ-40)', () => {
     const turnos = (texto) => [...texto.matchAll(/#dialogo\(\n([\s\S]*?)\n\)/g)].map((m) => m[1].split('\n').filter((l) => /^\s+\("(rust|baby)"/.test(l)).length);
     for (const d of capitulos('es')) expect(turnos(fuente('en', d)), d).toEqual(turnos(fuente('es', d)));
   });
+
+  it('en los dos idiomas habla el mismo personaje, con el mismo gesto, en cada turno', () => {
+    const quienes = (texto) => [...texto.matchAll(/^\s+\("(rust|baby)", (?:"(\w+)", )?\[/gm)].map((m) => `${m[1]}:${m[2] ?? 'normal'}`);
+    for (const d of capitulos('es')) expect(quienes(fuente('en', d)), d).toEqual(quienes(fuente('es', d)));
+  });
 });
 
 describe('comparaciones (REQ-38)', () => {

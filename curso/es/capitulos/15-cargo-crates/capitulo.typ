@@ -31,7 +31,7 @@ fn main() {
   explicacion: "`wrapping_add` da la vuelta explícitamente: 255 + 1 = 256 = 0 en un `u8`. Es lo que ocurriría _sin avisar_ con `+` en `--release` si no se activan las comprobaciones.")
 
 #dialogo(
-  ("baby", "contento", [¡En `--release` mi `255 + 1` da 0 y no se queja! ¡Más rápido y más callado!]),
+  ("baby", "contento", [¡Compilado con `--release`, mi `255 + 1` en un `u8` da 0 y no se queja! ¡Más rápido y más callado!]),
   ("rust", "serio", [En desarrollo ese mismo `+` entra en pánico. Y si en `--release` da la vuelta, mejor que sea porque lo pediste.]),
   ("baby", "duda", [¿Y cómo lo pido?]),
   ("rust", [Diciéndolo: `wrapping_add` si quieres la vuelta, `checked_add` si quieres saber si cabe. Que se lea lo que querías.]),

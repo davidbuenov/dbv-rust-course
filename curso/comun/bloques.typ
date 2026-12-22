@@ -302,6 +302,12 @@
 /// Diálogo entre el Profesor Rust y Baby Rust (REQ-40). Cada turno es `("baby", [texto])` o `("rust", "duda", [texto])`,
 /// con un gesto de `_gestos`. Se dibuja como una viñeta (el Profesor Rust a la izquierda, Baby Rust a la derecha) y en
 /// la alternativa textual queda «Nombre: texto», sin imágenes: se entiende sin verlas.
+///
+/// Al escribir uno: (1) se entiende solo, sin el texto de alrededor: el primer turno dice el problema y, si se compara,
+/// de qué lenguaje se viene; (2) Baby Rust es pícaro: chulea, pica al alumno y a su padre («papá»), y si le pillan lo
+/// reconoce a regañadientes; (3) el Profesor Rust es justo, de humor seco (óxido, tuercas, café) y llama «hijo» a
+/// Baby, nunca humilla; (4) lo técnico, comprobado: lo que se diga de otro lenguaje debe ser cierto (lo comprueba la
+/// comparación del capítulo si la hay).
 #let dialogo(..turnos) = {
   let turnos = turnos.pos().map(t => {
     assert(type(t) == array and t.len() in (2, 3), message: "#dialogo: cada turno es (\"rust\" o \"baby\", [texto]) o (quién, gesto, [texto])")

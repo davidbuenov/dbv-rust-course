@@ -50,9 +50,9 @@ fn main() {
   pistas: ("¿Qué pasa si `v` es `None`?",))
 
 #dialogo(
-  ("baby", "contento", [He añadido `Ambar` al semáforo. Fácil.]),
+  ("baby", "contento", [He añadido `Ambar` al `enum` del semáforo. Fácil.]),
   ("rust", "duda", [¿Y has mirado todos los sitios donde se usa?]),
-  ("baby", "serio", [No hace falta: el compilador me ha dado la lista. Tres `match` sin el caso nuevo.]),
+  ("baby", "serio", [No hace falta: el compilador me ha dado la lista. Tres `match` sin el caso nuevo. Ser listo es saber delegar.]),
   ("rust", "contento", [Eso es: un `match` tiene que cubrirlo todo. En Python te habrías enterado en producción, con un `None` a las tres de la mañana.]),
 )
 

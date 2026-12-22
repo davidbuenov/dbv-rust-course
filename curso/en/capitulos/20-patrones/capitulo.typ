@@ -50,9 +50,9 @@ fn main() {
   pistas: ("What happens if `v` is `None`?",))
 
 #dialogo(
-  ("baby", "contento", [I added `Amber` to the traffic light. Easy.]),
+  ("baby", "contento", [I added `Amber` to the traffic light `enum`. Easy.]),
   ("rust", "duda", [And did you check every place it is used?]),
-  ("baby", "serio", [No need: the compiler gave me the list. Three `match`es missing the new case.]),
+  ("baby", "serio", [No need: the compiler gave me the list. Three `match`es missing the new case. Being smart is knowing how to delegate.]),
   ("rust", "contento", [That is it: a `match` has to cover everything. In Python you would have found out in production, with a `None` at three in the morning.]),
 )
 

@@ -91,10 +91,11 @@ fn main() {
 ```)
 
 #dialogo(
-  ("baby", "duda", [En Python yo hacía `w = v` y tan tranquilo.]),
-  ("rust", [Y tenías _dos nombres para la misma lista_: tocas una y cambia la otra. Aquí la lista tiene un solo dueño, y al asignarla se la das a `w`.]),
+  ("baby", "contento", [En Python hago `w = v` y ya tengo dos listas. Facilísimo.]),
+  ("rust", [No: tienes _dos nombres para la misma lista_; tocas una y cambia la otra. Aquí la lista tiene un solo dueño, y al asignarla se la das a `w`.]),
   ("baby", "susto", [¿Y `v`?]),
   ("rust", "serio", [`v` ya no vale. Si quieres dos listas, pide una copia con `clone()`. Que se vea lo que cuesta.]),
+  ("baby", "serio", [Eso lo sabía, ¿eh? Lo preguntaba por el alumno.]),
 )
 
 #comparacion("ow-k1", "Asignar una lista a otra variable", ```rust

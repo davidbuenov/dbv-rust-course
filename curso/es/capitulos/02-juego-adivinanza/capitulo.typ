@@ -141,10 +141,11 @@ fn main() {
   pistas: ("Sin los espacios, es el texto «15».",))
 
 #dialogo(
-  ("baby", "contento", [Fácil: `parseInt(texto)` y a jugar.]),
+  ("rust", [Para el juego hay que convertir en número lo que escribe el jugador.]),
+  ("baby", "contento", [¡Bah! En JavaScript es un `parseInt(texto)` y a jugar. Eso lo hago yo con los ojos cerrados.]),
   ("rust", "duda", [¿Y si el jugador escribe «4x2»?]),
-  ("baby", [Pues… ¿un 4?]),
-  ("rust", "serio", [Exacto. Un 4 que nadie ha escrito. `parse` de Rust te devuelve un `Result` y te obliga a decidir qué haces cuando el texto no es un número.]),
+  ("baby", [Pues `parseInt` lee lo que puede y te da un 4. ¿Qué pasa, que en tus tiempos no había JavaScript?]),
+  ("rust", "serio", [Pasa que es un 4 que nadie ha escrito. En Rust, `parse` devuelve un `Result` y te obliga a decidir qué haces cuando el texto no es un número.]),
 )
 
 #comparacion("ja-k1", "Convertir texto en número", ```rust

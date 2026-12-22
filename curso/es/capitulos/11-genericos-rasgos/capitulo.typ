@@ -102,10 +102,10 @@ fn main() {
   explicacion: "`Perro` redefine `sonido`; `Pez` usa el método por defecto. Con `dyn Animal` se pueden mezclar tipos distintos en un mismo `Vec`.")
 
 #dialogo(
-  ("baby", "contento", [En JavaScript mi función `mayor` vale para todo. Números, textos, lo que le eches.]),
+  ("baby", "contento", [En JavaScript mi función `mayor` vale para todo: números, textos, lo que le eches. La tuya seguro que no.]),
   ("rust", "duda", [¿Y qué devuelve si le echas `[3, "a"]`?]),
   ("baby", "duda", […¿Ganan los números?]),
-  ("rust", "serio", [Devuelve 3 y no avisa. Aquí el genérico dice lo que necesita, `T: PartialOrd`, y el compilador revisa cada llamada. Como en Java o C\#, pero sin borrar los tipos al compilar.]),
+  ("rust", "serio", [Devuelve 3 y no avisa de que eso no tiene sentido. Aquí el genérico dice lo que necesita, `T: PartialOrd`, y el compilador revisa cada llamada: con `[3, "a"]` ni compila.]),
 )
 
 #comparacion("ge-k1", "Una función para cualquier tipo comparable", ```rust

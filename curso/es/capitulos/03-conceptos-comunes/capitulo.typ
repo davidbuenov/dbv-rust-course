@@ -171,10 +171,10 @@ fn main() {
 Una tupla se accede por posición (`persona.0`) o se _desestructura_ en variables. Un array se indexa con corchetes, y Rust comprueba el índice al ejecutar: `notas[9]` pararía el programa en lugar de leer memoria ajena, que es justo lo que no pasa en C. Si el índice puede ser inválido, `get` devuelve un `Option`.
 
 #dialogo(
-  ("baby", "susto", [¡Me ha dicho que no puedo dividir un `i32` entre un `f64`! ¡Si en Python funciona!]),
-  ("rust", [En Python funciona y además `7 / 2` da 3.5. Aquí da 3, como en Java o en C. Rust no adivina: si quieres decimales, lo escribes con `as f64`.]),
-  ("baby", "serio", [O sea, que no hay conversiones por sorpresa.]),
-  ("rust", "contento", [Ni una. A mi edad, las sorpresas solo traen óxido.]),
+  ("baby", "contento", [En Python `7 / 2` da 3.5. En Rust también, digo yo; no será tan antiguo como tú.]),
+  ("rust", [Con enteros da 3, como en Java o en C. Y si mezclas un `i32` con un `f64`, ni siquiera compila.]),
+  ("baby", "susto", [¿¡Y no lo convierte él solito!?]),
+  ("rust", "contento", [Ni una conversión por sorpresa: si quieres decimales, lo escribes con `as f64`. A mi edad, las sorpresas solo traen óxido.]),
 )
 
 #comparacion("cc-k1", "Mezclar enteros y decimales", ```rust

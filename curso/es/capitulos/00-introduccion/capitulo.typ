@@ -51,9 +51,10 @@ fn main() {
   pistas: ("Fíjate en la precedencia de los operadores.",))
 
 #dialogo(
-  ("baby", "duda", [Yo ya sé Python. ¿Para qué quiero otro lenguaje que encima se queja de todo?]),
+  ("baby", "duda", [Papá, yo ya sé Python. ¿Para qué quiero otro lenguaje que encima se queja de todo?]),
   ("rust", [Para que tus errores los encuentre el compilador y no tus usuarios a las tres de la mañana. Y no se queja: _avisa_. Hay una diferencia.]),
-  ("baby", "contento", [Vale, pero si me riñe mucho, me chivo.]),
+  ("baby", "contento", [Pues que avise a este, que acaba de empezar. Yo ya me lo sé todo.]),
+  ("rust", "contento", [Ya lo veremos en el capítulo 4, hijo. Ahí todos aprendemos un poco de humildad.]),
 )
 
 #comparacion("intro-k1", "«Hola, mundo»", ```rust

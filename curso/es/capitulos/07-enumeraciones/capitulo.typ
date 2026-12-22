@@ -86,10 +86,10 @@ fn main() {
   pistas: ("¿Qué devuelve `get` con un índice fuera de rango?",))
 
 #dialogo(
-  ("baby", [Si no encuentro a alguien, devuelvo `null` y ya está.]),
-  ("rust", "serio", [Y el que lo recibe se entera cuando le explota. Tony Hoare lo llamó su error del billón de dólares.]),
+  ("baby", "contento", [En Java, si no encuentro al usuario, devuelvo `null` y ya está. Que se apañe el que llame.]),
+  ("rust", "serio", [Y el que llama se entera cuando le explota. Tony Hoare, que inventó la referencia nula, lo llamó su error de los mil millones de dólares.]),
   ("baby", "duda", [¿Y aquí qué devuelvo?]),
-  ("rust", [Un `Option`. Así la posible ausencia está en el tipo, y no puedes usar el valor sin mirar antes si está.]),
+  ("rust", [Un `Option`: `Some(usuario)` o `None`. La posible ausencia está en el tipo, y no puedes usar el valor sin mirar antes si está.]),
 )
 
 #comparacion("en-k1", "Un valor que puede faltar", ```rust

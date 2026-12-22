@@ -141,10 +141,11 @@ fn main() {
   pistas: ("Without the spaces, it is the text “15”.",))
 
 #dialogo(
-  ("baby", "contento", [Easy: `parseInt(text)` and let us play.]),
+  ("rust", [For the game we have to turn what the player types into a number.]),
+  ("baby", "contento", [Pff! In JavaScript that is a `parseInt(text)` and off we go. I can do that with my eyes closed.]),
   ("rust", "duda", [And what if the player types "4x2"?]),
-  ("baby", [Well… a 4?]),
-  ("rust", "serio", [Exactly. A 4 nobody typed. Rust's `parse` gives you a `Result` and makes you decide what to do when the text is not a number.]),
+  ("baby", [Then `parseInt` reads what it can and gives you a 4. What, was there no JavaScript in your day?]),
+  ("rust", "serio", [The problem is that it is a 4 nobody typed. In Rust, `parse` returns a `Result` and makes you decide what to do when the text is not a number.]),
 )
 
 #comparacion("ja-k1", "Turning text into a number", ```rust

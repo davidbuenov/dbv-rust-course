@@ -91,10 +91,11 @@ fn main() {
 ```)
 
 #dialogo(
-  ("baby", "duda", [In Python I did `w = v` and that was it.]),
-  ("rust", [And you had _two names for the same list_: you touch one and the other changes. Here the list has a single owner, and assigning it hands it over to `w`.]),
+  ("baby", "contento", [In Python I do `w = v` and now I have two lists. Super easy.]),
+  ("rust", [No: you have _two names for the same list_; you touch one and the other changes. Here the list has a single owner, and assigning it hands it over to `w`.]),
   ("baby", "susto", [And `v`?]),
   ("rust", "serio", [`v` is no longer valid. If you want two lists, ask for a copy with `clone()`. So that the cost is visible.]),
+  ("baby", "serio", [I knew that, all right? I was asking for the student.]),
 )
 
 #comparacion("ow-k1", "Assigning a list to another variable", ```rust

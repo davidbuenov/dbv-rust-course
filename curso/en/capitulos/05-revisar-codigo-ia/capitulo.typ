@@ -181,10 +181,10 @@ fn main() {
   pistas: ("Start from the `leer_edad` function in the theory.", "With `u8`, a text like “-1” already fails when converting; the maximum is left to check."))
 
 #dialogo(
-  ("baby", "contento", [The AI fixed my error: it wrote `v[10]` and now it compiles. I am a genius!]),
-  ("rust", "serio", [It compiles. And as soon as the list has fewer than eleven elements, it panics. Compiling does not mean it is right.]),
+  ("baby", "contento", [`v.get(10)` gave me an error and the AI fixed it: it changed it to `v[10]` and now it compiles. We are an unstoppable team!]),
+  ("rust", "serio", [It compiles, yes. And as soon as the list has fewer than eleven elements, it panics. Compiling does not mean it is right.]),
   ("baby", "duda", [So what do I ask it for?]),
-  ("rust", [To use `get`, which gives you an `Option`, and to handle the case where it does not exist. That case is exactly the one the AI skips.]),
+  ("rust", [To keep the `get`, which returns an `Option`, and handle the case where it does not exist. That case is exactly the one the AI skips.]),
 )
 
 #comparacion("ia-k1", "Asking for an element that does not exist", ```rust

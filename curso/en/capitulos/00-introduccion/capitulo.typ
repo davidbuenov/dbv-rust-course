@@ -51,9 +51,10 @@ fn main() {
   pistas: ("Look at operator precedence.",))
 
 #dialogo(
-  ("baby", "duda", [I already know Python. Why would I want another language that complains about everything?]),
+  ("baby", "duda", [Dad, I already know Python. Why would I want another language that complains about everything?]),
   ("rust", [So that the compiler finds your mistakes instead of your users at three in the morning. And it does not complain: it _warns_. There is a difference.]),
-  ("baby", "contento", [Fine, but if it scolds me too much, I am telling on it.]),
+  ("baby", "contento", [Then let it warn this one, who is only just starting. I already know it all.]),
+  ("rust", "contento", [We will see in chapter 4, son. That is where we all learn a little humility.]),
 )
 
 #comparacion("intro-k1", "\"Hello, world\"", ```rust

@@ -83,10 +83,10 @@ fn main() {
 `#[derive(Debug)]` generates the code to display the structure with `{:?}` (on one line) or `{:#?}` (indented). The `dbg!` macro prints the value with its file and line to the error output; it _takes_ ownership and returns it, so to avoid moving a structure use `dbg!(&r)`.
 
 #dialogo(
-  ("baby", "susto", [`println!("{}", p)` does not compile! I just want to see what is inside!]),
+  ("baby", "susto", [`println!("{}", p)` does not compile! I just want to see what is inside my struct!]),
   ("rust", [Ask for it: `#[derive(Debug)]` above the `struct` and `{:?}` in the format. Rust generates nothing you have not asked for.]),
-  ("baby", "contento", [Like Java `record`s, but written down.]),
-  ("rust", "contento", [That is it. And if you forget, the compiler reminds you. Very patiently. More than me.]),
+  ("baby", "contento", [Like Java `record`s, which give it to you for free, but written down. Pff, I knew that.]),
+  ("rust", "contento", [Of course. And if you forget, the compiler reminds you. Very patiently. More than me.]),
 )
 
 #comparacion("es-k1", "Printing an object to debug it", ```rust

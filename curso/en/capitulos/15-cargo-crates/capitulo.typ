@@ -31,7 +31,7 @@ fn main() {
   explicacion: "`wrapping_add` wraps around explicitly: 255 + 1 = 256 = 0 in a `u8`. It is what would happen _without warning_ with `+` in `--release` if the checks are not enabled.")
 
 #dialogo(
-  ("baby", "contento", [In `--release` my `255 + 1` gives 0 and does not complain! Faster and quieter!]),
+  ("baby", "contento", [Built with `--release`, my `255 + 1` on a `u8` gives 0 and does not complain! Faster and quieter!]),
   ("rust", "serio", [In development that same `+` panics. And if it wraps around in `--release`, it had better be because you asked.]),
   ("baby", "duda", [And how do I ask?]),
   ("rust", [By saying so: `wrapping_add` if you want the wrap, `checked_add` if you want to know whether it fits. So that what you meant can be read.]),

@@ -90,8 +90,8 @@ fn main() {
   pistas: ("`format!` recibe lo mismo que `println!`.", "`format!(\"Hola, {nombre}!\")`. Fíjate en que la última expresión de la función no lleva punto y coma."))
 
 #dialogo(
-  ("baby", [En JavaScript meto lo que quiera entre `${}` y listo.]),
-  ("rust", "serio", [Y si te equivocas de nombre, imprimes `undefined` en producción. Aquí, si la variable no existe, no compila.]),
+  ("baby", "contento", [En JavaScript meto lo que quiera en una plantilla, `${usuario.nombre}`, y listo.]),
+  ("rust", "serio", [Y si escribes `usuario.nobre`, imprimes «undefined» y nadie se entera hasta que lo ve un cliente. Aquí, si en `println!` pones una variable que no existe, no compila.]),
   ("baby", "duda", [¿Ni siquiera me deja intentarlo?]),
   ("rust", "contento", [Te deja intentarlo todas las veces que quieras. Lo que no te deja es _equivocarte_ sin enterarte.]),
 )

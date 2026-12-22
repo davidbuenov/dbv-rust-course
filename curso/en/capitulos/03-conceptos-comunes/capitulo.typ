@@ -171,10 +171,10 @@ fn main() {
 A tuple is accessed by position (`persona.0`) or _destructured_ into variables. An array is indexed with square brackets, and Rust checks the index at run time: `notas[9]` would stop the program instead of reading someone else's memory, which is exactly what does not happen in C. If the index may be invalid, `get` returns an `Option`.
 
 #dialogo(
-  ("baby", "susto", [It told me I cannot divide an `i32` by an `f64`! It works in Python!]),
-  ("rust", [In Python it works, and `7 / 2` gives 3.5 too. Here it gives 3, like in Java or C. Rust does not guess: if you want decimals, you write `as f64`.]),
-  ("baby", "serio", [So there are no surprise conversions.]),
-  ("rust", "contento", [Not one. At my age, surprises only bring rust.]),
+  ("baby", "contento", [In Python `7 / 2` gives 3.5. Same in Rust, I suppose; it cannot be as old-fashioned as you.]),
+  ("rust", [With integers it gives 3, like in Java or C. And if you mix an `i32` with an `f64`, it does not even compile.]),
+  ("baby", "susto", [It will not convert it all by itself?!]),
+  ("rust", "contento", [Not a single surprise conversion: if you want decimals, you write `as f64`. At my age, surprises only bring rust.]),
 )
 
 #comparacion("cc-k1", "Mixing integers and decimals", ```rust

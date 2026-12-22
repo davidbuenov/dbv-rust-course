@@ -86,10 +86,10 @@ fn main() {
   pistas: ("What does `get` return with an index out of range?",))
 
 #dialogo(
-  ("baby", [If I cannot find someone, I return `null` and that is it.]),
-  ("rust", "serio", [And whoever receives it finds out when it blows up. Tony Hoare called it his billion-dollar mistake.]),
+  ("baby", "contento", [In Java, if I cannot find the user, I return `null` and that is it. The caller can deal with it.]),
+  ("rust", "serio", [And the caller finds out when it blows up. Tony Hoare, who invented the null reference, called it his billion-dollar mistake.]),
   ("baby", "duda", [So what do I return here?]),
-  ("rust", [An `Option`. That way the possible absence is in the type, and you cannot use the value without checking first.]),
+  ("rust", [An `Option`: `Some(user)` or `None`. The possible absence is in the type, and you cannot use the value without checking first.]),
 )
 
 #comparacion("en-k1", "A value that may be missing", ```rust

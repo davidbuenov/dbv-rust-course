@@ -4,9 +4,13 @@ Cambios relevantes de **DBV Rust desde Cero** (hasta la 0.1.0, «Curso de Rust»
 
 ## [Sin publicar]
 
+### Eliminado
+
+- Workflow `release-windows.yml`: Windows se distribuye solo por la Microsoft Store; las Releases de GitHub llevan macOS y Linux.
+
 ## [0.1.1] - 2026-12-22
 
-Nombre nuevo y letra del contenido corregida. Se publica en GitHub y Homebrew; no se envía a la Microsoft Store, donde la 0.1.0 ya lleva estos cambios. **En Windows**, si tenías la 0.1.0 instalada desde GitHub, desinstala «Curso de Rust»: con el nombre nuevo pueden quedar las dos.
+Nombre nuevo y letra del contenido corregida. Se publica en GitHub y Homebrew; no se envía a la Microsoft Store, donde la 0.1.0 ya lleva estos cambios. Sin instalador de Windows: ahí se distribuye solo por la Microsoft Store.
 
 ### Añadido
 

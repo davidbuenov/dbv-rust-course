@@ -16,7 +16,8 @@ Lo que no se ha podido comprobar desde macOS va marcado como **pendiente** y no 
 
 ## 2. Microsoft Store (MSIX)
 
-Canal oficial de **Windows** (decisión del autor, 2026-12-21). Tauri no genera MSIX: se empaqueta con `makeappx.exe` del SDK de
+**Único canal de Windows** (decisión del autor, 2026-12-22): GitHub Releases no lleva instaladores de Windows y no hay workflow
+que los genere. Tauri no genera MSIX: se empaqueta con `makeappx.exe` del SDK de
 Windows (herramienta oficial de Microsoft, sin terceros). **Se genera en local**, con el mismo comando, carpeta y nombres que
 las aplicaciones hermanas (dbv-unreal-ai, dbv-typst-editor):
 
@@ -92,7 +93,7 @@ un repositorio propio `homebrew-<nombre>` (un *tap*) con el cask dentro de `Cask
       encuentra `rustc` en `~/.cargo/bin` o Homebrew (prueba T03) y que, si no hay Rust, el Playground responde.
 - [ ] Linux: abrir el `.deb` y el `.AppImage` en una distribución con WebKitGTK 4.1 y repetir lo anterior.
 - [ ] Sin firma ni notarización por ahora: avisar en la descripción de la Release de lo que verá el usuario al abrir la app
-      por primera vez (SmartScreen en Windows, Gatekeeper en macOS).
+      por primera vez (Gatekeeper en macOS).
 
 ## 4. Política de privacidad (borrador para la ficha)
 

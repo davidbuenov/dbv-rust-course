@@ -30,8 +30,8 @@ El curso es una **adaptación libre**: contenido reescrito en español, con ejer
 
 ## Instalar
 
-- **Windows, macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest).
-- **Microsoft Store:** en preparación, como «DBV Rust desde Cero».
+- **Windows:** solo desde la Microsoft Store, como «DBV Rust desde Cero» (en preparación).
+- **macOS y Linux:** descarga el instalador de la [última versión](https://github.com/davidbuenov/dbv-rust-course/releases/latest).
 - **macOS con Homebrew:**
 
   ```bash

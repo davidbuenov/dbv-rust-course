@@ -8,7 +8,7 @@
 > *Instrucción para la IA: Consulta este archivo al inicio de cada sesión para recuperar el hilo técnico. Actualiza las secciones correspondientes cuando el workflow lo indique (triggers en `/plan`, `/build`, `/test` y gate en `/ship`).*
 
 ## 🎯 Contexto Activo
-- **Estado actual del desarrollo:** 0.1.1 en GitHub y Homebrew (nombre nuevo y letra corregida); en la Microsoft Store va la 0.1.0.0, que ya lleva esos cambios, y la 0.1.1 NO se envía: curso con tutor, web en `docs/` y ficha de la Store en `store/`
+- **Estado actual del desarrollo:** 0.1.1 en GitHub y Homebrew (nombre nuevo y letra corregida); en la Microsoft Store va la 0.1.0.0, que ya lleva esos cambios, y la 0.1.1 NO se envía. Windows, solo por la Store: GitHub Releases no lleva instaladores de Windows (decisión del autor, 2026-12-22): curso con tutor, web en `docs/` y ficha de la Store en `store/`
 - **Foco inmediato:** push (decisión del autor) y envío a la Microsoft Store (`docs/PUBLICACION.md` §2)
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)

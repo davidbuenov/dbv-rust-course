@@ -28,6 +28,9 @@
    * @param {(id: string, texto: string|null) => void} [o.guardarCodigo]  `null` para olvidarlo
    * @param {() => void} [o.pedirAyuda]  si existe, el panel ofrece «Pedir una pista al tutor»
    * @param {(id: string) => void} [o.alResolver]  se llama cuando pasan los tests de un ejercicio
+   * @param {(codigo: string) => Promise<{texto: string|null, sinRust: boolean, curso: object[]}>} [o.explicarError]  si existe, los códigos de error de la consola se pueden pulsar (REQ-32)
+   * @param {(capitulo: string, reto: string|null) => void} [o.abrirCapitulo]
+   * @param {(url: string) => void} [o.abrirEnlace]
    * @param {(opciones: object) => Promise<string>} o.confirmar  diálogo con botones (resuelve con la `key` elegida)
    * @param {(clave: string, vars?: object) => string} o.t
    */
@@ -143,9 +146,13 @@
       avisoIA.className = 'practica-aviso-ia hidden';
       avisoIA.setAttribute('role', 'note');
       avisoIA.textContent = o.t('practica.avisoIA');
-      contenido.append(donde, crates, avisoIA, host, acciones, programa, estado, consola, entrada);
+      // Errores pulsables (REQ-32): el panel de la explicación va justo debajo de la consola.
+      const explicacion = o.explicarError && window.DBVErrores
+        ? window.DBVErrores.panel({ t: o.t, explicar: o.explicarError, abrirCapitulo: (c, r) => o.abrirCapitulo?.(c, r), abrirEnlace: (url) => o.abrirEnlace?.(url) })
+        : null;
+      contenido.append(donde, crates, avisoIA, host, acciones, programa, estado, consola, ...(explicacion ? [explicacion.nodo] : []), entrada);
       o.panel.replaceChildren(cabecera, vacio, contenido);
-      refs = { titulo, cerrar, donde, avisoIA, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates };
+      refs = { titulo, cerrar, donde, avisoIA, host, ejecutar, detener, reiniciar, cambiar, contexto, programa, vacio, contenido, estado, consola, entrada, entradaTexto, entradaFin, crates, explicacion };
       entrada.addEventListener('submit', (e) => {
         e.preventDefault();
         enviarLinea();
@@ -262,6 +269,20 @@
 
     function escribir(texto) {
       refs.consola.textContent = texto;
+      if (!texto) refs.explicacion?.ocultar();
+    }
+
+    /** Convierte los `error[Exxxx]` de la consola en botones que abren su explicación. @spec REQ-32 */
+    function enlazarErrores() {
+      if (refs.explicacion) {
+        window.DBVErrores.enlazar(refs.consola, {
+          t: o.t,
+          alPulsar: (codigo, boton) => {
+            refs.explicacion.mostrar(codigo, boton);
+            o.alEvento?.('pista-error');
+          },
+        });
+      }
     }
 
     /** Lo que escribe en vivo un programa interactivo (si la ejecución sigue siendo la vigente). */
@@ -333,6 +354,7 @@
               const extra = formatear(respuesta.value);
               if (extra) refs.consola.textContent = `${refs.consola.textContent.replace(/\n*$/, '\n')}${extra}`;
             } else escribir(formatear(respuesta.value));
+            enlazarErrores();
             const resuelto = Boolean(respuesta.value.exito && actual.tests);
             refs.estado.textContent = o.t(resuelto ? 'practica.resuelto' : respuesta.value.exito ? 'practica.termino' : 'practica.fallo');
             if (resuelto) o.alResolver?.(actual.id);

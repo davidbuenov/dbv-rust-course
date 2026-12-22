@@ -43,6 +43,8 @@ try {
   const pinta = await h.eval(`window.__personajes.motor().pose('rust', 'idle', 0); const c = document.querySelector('.personajes-lienzo'); const g = c.getContext('webgl2') || c.getContext('webgl'); const px = new Uint8Array(4 * 64 * 64); g.readPixels(Math.floor(c.width / 2) - 32, Math.floor(c.height / 3), 64, 64, g.RGBA, g.UNSIGNED_BYTE, px); let opacos = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 0) opacos++; return { w: c.width, h: c.height, opacos, oculto: document.querySelector('.personajes-escena').getAttribute('aria-hidden') }`);
   ok('la escena dibuja a los personajes (píxeles opacos en el centro del lienzo)', pinta.w > 0 && pinta.opacos > 50, JSON.stringify(pinta));
   ok('la escena es decoración (aria-hidden)', pinta.oculto === 'true');
+  const sitio = await h.eval(`const caja = document.getElementById('personajes').getBoundingClientRect(); const indice = document.querySelector('.panel[data-panel=indice]').getBoundingClientRect(); const contenido = document.querySelector('.panel[data-panel=contenido]').getBoundingClientRect(); return { caja: Math.round(caja.left), indiceDer: Math.round(indice.right), indiceAncho: Math.round(indice.width), contenido: Math.round(contenido.left) }`);
+  ok('con el índice abierto no lo tapan: abajo a la izquierda del panel de contenido', sitio.indiceAncho > 0 && sitio.caja >= sitio.indiceDer && sitio.caja - sitio.contenido >= 0 && sitio.caja - sitio.contenido <= 24, JSON.stringify(sitio));
   if (fotos) await h.screenshot(path.join(fotos, 'personajes-bienvenida.png'));
 
   await h.abrirCapitulo();

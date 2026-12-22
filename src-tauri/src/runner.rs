@@ -809,6 +809,44 @@ pub async fn runner_detect() -> Result<Option<RustcInfo>, String> {
     .map_err(|e| e.to_string())
 }
 
+/// `E` seguida de exactamente cuatro dígitos (`E0382`): lo único que se pasa a `rustc --explain`. @spec REQ-32
+pub fn valid_error_code(code: &str) -> bool {
+    code.len() == 5 && code.starts_with('E') && code[1..].bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Tope del texto de una explicación (las más largas de `rustc --explain` rondan los 10 KB).
+const MAX_EXPLAIN: usize = 64 * 1024;
+
+/// Explicación oficial de un código de error: `Ok(None)` si `rustc` no lo conoce. Sin red: el texto viene con la
+/// instalación de Rust. Mismo entorno mínimo que `cargo` (rustup necesita PATH y sus carpetas). @spec REQ-32
+pub fn explain_code(rustc: &Path, code: &str) -> Result<Option<String>, String> {
+    if !valid_error_code(code) {
+        return Err(format!("código de error no válido: «{code}»"));
+    }
+    let mut command = Command::new(rustc);
+    let output = cargo_env(&mut command).arg("--explain").arg(code).stdin(Stdio::null()).output().map_err(|e| format!("no se pudo ejecutar rustc: {e}"))?;
+    let mut text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if text.len() > MAX_EXPLAIN {
+        let mut end = MAX_EXPLAIN;
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        text.truncate(end);
+    }
+    Ok((output.status.success() && !text.is_empty()).then_some(text))
+}
+
+/// `rustc --explain <código>` con el `rustc` del equipo. Error si no hay Rust (la interfaz enlaza el índice oficial).
+#[tauri::command]
+pub async fn runner_explain(code: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let rustc = system_rustc().ok_or_else(|| "no hay rustc en este equipo".to_string())?;
+        explain_code(&rustc, &code)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Lo que se emite al frontend mientras un programa interactivo escribe.
 #[derive(Clone, Serialize)]
 struct OutputEvent {
@@ -1191,6 +1229,24 @@ mod tests {
         }
         let many: Vec<Dependency> = (0..=MAX_DEPENDENCIES).map(|i| dep(&format!("c{i}"), "1")).collect();
         assert!(cargo_manifest(&many).unwrap_err().contains("demasiadas"));
+    }
+
+    #[test]
+    fn error_codes_are_validated_before_reaching_rustc() {
+        assert!(valid_error_code("E0382"));
+        for bad in ["E038", "E03821", "e0382", "E03a2", "E0382; rm", "--help", "", "É0382"] {
+            assert!(!valid_error_code(bad), "{bad}");
+        }
+        assert!(explain_code(Path::new("rustc-que-no-existe"), "--help").unwrap_err().contains("no válido"));
+    }
+
+    #[test]
+    fn rustc_explains_a_known_code_and_says_none_for_an_unknown_one() {
+        if let Some(rustc) = system_rustc() {
+            let text = explain_code(&rustc, "E0382").unwrap().unwrap();
+            assert!(text.contains("moved"), "{text}");
+            assert_eq!(explain_code(&rustc, "E9999").unwrap(), None);
+        }
     }
 
     #[test]

@@ -398,6 +398,53 @@
       return bloque;
     }
 
+    /** Abre el capítulo y lleva el foco al reto (lo usa «Repasar»). @spec REQ-36 */
+    async function abrirReto(capitulo, id) {
+      const abierto = await abrir(capitulo);
+      const tarjeta = abierto ? [...o.articulo.querySelectorAll('[data-id]')].find((n) => n.dataset.id === id) : null;
+      if (tarjeta) {
+        tarjeta.scrollIntoView?.({ block: 'center' });
+        const campo = tarjeta.querySelector('input, button');
+        if (!campo) tarjeta.tabIndex = -1;
+        (campo ?? tarjeta).focus?.();
+      }
+      return Boolean(tarjeta);
+    }
+
+    /**
+     * «Repasar»: los retos fallados que toca repasar hoy, agrupados por capítulo. `null` si no hay ninguno.
+     * @spec REQ-36
+     */
+    function repaso(capitulos, el) {
+      const porCapitulo = new Map();
+      for (const r of o.progreso?.paraRepasar?.() ?? []) {
+        const capitulo = capitulos.find((c) => c.id === r.capitulo);
+        if (capitulo) porCapitulo.set(capitulo, [...(porCapitulo.get(capitulo) ?? []), r.id]);
+      }
+      let seccion = null;
+      if (porCapitulo.size) {
+        const total = [...porCapitulo.values()].reduce((n, ids) => n + ids.length, 0);
+        seccion = el('section', 'portada__repaso');
+        seccion.setAttribute('aria-labelledby', 'portada-repaso');
+        const titulo = el('h3', 'portada__sub', o.t('portada.repasar', { n: total }));
+        titulo.id = 'portada-repaso';
+        const lista = el('ul', 'portada__repaso-lista');
+        for (const [capitulo, ids] of porCapitulo) {
+          const b = el('button', 'btn-secundario', o.t('portada.repasarCapitulo', { titulo: capitulo.titulo, n: ids.length }));
+          b.type = 'button';
+          b.addEventListener('click', () => abrirReto(capitulo.id, ids[0]));
+          const li = el('li');
+          li.append(b);
+          lista.append(li);
+        }
+        const vaciar = el('button', 'portada__repaso-vaciar', o.t('portada.vaciarRepaso'));
+        vaciar.type = 'button';
+        vaciar.addEventListener('click', () => o.progreso.vaciarRepaso());
+        seccion.append(titulo, el('p', 'portada__repaso-texto', o.t('portada.repasarTexto')), lista, vaciar);
+      }
+      return seccion;
+    }
+
     /** Portada: lo primero que ve el alumno. Poco texto, una acción clara y el mapa del curso. */
     function portada() {
       const capitulos = datos.idiomas[idiomaContenido] ?? [];
@@ -434,6 +481,8 @@
       }
 
       if (capitulos.length) raiz.append(barrasProgreso(capitulos, el));
+      const repasar = capitulos.length ? repaso(capitulos, el) : null;
+      if (repasar) raiz.append(repasar);
 
       const rasgos = el('ul', 'portada__rasgos');
       for (const [clave, trazos] of RASGOS) {
@@ -646,7 +695,7 @@
       observadores = [];
     }
 
-    return { cargarIndice, abrir, abrirPortada, refrescar, observar, contexto, resumenAbierto, destruir, actualizarProgreso, capitulos, capituloAbierto, buscarEnCurso, bloquePorId, buscarGlosario };
+    return { cargarIndice, abrir, abrirReto, abrirPortada, refrescar, observar, contexto, resumenAbierto, destruir, actualizarProgreso, capitulos, capituloAbierto, buscarEnCurso, bloquePorId, buscarGlosario };
   }
 
   window.DBVVisor = { create, sanitizar, varianteDe };

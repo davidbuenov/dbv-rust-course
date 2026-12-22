@@ -49,6 +49,7 @@
    * @param {(codigo: {id: string, titulo: string, codigo: string, tests: string}) => void} o.abrirEjercicio
    * @param {(opciones: object) => Promise<string>} o.confirmar
    * @param {{resuelto: (id: string) => boolean, marcar: (id: string, dato?: object) => void, dato: (id: string) => any}} [o.progreso]
+   * @param {() => string|null} [o.capitulo]  id del capítulo abierto: se guarda con el reto fallado (REQ-36)
    * @param {(bloque: object, texto: string) => void} [o.pedirTutor]  si existe, los retos «explicar» ofrecen pedir opinión
    */
   function create(o) {
@@ -112,8 +113,10 @@
     function estadoResuelto(tarjeta, id) {
       const marca = el('p', 'reto-estado');
       const poner = (si) => {
-        marca.textContent = o.t(si ? 'retos.resuelto' : 'retos.pendiente');
-        tarjeta.classList.toggle('resuelto', si);
+        const repasar = Boolean(o.progreso?.tocaRepasar?.(id)); // @spec REQ-36
+        marca.textContent = o.t(repasar ? 'retos.repasar' : si ? 'retos.resuelto' : 'retos.pendiente');
+        tarjeta.classList.toggle('resuelto', si && !repasar);
+        tarjeta.classList.toggle('repasar', repasar);
       };
       poner(Boolean(o.progreso?.resuelto(id)));
       tarjeta.append(marca);
@@ -187,7 +190,7 @@
         const bien = comprobar(bloque.respuesta, leer());
         resultado.textContent = o.t(bien ? 'retos.correcto' : 'retos.incorrecto');
         resultado.classList.toggle('ok', bien);
-        if (bien) { mostrarExplicacion(); o.progreso?.marcar(bloque.id); tarjeta._poner?.(true); }
+        if (bien) { mostrarExplicacion(); o.progreso?.marcar(bloque.id); o.progreso?.acertar?.(bloque.id); tarjeta._poner?.(true); } else o.progreso?.fallar?.(bloque.id, o.capitulo?.() ?? null);
         o.alEvento?.(bien ? 'reto-correcto' : 'reto-incorrecto');
       });
       ver.addEventListener('click', () => {

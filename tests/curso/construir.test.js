@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, sy
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { comprobarTerminos, escribirGlosarios, escribirIndice, leerEstados, leerTraducciones, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, resolverBinario, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
+import { comprobarTerminos, escribirGlosarios, escribirIndicesErrores, indiceErrores, escribirIndice, leerEstados, leerTraducciones, adjuntarFicheros, agruparDiagramas, comprobarIdsComunes, ensamblar, construir, resolverBinario, documentoGlifos, paginaVacia, separarGlifos, trocearAlternativa } from '../../scripts/curso/construir.mjs';
 
 const ROOT = process.cwd();
 const hayTypst = /^typst 0\.15\./.test(spawnSync(resolverBinario('typst'), ['--version'], { encoding: 'utf8' }).stdout ?? '');
@@ -346,5 +346,37 @@ describe('resolverBinario', () => {
     try { symlinkSync(join(real, 'typst.exe'), join(enlaces, 'typst.exe'), 'file'); } catch { skip(); }
     const resuelto = resolverBinario('typst', { plataforma: 'win32', entorno: { PATH: enlaces } });
     expect(resuelto).toBe(realpathSync(join(real, 'typst.exe')));
+  });
+});
+
+describe('índice de errores (REQ-32)', () => {
+  const caps = [
+    { idioma: 'es', id: 'ownership', titulo: 'Ownership', bloques: [
+      { tipo: 'teoria', alternativa: '<p>El error E0382 aparece al usar un valor movido.</p>' },
+      { tipo: 'reto', id: 'ow-r1', enunciado: '¿Qué error da? (E0382 o E0499)', codigo: 'fn main() {}' },
+      { tipo: 'reto', id: 'ow-r2', enunciado: 'Sin códigos', codigo: 'let e = 10;' },
+    ] },
+    { idioma: 'es', id: 'refs', titulo: 'Referencias', bloques: [{ tipo: 'ejercicio', id: 're-e1', titulo: 'Arregla el E0499' }] },
+    { idioma: 'en', id: 'ownership', titulo: 'Ownership', bloques: [{ tipo: 'teoria', alternativa: '<p>E0382</p>' }] },
+  ];
+
+  it('lista por código los capítulos que lo citan, si lo cita la teoría y qué retos', () => {
+    expect(indiceErrores(caps.filter((c) => c.idioma === 'es'))).toEqual({
+      E0382: [{ capitulo: 'ownership', titulo: 'Ownership', teoria: true, retos: ['ow-r1'] }],
+      E0499: [
+        { capitulo: 'ownership', titulo: 'Ownership', teoria: false, retos: ['ow-r1'] },
+        { capitulo: 'refs', titulo: 'Referencias', teoria: false, retos: ['re-e1'] },
+      ],
+    });
+  });
+
+  it('escribe un índice por idioma', () => {
+    const salida = mkdtempSync(join(tmpdir(), 'err-'));
+    escribirIndicesErrores(salida, caps);
+    const es = JSON.parse(readFileSync(join(salida, 'es', 'indice-errores.json'), 'utf8'));
+    const en = JSON.parse(readFileSync(join(salida, 'en', 'indice-errores.json'), 'utf8'));
+    rmSync(salida, { recursive: true, force: true });
+    expect(Object.keys(es.errores)).toEqual(['E0382', 'E0499']);
+    expect(Object.keys(en.errores)).toEqual(['E0382']);
   });
 });

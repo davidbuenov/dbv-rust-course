@@ -49,6 +49,27 @@ describe('predecir ¿compila?', () => {
     expect(tarjeta.querySelectorAll('input[type=radio]').length).toBe(2);
   });
 
+  it('fallar mete el reto en el repaso con su capítulo y acertar lo hace avanzar (REQ-36)', () => {
+    Object.assign(o.progreso, { fallar: vi.fn(), acertar: vi.fn(), tocaRepasar: vi.fn(() => false) });
+    o.capitulo = () => 'ownership';
+    const tarjeta = montar(bloque);
+    tarjeta.querySelector('input[value=compila]').checked = true;
+    clic(tarjeta, 'retos.comprobar');
+    expect(o.progreso.fallar).toHaveBeenCalledWith('r1', 'ownership');
+    expect(o.progreso.acertar).not.toHaveBeenCalled();
+    tarjeta.querySelector('input[value=no-compila]').checked = true;
+    clic(tarjeta, 'retos.comprobar');
+    expect(o.progreso.acertar).toHaveBeenCalledWith('r1');
+  });
+
+  it('un reto que toca repasar lo dice en su estado (REQ-36)', () => {
+    Object.assign(o.progreso, { resuelto: vi.fn(() => true), tocaRepasar: vi.fn(() => true) });
+    const tarjeta = montar(bloque);
+    expect(tarjeta.querySelector('.reto-estado').textContent).toBe('retos.repasar');
+    expect(tarjeta.classList.contains('repasar')).toBe(true);
+    expect(tarjeta.classList.contains('resuelto')).toBe(false);
+  });
+
   it('una respuesta incorrecta no revela la explicación; la correcta sí y se guarda', () => {
     const tarjeta = montar(bloque);
     tarjeta.querySelector('input[value=compila]').checked = true;

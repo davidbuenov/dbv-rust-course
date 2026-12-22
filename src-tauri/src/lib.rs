@@ -21,6 +21,9 @@ pub mod mcp_app;
 pub mod mcp_bridge;
 #[cfg(desktop)]
 pub mod mcp_tools;
+// Exportar e importar el progreso (REQ-35): el diálogo se abre en Rust, la ventana no recibe permisos de ficheros.
+#[cfg(desktop)]
+pub mod progreso_fichero;
 
 use std::path::{Path, PathBuf};
 
@@ -56,7 +59,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             exercise_workspace,
             #[cfg(desktop)]
+            progreso_fichero::progreso_exportar,
+            #[cfg(desktop)]
+            progreso_fichero::progreso_importar,
+            #[cfg(desktop)]
             runner::runner_detect,
+            #[cfg(desktop)]
+            runner::runner_explain,
             #[cfg(desktop)]
             runner::runner_run,
             #[cfg(desktop)]

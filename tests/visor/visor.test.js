@@ -428,6 +428,31 @@ describe('portada', () => {
     expect(barras[0].value).toBe(1);
   });
 
+  it('«Repasar» agrupa por capítulo lo que toca repasar, abre el reto y se puede vaciar (REQ-36)', async () => {
+    let pendientes = [{ id: 'ej-r1', capitulo: 'ej', paso: 0 }, { id: 'x', capitulo: 'otro-idioma', paso: 0 }];
+    const progreso = { visitar: () => {}, visitado: () => false, resumen: () => ({ hechos: 0, total: 0 }), paraRepasar: () => pendientes, vaciarRepaso: vi.fn(() => { pendientes = []; visor.actualizarProgreso(); return true; }) };
+    montar(FICHEROS, progreso, { conPortada: true });
+    await visor.cargarIndice();
+    const seccion = document.querySelector('.portada__repaso');
+    expect(seccion.querySelector('h3').textContent).toBe('portada.repasar');
+    const botones = [...seccion.querySelectorAll('.portada__repaso-lista button')];
+    expect(botones.map((b) => b.textContent)).toEqual(['portada.repasarCapitulo']);
+    botones[0].click();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.querySelector('#indice [aria-current="page"]').textContent).toBe('Ejemplo');
+    expect(document.activeElement.closest('[data-id]')?.dataset.id).toBe('ej-r1');
+    visor.abrirPortada();
+    document.querySelector('.portada__repaso-vaciar').click();
+    expect(progreso.vaciarRepaso).toHaveBeenCalled();
+    expect(document.querySelector('.portada__repaso')).toBeNull();
+  });
+
+  it('sin nada que repasar no hay sección «Repasar»', async () => {
+    montar(FICHEROS, { visitar: () => {}, visitado: () => false, resumen: () => ({ hechos: 0, total: 0 }), paraRepasar: () => [] }, { conPortada: true });
+    await visor.cargarIndice();
+    expect(document.querySelector('.portada__repaso')).toBeNull();
+  });
+
   it('al abrir otro capítulo el contenido vuelve al inicio, pero no al repintar el mismo (REQ-15)', async () => {
     await visor.cargarIndice();
     const panel = document.createElement('div');

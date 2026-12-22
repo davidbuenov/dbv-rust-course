@@ -10,6 +10,7 @@
 //
 // Entrada:  <raiz>/comun/*.typ y <raiz>/<idioma>/capitulos/<capitulo>/capitulo.typ
 // Salida:   <salida>/indice.json                            (capítulos de cada idioma, en orden)
+//           <salida>/<idioma>/indice-errores.json           (códigos E0xxx que cita cada capítulo, REQ-32)
 //           <salida>/<idioma>/<capitulo>/manifest.json
 //           <salida>/<idioma>/<capitulo>/<tema>-<escala>/b<N>.svg  (sin glifos)
 //           <salida>/<idioma>/<capitulo>/glifos-<escala>.svg       (glifos compartidos)
@@ -18,7 +19,7 @@
 // textual (los SVG solo tienen trazados) sale de exportar la misma fuente a HTML con una marca por elemento.
 // Typst se fija en 0.15.x: la exportación HTML todavía es experimental.
 //
-// @spec REQ-02, REQ-03, REQ-04, REQ-07, RNF-03
+// @spec REQ-02, REQ-03, REQ-04, REQ-07, REQ-32, RNF-03
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -311,6 +312,7 @@ export function construir({ raiz, salida, bin = 'typst', publicacion = false }) 
       else if (estados.ok) {
         escribirIndice(salida, capitulos, { estados: estados.value, publicacion, traducciones: traducciones.value });
         escribirGlosarios(salida, capitulos);
+        escribirIndicesErrores(salida, capitulos);
       }
     }
   }
@@ -406,6 +408,39 @@ export function escribirGlosarios(salida, capitulos) {
       .sort((a, b) => a.nombre.localeCompare(b.nombre, idioma));
     mkdirSync(join(salida, idioma), { recursive: true });
     writeFileSync(join(salida, idioma, 'glosario.json'), `${JSON.stringify({ terminos: lista }, null, 2)}\n`);
+  }
+}
+
+/**
+ * Códigos de error de `rustc` (`E0382`) que cita cada capítulo: `{ E0382: [{ capitulo, titulo, teoria, retos }] }`, con
+ * `teoria` = lo cita la teoría y `retos` = ids de los retos y ejercicios que lo citan. Lo usa la consola (REQ-32) para
+ * llevar del error al apartado del curso que lo explica.
+ * @spec REQ-32
+ */
+export function indiceErrores(capitulos) {
+  const codigos = (texto) => new Set(String(texto ?? '').match(/\bE\d{4}\b/g) ?? []);
+  const errores = {};
+  for (const c of capitulos) {
+    const porCodigo = new Map();
+    const entrada = (codigo) => {
+      if (!porCodigo.has(codigo)) porCodigo.set(codigo, { capitulo: c.id, titulo: c.titulo, teoria: false, retos: [] });
+      return porCodigo.get(codigo);
+    };
+    for (const b of c.bloques) {
+      if (b.tipo === 'teoria') for (const k of codigos(b.alternativa)) entrada(k).teoria = true;
+      else if (b.tipo === 'reto' || b.tipo === 'ejercicio') for (const k of codigos(JSON.stringify(b))) entrada(k).retos.push(b.id);
+    }
+    for (const [codigo, e] of porCodigo) (errores[codigo] ??= []).push(e);
+  }
+  return Object.fromEntries(Object.entries(errores).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/** `<salida>/<idioma>/indice-errores.json` de cada idioma. @spec REQ-32 */
+export function escribirIndicesErrores(salida, capitulos) {
+  for (const idioma of new Set(capitulos.map((c) => c.idioma))) {
+    const errores = indiceErrores(capitulos.filter((c) => c.idioma === idioma));
+    mkdirSync(join(salida, idioma), { recursive: true });
+    writeFileSync(join(salida, idioma, 'indice-errores.json'), `${JSON.stringify({ errores }, null, 2)}\n`);
   }
 }
 

@@ -106,7 +106,7 @@ const g = await launch({ appDir, docPath: 'C:/demo/x.md', docContent: '', extraI
   exercise_workspace: 'C:/ejercicios',
   runner_detect: { path: '/x/rustc', version: 'rustc 1.100.0' },
   runner_run: { success: false, phase: 'run', stdout: 'hola\n', stderr: "thread 'main' panicked", exitCode: 101, timedOut: false, cancelled: false, truncated: true, limitSecs: 10 },
-}), width: 1280, height: 800 });
+}), customInvoke: `((cmd) => (cmd === 'progreso_exportar' ? 'progreso.json' : cmd === 'progreso_importar' ? (window.__importar ?? null) : cmd === 'runner_explain' ? 'This error occurs when a value was moved.' : cmd === 'runner_run' && window.__compila ? { success: false, phase: 'compile', stdout: '', stderr: 'error[E0382]: borrow of moved value: s1', exitCode: 1, timedOut: false, cancelled: false, truncated: false, limitSecs: 10 } : undefined))`, width: 1280, height: 800 });
 try {
   await g.sleep(1200);
   await g.abrirCapitulo();
@@ -119,6 +119,13 @@ try {
   const consola = await g.eval(`const c = document.querySelector('#practica [role="log"]'); return { texto: c?.textContent ?? '', llamada: window.__calls.find((c) => c[0] === 'runner_run') }`);
   ok('Ejecutar llama a runner_run con el código del editor', consola.llamada && consola.llamada[1].code.includes('let s2 = s1;') && consola.llamada[1].tests === false, JSON.stringify(consola.llamada));
   ok('la consola muestra la salida, el error, el recorte y el código de salida', /hola/.test(consola.texto) && /panicked/.test(consola.texto) && /recortó/.test(consola.texto) && /101/.test(consola.texto), consola.texto);
+  // REQ-32: el código de error de la consola se pulsa y abre su explicación debajo.
+  await g.eval(`window.__compila = true; document.querySelector('.practica-ejecutar').click()`);
+  await g.sleep(600);
+  await g.eval(`window.__compila = false; document.querySelector('#practica .consola-error')?.click()`);
+  await g.sleep(400);
+  const explicado = await g.eval(`const p = document.querySelector('.practica-explicacion'); return { boton: document.querySelector('#practica .consola-error')?.textContent, visible: p && !p.classList.contains('hidden'), texto: p?.textContent ?? '', foco: document.activeElement?.id }`);
+  ok('un error[E0382] de la consola se pulsa y abre su explicación (rustc --explain)', explicado.boton === 'E0382' && explicado.visible && /moved/.test(explicado.texto) && explicado.foco === 'practica-explicacion-titulo', JSON.stringify(explicado));
   // Retos y ejercicios del capítulo de prueba.
   await g.eval(`const r = document.querySelector('.bloque-reto'); r.querySelector('input[value="compila"]').click(); [...r.querySelectorAll('button')].find((b) => /comprobar|check/i.test(b.textContent)).click()`);
   await g.sleep(200);
@@ -147,12 +154,30 @@ try {
   await g.eval(`[...document.querySelectorAll('.bloque-ejercicio button')].find((b) => /editor/i.test(b.textContent)).click()`);
   await g.sleep(1200);
   ok('y el ejercicio se abre con lo último que escribió', (await g.eval(`return document.querySelector('#practica .cm-content').textContent.includes('// mi cambio')`)) === true);
+  // REQ-35: exportar antes de borrar; un fichero ajeno no toca nada; importar lo exportado lo devuelve todo.
+  const progresoDe = () => g.eval(`return localStorage.getItem('dbv-rust-course.progreso')`);
+  await g.eval(`window.__calls.length = 0; document.getElementById('btn-progreso-exportar').click()`);
+  await g.sleep(300);
+  const exportado = await g.eval(`return window.__calls.find(([c]) => c === 'progreso_exportar')?.[1]?.contenido ?? null`);
+  const paquete = exportado ? JSON.parse(exportado) : {};
+  ok('«Exportar mi progreso» manda a Rust el progreso con su formato', paquete.formato === 'dbv-rust-course.progreso' && Object.keys(paquete.progreso?.hechos ?? {}).length > 0, String(exportado).slice(0, 120));
+  const antes = await progresoDe();
+  await g.eval(`window.__importar = '{"formato":"otra-app"}'; document.getElementById('btn-progreso-importar').click()`);
+  await g.sleep(300);
+  const aviso = await g.eval(`return document.querySelector('#app-toast')?.textContent.match(/no es un progreso del curso|is not course progress/)?.[0] ?? ''`);
+  ok('un fichero ajeno se rechaza con un aviso, sin tocar nada', Boolean(aviso) && antes === (await progresoDe()), aviso);
   await g.eval(`document.getElementById('btn-progreso').click()`);
   await g.sleep(400);
   await g.eval(`document.getElementById('ai-confirm-actions').lastElementChild.click()`);
   await g.sleep(1200);
   const borrado = await g.eval(`return { resuelto: document.querySelector('.bloque-reto .reto-estado')?.textContent, guardado: Object.keys(localStorage).filter((k) => k.includes('progreso')).map((k) => JSON.parse(localStorage[k]).hechos) }`);
   ok('«Borrar mi progreso» lo olvida todo', /Sin resolver|Unsolved/.test(borrado.resuelto) && JSON.stringify(borrado.guardado).indexOf('ej') === -1, JSON.stringify(borrado));
+  await g.eval(`window.__importar = ${JSON.stringify(exportado)}; document.getElementById('btn-progreso-importar').click()`);
+  await g.sleep(400);
+  await g.eval(`document.getElementById('ai-confirm-actions').lastElementChild.click()`);
+  await g.sleep(1200);
+  const importado = await g.eval(`return { estado: document.querySelector('.bloque-reto .reto-estado')?.textContent, toast: document.querySelector('#app-toast')?.textContent, hechos: Object.keys(JSON.parse(localStorage.getItem('dbv-rust-course.progreso') ?? '{}').hechos ?? {}), calls: window.__calls.map(([c]) => c).slice(-4) }`);
+  ok('importar lo exportado con «Sustituir» devuelve el reto resuelto', /Resuelto|Solved/.test(importado.estado), JSON.stringify(importado));
   const errs2 = g.errors();
   ok('sin excepciones ni console.error (con ejecutor)', errs2.length === 0, JSON.stringify(errs2.slice(0, 3)));
 } finally {

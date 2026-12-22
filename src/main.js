@@ -363,6 +363,16 @@
     personajes = window.DBVPersonajes.create({ contenedor: document.querySelector("#personajes"), t, cargarMotor: loadPersonajes3D });
     document.addEventListener("dbv-lang-changed", () => personajes.rotular());
     personajes.reaccionar("bienvenida");
+    // Siempre en la esquina del panel de contenido: con el índice abierto (o más ancho) no tapan la lista de capítulos.
+    const contenido = document.querySelector('.panel[data-panel="contenido"]');
+    const caja = document.querySelector("#personajes");
+    const colocar = () => {
+      const r = contenido?.getBoundingClientRect();
+      caja.style.left = `${Math.round(r && r.width > 0 ? r.left + 12 : 12)}px`;
+    };
+    colocar();
+    if (contenido && typeof ResizeObserver === "function") new ResizeObserver(colocar).observe(contenido);
+    window.addEventListener("resize", colocar);
     window.__personajes = personajes; // para las pruebas e2e y la consola de desarrollo
   }
 
@@ -375,6 +385,28 @@
       // Después de la reacción al último acierto (aplauso, salto), el baile.
       setTimeout(() => avisarCurso("capitulo-terminado"), 2500);
     }
+  }
+
+  /** Índice de errores del idioma (REQ-32), leído una vez por idioma. */
+  const indicesErrores = new Map();
+  function indiceErrores(idioma) {
+    if (!indicesErrores.has(idioma)) {
+      indicesErrores.set(idioma, fetch(`curso/${idioma}/indice-errores.json`).then((r) => (r.ok ? r.json() : { errores: {} })).then((d) => d.errores ?? {}).catch(() => ({})));
+    }
+    return indicesErrores.get(idioma);
+  }
+
+  /** Explicación de un código de error: `rustc --explain` (sin red) y dónde lo trata el curso. @spec REQ-32 */
+  async function explicarError(codigo) {
+    let texto = null;
+    let sinRust = false;
+    try {
+      texto = await invoke("runner_explain", { code: codigo });
+    } catch {
+      sinRust = true;
+    }
+    const indice = await indiceErrores(getLanguage());
+    return { texto, sinRust, curso: indice[codigo] ?? [] };
   }
 
   function copyCode(text) {
@@ -400,6 +432,9 @@
       panel: document.querySelector("#practica"),
       crearEditor: (host, options) => loadEditor().then((editor) => editor.crear(host, options)),
       ejecutar: (peticion) => ejecutorActual().ejecutar(peticion),
+      explicarError,
+      abrirCapitulo: (capitulo, reto) => (reto ? visor.abrirReto(capitulo, reto) : visor.abrir(capitulo)),
+      abrirEnlace: (url) => openExternal(url),
       detener: () => ejecutorActual().detener(),
       donde,
       entrada: {
@@ -431,6 +466,7 @@
         if (tipo === "reto-correcto") celebrarAvance();
       },
       progreso,
+      capitulo: () => visor?.resumenAbierto()?.id ?? null,
       pedirTutor: (bloque, texto) => askTutor(tutor.peticionExplicar(bloque, texto)),
       confirmar: aiConfirm,
       abrirEjercicio: (ejercicio) => practica.abrir(ejercicio).catch(() => showToast(t("ai.loadFailed"), "error")),
@@ -472,6 +508,52 @@
         const abierto = visor.contexto()?.id;
         if (abierto) await visor.abrir(abierto);
         showToast(t("progreso.borrado"), "success");
+      }
+    });
+  }
+
+  /** Preferencias que viajan con el progreso al exportarlo (REQ-35): las de los personajes (y, desde la ola 3, «Vengo de…»). */
+  const PREFERENCIAS_EXPORTADAS = ["dbv-rust-course.personajes", "dbv-rust-course.vengo-de"];
+
+  /** Exportar e importar el progreso: el diálogo de ficheros lo abre Rust (`progreso_fichero.rs`). @spec REQ-35 */
+  function setUpExportarProgreso() {
+    document.querySelector("#btn-progreso-exportar").addEventListener("click", async () => {
+      const preferencias = Object.fromEntries(PREFERENCIAS_EXPORTADAS.map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null));
+      const nombre = `progreso-curso-rust-${new Date().toISOString().slice(0, 10)}.json`;
+      try {
+        const guardado = await invoke("progreso_exportar", { contenido: progreso.paquete(preferencias), nombre });
+        if (guardado) showToast(t("progreso.exportado", { nombre: guardado }), "success");
+      } catch (error) {
+        showToast(t("progreso.exportarError", { error: String(error) }), "error");
+      }
+    });
+    document.querySelector("#btn-progreso-importar").addEventListener("click", async () => {
+      let texto = null;
+      try {
+        texto = await invoke("progreso_importar");
+      } catch (error) {
+        showToast(t("progreso.importarError.leer", { error: String(error) }), "error");
+      }
+      const leido = texto === null ? null : window.DBVProgreso.leerPaquete(texto);
+      if (leido && !leido.ok) showToast(t(`progreso.importarError.${leido.error}`), "error");
+      const modo = leido?.ok
+        ? await aiConfirm({
+            title: t("progreso.importarTitulo"),
+            text: t("progreso.importarTexto"),
+            choices: [
+              { key: "cancel", label: t("practica.cancelar") },
+              { key: "combinar", label: t("progreso.combinar") },
+              { key: "sustituir", label: t("progreso.sustituir"), tone: "danger" },
+            ],
+          })
+        : "cancel";
+      if ((modo === "combinar" || modo === "sustituir") && progreso.importar(leido.progreso, modo)) {
+        for (const k of PREFERENCIAS_EXPORTADAS) if (k in leido.preferencias) localStorage.setItem(k, leido.preferencias[k]);
+        const modoPersonajes = leido.preferencias["dbv-rust-course.personajes"];
+        if (modoPersonajes) personajes?.cambiarModo(modoPersonajes);
+        const abierto = visor.contexto()?.id;
+        if (abierto) await visor.abrir(abierto);
+        showToast(t("progreso.importado"), "success");
       }
     });
   }
@@ -663,6 +745,7 @@
     });
 
     setUpThemes();
+    setUpExportarProgreso();
     langSelectEl.value = getLanguage();
     applyTranslations();
     setUpPractica();

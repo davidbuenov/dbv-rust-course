@@ -7,10 +7,14 @@ Cambios relevantes de **Curso de Rust**. Sigue [Keep a Changelog](https://keepac
 ### Añadido
 
 - **Profesor Rust y Baby Rust (REQ-39, RNF-06):** dos personajes en 3D (three.js) en la esquina inferior izquierda. Reaccionan a lo que hace el alumno: bienvenida, reto acertado o fallado, ejercicio resuelto, error del compilador, fallo de tests y capítulo terminado. Cada reacción tiene un gesto (de 75 clips en total) y una frase en un bocadillo que lee el lector de pantalla (`aria-live`). En Preferencias se elige entre animados (por defecto), fijos (una imagen por reacción) u ocultos, y el botón × los oculta. Con «reducir movimiento» o sin WebGL salen fijos. Se dejan de dibujar a los 20 s sin actividad y cuando la ventana no se ve. Los modelos se generaron con Tripo AI (licencia Pro del autor) y se distribuyen con licencia MIT. Cómo regenerarlos: [docs/PERSONAJES.md](./docs/PERSONAJES.md).
+- **Errores del compilador que se pueden pulsar (REQ-32):** en la consola, cada `error[E0382]` es un botón que abre debajo la explicación oficial (`rustc --explain`, sin red) y los capítulos y retos del curso que tratan ese error (`indice-errores.json`, generado al construir el curso). Sin Rust en el equipo, explica cómo verla y enlaza a la documentación oficial. El Profesor Rust se ríe al verlo.
+- **Exportar e importar el progreso (REQ-35):** en Herramientas, «Exportar mi progreso…» guarda en un `.json` lo resuelto, lo visitado, el código de los ejercicios, el repaso y la preferencia de los personajes. «Importar un progreso…» lo recupera y pregunta si combina con lo que hay (gana lo de este equipo) o lo sustituye. Un fichero ajeno, dañado o de una versión más nueva se rechaza sin tocar nada. El diálogo de ficheros lo abre Rust (`progreso_fichero.rs`, tope de 1 MB): la ventana no recibe permisos de ficheros.
+- **Repaso de lo fallado (REQ-36):** un reto fallado vuelve a la sección «Para repasar» de la portada al día siguiente, y después a los 3, 7 y 14 días, cada vez que se acierta en el repaso; un fallo lo reinicia. El botón lleva al capítulo con el foco en el reto, y la lista se puede vaciar. El progreso pasa a la versión 2; el de la versión 1 se lee sin perder nada.
 - **Baby Rust es el logo (REQ-41):** iconos de la app y de la Microsoft Store, logo de la cabecera y mascota en la portada.
 
 ### Cambiado
 
+- Los personajes se colocan abajo a la izquierda del panel de contenido, no de la ventana: con el índice abierto no tapan la lista de capítulos.
 - La CSP admite `blob:` en `connect-src`: el cargador de modelos de three.js lee así las texturas incrustadas en el GLB.
 
 ### Corregido

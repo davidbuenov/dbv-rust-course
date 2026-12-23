@@ -193,6 +193,14 @@ img.nav-logo { width: 28px; height: 28px; display: inline-block; vertical-align:
   object-fit: cover;
 }
 
+/* Vídeo de presentación en el hero */
+.hero-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border: 0;
+}
+
 /* ─── Showcase / Galería de capturas reales ────────────────────────────────── */
 .showcase {
   padding: 60px 24px 80px;
